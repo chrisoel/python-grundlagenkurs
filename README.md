@@ -2,7 +2,7 @@
 
 Ein vollständiger deutschsprachiger Python-Kurs für Einsteiger — von „Wie rechnet
 ein Computer überhaupt?" bis zu objektorientierter Programmierung. 119 Lektionen in
-zwölf Kapiteln, mit vertonten Hörbeiträgen, Selbsttests und Beispielprojekten.
+zwölf Kapiteln, mit vertonten Hörbeiträgen und Selbsttests.
 Keine Vorkenntnisse nötig.
 
 Entstanden als kostenfreie Arbeit für die **Teutloff Technische Akademie gGmbH**.
@@ -15,7 +15,7 @@ Repository herunterladen (*Code* → *Download ZIP*) und **`index.html`** im Bro
 zur nächsten. Auf GitHub selbst wird HTML nur als Quelltext angezeigt.
 
 Zum Mitprogrammieren reicht Python 3 — der Kurs kommt mit der Standardbibliothek
-aus. Die Beispielprojekte liegen als `.py` und als Jupyter-Notebook vor.
+aus.
 
 ## Inhalt
 
@@ -66,7 +66,7 @@ eingegangen ist und wofür ich es verwendet habe.
 | Teil | Lizenz | |
 | --- | --- | --- |
 | **Inhalte** — Texte, Hörbeiträge, Grafiken | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de) | [`LICENSE-CONTENT`](LICENSE-CONTENT) |
-| **Code** — Beispielprojekte, Code in den Lektionen | [MIT](https://opensource.org/licenses/MIT) | [`LICENSE`](LICENSE) |
+| **Code** — Code-Beispiele in den Lektionen | [MIT](https://opensource.org/licenses/MIT) | [`LICENSE`](LICENSE) |
 
 Du darfst den Kurs kopieren, verändern und auch kommerziell einsetzen — im
 Unterricht, in der Umschulung, in deinem eigenen Angebot. Nenne mich als Urheber

@@ -12,3 +12,5 @@ venv/
 .env
 **/.env
 
+# Beispielprojekte: lokal vorhanden, bewusst nicht im Repo
+elearning/kapitel-*/projekt/
