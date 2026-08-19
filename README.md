@@ -56,6 +56,9 @@ Transparenzanforderungen des EU AI Act (Art. 50).
 Der Kurs ist kostenlos und bleibt es. Wenn er dir geholfen hat und du meine Arbeit
 wertschätzen möchtest: **[buymeacoffee.com/choebs](https://buymeacoffee.com/choebs)**
 
+<a href="https://buymeacoffee.com/choebs"><img src="medien/qr-buymeacoffee.png"
+alt="QR-Code zu buymeacoffee.com/choebs" width="160"></a>
+
 Was zusammenkommt, deckt die Kosten für Erstellung und Pflege des Kurses,
 finanziert Kursmaterial für die Schule oder fließt in soziale Projekte. Damit das
 keine leere Zusage bleibt, trage ich nach Ablauf jedes Jahres hier ein, was
