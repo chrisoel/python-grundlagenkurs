@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die while-Schleife</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"while:"; position:absolute; right:30px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.8rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* while-Tracer */
+  .wtr { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .wtr-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .wtr-code { background:var(--code-bg); padding:14px 18px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.7; }
+  .wtr-line { color:var(--code-text); padding:2px 6px; border-radius:5px; transition:background 0.2s ease; white-space:pre; }
+  .wtr-line .k { color:var(--code-keyword); } .wtr-line .b { color:var(--code-builtin); } .wtr-line .s { color:var(--code-string); } .wtr-line .n { color:var(--code-number); }
+  .wtr-line.active { background:rgba(78,174,66,0.22); }
+  .wtr-body { padding:18px; }
+  .wtr-state { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  .wtr-box { text-align:center; }
+  .wtr-box .lbl { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--grey-muted); }
+  .wtr-box .val { font-family:"Courier New",monospace; font-weight:700; font-size:1.3rem; color:var(--navy-dark);
+    background:var(--grey-bg); border-radius:8px; padding:4px 18px; margin-top:3px; }
+  .wtr-box .val.cond-t { background:var(--green-soft); color:#2F6E27; }
+  .wtr-box .val.cond-f { background:var(--red-soft); color:#A8333C; }
+  .wtr-msg { text-align:center; font-size:0.9rem; color:var(--grey-muted); margin-bottom:12px; min-height:22px; }
+  .wtr-ctrl { display:flex; gap:10px; justify-content:center; margin-bottom:14px; }
+  .wtr-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
+  .wtr-ctrl .next { background:var(--green); color:var(--white); } .wtr-ctrl .next:hover { background:#429537; }
+  .wtr-ctrl .next:disabled { opacity:0.4; cursor:default; }
+  .wtr-ctrl .reset { background:var(--grey-bg); color:var(--navy); }
+  .wtr-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.88rem; min-height:48px; }
+  .wtr-out .lbl { color:var(--slate); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; display:block; }
+  .wtr-out pre { margin:0; white-space:pre-wrap; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Lektion 3.3.2</p>
+    <h1>Die while-Schleife</h1>
+    <p>Wiederhole etwas so lange, wie eine Bedingung erfüllt ist, ideal, wenn du vorher nicht weißt, wie oft.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.3.2-die-while-schleife.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.3.2-die-while-schleife-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>den Aufbau einer <span class="glossar" data-term="while-Schleife">while-Schleife</span> (Kopf und Körper) erklären,</li>
+      <li>begründen, warum die Bedingung sich im Schleifenkörper ändern muss,</li>
+      <li>die Gefahr einer <span class="glossar" data-term="Endlosschleife">Endlosschleife</span> erkennen,</li>
+      <li>eine gewollte <span class="glossar" data-term="Dauerschleife">Dauerschleife</span> mit <code class="inline">while True</code> und <code class="inline">break</code> bauen und sicher beenden,</li>
+      <li>entscheiden, wann <code class="inline">while</code> sinnvoller ist als <code class="inline">for</code>.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Eine Metapher:</strong> Die for-Schleife ist ein Abzählreim („Ich mache das 4-mal“). Die while-Schleife ist eher wie das Warten an der Bushaltestelle: Du wartest nicht eine feste Zeit, sondern <em>so lange, bis</em> der Bus kommt.
+  </div>
+
+  <h2>1. Aufbau einer while-Schleife</h2>
+  <p>Eine while-Schleife hat einen <strong>Schleifenkopf</strong> (prüft die Bedingung) und einen <strong>Schleifenkörper</strong> (der eingerückte Code, der wiederholt wird). Drei Dinge sind entscheidend:</p>
+  <div class="code">x = <span class="n">0</span>                  <span class="c"># 1. Startvariable</span>
+<span class="k">while</span> x &lt; <span class="n">4</span>:               <span class="c"># 2. Bedingung, solange True, läuft die Schleife</span>
+    <span class="b">print</span>(<span class="s">"x ist:"</span>, x)
+    x += <span class="n">1</span>             <span class="c"># 3. Veränderung, sonst Endlosschleife!</span></div>
+
+  <h2>2. Schritt für Schritt durchlaufen</h2>
+  <p>Python prüft <strong>vor jedem Durchlauf</strong>: Ist die Bedingung noch wahr? Klick dich durch den Zyklus „prüfen → ausführen → verändern“ und beobachte, wie <code class="inline">x</code> wächst, bis die Bedingung <code class="inline">False</code> wird (Abbildung 1):</p>
+
+  <div class="wtr">
+    <div class="wtr-bar">while_tracer.ipynb</div>
+    <div class="wtr-code">
+      <div class="wtr-line" id="w-init">x = <span class="n">0</span></div>
+      <div class="wtr-line" id="w-cond"><span class="k">while</span> x &lt; <span class="n">4</span>:</div>
+      <div class="wtr-line" id="w-body">    <span class="b">print</span>(<span class="s">"x ist:"</span>, x)</div>
+      <div class="wtr-line" id="w-incr">    x += <span class="n">1</span></div>
+    </div>
+    <div class="wtr-body">
+      <div class="wtr-state">
+        <div class="wtr-box"><div class="lbl">x</div><div class="val" id="wX">0</div></div>
+        <div class="wtr-box"><div class="lbl">x &lt; 4 ?</div><div class="val" id="wCond">-</div></div>
+      </div>
+      <div class="wtr-msg" id="wMsg">Klick auf „Nächster Schritt“, um die Schleife zu starten.</div>
+      <div class="wtr-ctrl">
+        <button class="next" id="wNext">Nächster Schritt →</button>
+        <button class="reset" id="wReset">Zurücksetzen</button>
+      </div>
+      <div class="wtr-out"><span class="lbl">Ausgabe</span><pre id="wOut"></pre></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver while-Tracer. Geh die Schleife Schritt für Schritt durch und beobachte Bedingung und Variable.</p>
+  <div class="pitfall">
+    <strong>Achtung, Endlosschleife!</strong> Vergisst du die Veränderung (das <code class="inline">x += 1</code>), bleibt die Bedingung für immer wahr. Das Programm läuft dann ewig weiter und scheint „einzufrieren“, ein klassischer Logikfehler. Genau deshalb prüft der Tracer oben: Ohne das Hochzählen käme er nie zur roten Bedingung <code class="inline">False</code>.
+  </div>
+
+  <h2>3. Wann while, wann for?</h2>
+  <p>Beide wiederholen Code, haben aber unterschiedliche Stärken (die Faustregel kennst du aus dem Schleifen-Auftakt 3.3) (siehe Tabelle 1):</p>
+  <table class="cmp">
+      <caption>Tabelle 1: Wann sich while und wann sich for besser eignet, mit Beispiel.</caption>
+    <thead><tr><th>Typ</th><th>Einsatzbereich</th><th>Beispiel</th></tr></thead>
+    <tbody>
+      <tr><td>for</td><td>bekannte Anzahl / über eine Sammlung iterieren</td><td>„Gehe alle Namen in der Liste durch.“</td></tr>
+      <tr><td>while</td><td>unbekannte Anzahl, hängt von einem Ereignis ab</td><td>„Frag so lange nach dem Passwort, bis es stimmt.“</td></tr>
+    </tbody>
+  </table>
+  <p>Ein typischer while-Fall mit <code class="inline">input()</code> (aus 2.6), hier weiß man vorher nicht, beim wievielten Versuch der Nutzer richtig liegt:</p>
+  <div class="code">antwort = <span class="s">""</span>
+<span class="k">while</span> antwort != <span class="s">"ja"</span>:
+    antwort = <span class="b">input</span>(<span class="s">"Bitte 'ja' eingeben: "</span>)
+<span class="b">print</span>(<span class="s">"Danke!"</span>)</div>
+
+  <h2>4. Die gewollte Dauerschleife: while True mit break</h2>
+  <p>Manchmal willst du eine Schleife absichtlich „für immer“ laufen lassen und erst dann aussteigen, wenn ein bestimmtes Ereignis eintritt. Dann schreibst du als Bedingung einfach <code class="inline">True</code> (das ist ja immer wahr) und verlässt die Schleife gezielt mit dem Befehl <code class="inline">break</code>:</p>
+  <div class="code"><span class="k">while</span> <span class="k">True</span>:                          <span class="c"># läuft zunächst endlos</span>
+    eingabe = <span class="b">input</span>(<span class="s">"Befehl (oder 'ende'): "</span>)
+    <span class="k">if</span> eingabe == <span class="s">"ende"</span>:
+        <span class="k">break</span>                         <span class="c"># verlässt die Schleife sofort</span>
+    <span class="b">print</span>(<span class="s">"Du sagtest:"</span>, eingabe)
+<span class="b">print</span>(<span class="s">"Tschüss!"</span>)</div>
+  <p><code class="inline">break</code> bricht die Schleife sofort ab und macht mit der ersten Zeile <em>nach</em> der Schleife weiter. So eine <span class="glossar" data-term="Dauerschleife">Dauerschleife</span> mit <code class="inline">break</code> nimmt man, wenn der Ausstieg nicht oben im Kopf, sondern mitten im Körper passieren soll, etwa direkt nach einer Benutzereingabe.</p>
+
+  <div class="pitfall">
+    <strong>Risiko: falsche Abbruchbedingung.</strong> Bei <code class="inline">while True</code> hält <em>nur</em> das <code class="inline">break</code> die Schleife an. Ist die <span class="glossar" data-term="Abbruchbedingung">Abbruchbedingung</span> fehlerhaft, läuft das Programm endlos weiter:
+    <ul>
+      <li><strong>break wird nie erreicht:</strong> Tippt der Nutzer „Ende“ statt „ende“, ist <code class="inline">eingabe == "ende"</code> nie wahr, die Schleife endet nie. Robust wird der Vergleich z. B. mit <code class="inline">eingabe.lower() == "ende"</code>.</li>
+      <li><strong>break an der falschen Stelle:</strong> Steht das <code class="inline">break</code> in einem Zweig, der nie ausgeführt wird, kommst du nie heraus.</li>
+      <li><strong>Gar kein break:</strong> <code class="inline">while True</code> ganz ohne <code class="inline">break</code> ist eine echte Endlosschleife.</li>
+    </ul>
+    Faustregel: Bei jeder <code class="inline">while True</code> sofort mitdenken, <em>wann und wodurch</em> sie garantiert endet.
+  </div>
+  <div class="note">
+    <strong>Notbremse:</strong> Hängt ein Programm doch einmal in einer Endlosschleife, brichst du es im Terminal mit <code class="inline">Strg + C</code> ab (im Notebook: über „Interrupt“ den Kernel unterbrechen).
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Variable nicht verändert:</strong> Führt direkt zur Endlosschleife.</li>
+      <li><strong>Off-by-One (<code class="inline">&lt;</code> vs. <code class="inline">&lt;=</code>):</strong> Entscheidet, ob die Schleife einmal zu oft oder zu selten läuft. Soll der Zielwert noch dabei sein?</li>
+      <li><strong>Veränderung nicht eingerückt:</strong> Steht das <code class="inline">x += 1</code> nicht im Schleifenkörper, zählt es nicht mit → wieder Endlosschleife.</li>
+      <li><strong>Bedingung von Anfang an <code class="inline">False</code>:</strong> Dann wird der Körper kein einziges Mal ausgeführt.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming" target="_blank" rel="noopener">Python-Dokumentation: First Steps Towards Programming – while-Beispiel (Tutorial)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/05_002.html#u5.2.1" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 5.2.1: Die while-Schleife</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine while-Schleife wiederholt ihren Körper so lange, wie die Bedingung <code>True</code> ist.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Solange die Bedingung wahr ist, läuft die Schleife weiter. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Wenn sich die Bedingung im Schleifenkörper nie ändert, entsteht eine Endlosschleife.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ohne Veränderung bleibt die Bedingung für immer wahr. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Die Bedingung wird vor jedem Durchlauf erneut geprüft.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python prüft vor jedem Durchlauf, ob die Bedingung noch wahr ist. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine while-Schleife eignet sich besonders, wenn man vorher nicht weiß, wie oft sie laufen muss.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau dafür ist while gedacht, z. B. „bis das Passwort stimmt“. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ist die Bedingung schon beim ersten Check <code>False</code>, wird der Schleifenkörper kein einziges Mal ausgeführt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Da die Prüfung vor dem Durchlauf steht, wird bei anfänglichem <code>False</code> gar nichts ausgeführt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine <code>while True</code>-Schleife wird normalerweise mit <code>break</code> wieder verlassen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Da die Kopfbedingung immer <code>True</code> ist, beendet nur ein <code>break</code> im Körper die Schleife. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.3.1.2-enumerate-index-und-wert-zugleich/lektion-3.3.1.2-enumerate-index-und-wert-zugleich.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">enumerate(), Index und Wert zugleich</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.4-break-und-continue/lektion-3.4-break-und-continue.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">break und continue</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- while-Tracer ----------
+  // Phasen pro Durchlauf: 'cond' (prüfen), 'body' (ausgeben), 'incr' (verändern)
+  var x = 0, phase = 'init', out = [];
+  var wX = document.getElementById('wX'), wCond = document.getElementById('wCond'), wMsg = document.getElementById('wMsg');
+  var wOut = document.getElementById('wOut'), wNext = document.getElementById('wNext');
+  var lines = { init:document.getElementById('w-init'), cond:document.getElementById('w-cond'),
+    body:document.getElementById('w-body'), incr:document.getElementById('w-incr') };
+  function clearLines() { Object.keys(lines).forEach(function (k) { lines[k].classList.remove('active'); }); }
+  function reset() {
+    x = 0; phase = 'init'; out = [];
+    wX.textContent = '0'; wCond.textContent = '-'; wCond.className = 'val';
+    wMsg.textContent = 'Klick auf „Nächster Schritt“, um die Schleife zu starten.';
+    wOut.textContent = ''; wNext.disabled = false; clearLines(); lines.init.classList.add('active');
+  }
+  function step() {
+    clearLines();
+    if (phase === 'init') {
+      phase = 'cond';
+      lines.cond.classList.add('active');
+      var ok = x < 4;
+      wCond.textContent = ok ? 'True' : 'False'; wCond.className = 'val ' + (ok ? 'cond-t' : 'cond-f');
+      wMsg.textContent = ok ? 'Bedingung ist True → Körper wird ausgeführt.' : 'Bedingung ist False → Schleife beendet.';
+      if (!ok) { wNext.disabled = true; }
+    } else if (phase === 'cond') {
+      // war True → body
+      phase = 'body';
+      lines.body.classList.add('active');
+      out.push('x ist: ' + x);
+      wOut.textContent = out.join('\n');
+      wMsg.textContent = 'print() gibt den aktuellen Wert aus.';
+    } else if (phase === 'body') {
+      phase = 'incr';
+      lines.incr.classList.add('active');
+      x += 1; wX.textContent = x;
+      wMsg.textContent = 'x wird um 1 erhöht, zurück zur Bedingungsprüfung.';
+    } else if (phase === 'incr') {
+      // zurück zur Bedingung
+      phase = 'cond';
+      lines.cond.classList.add('active');
+      var ok2 = x < 4;
+      wCond.textContent = ok2 ? 'True' : 'False'; wCond.className = 'val ' + (ok2 ? 'cond-t' : 'cond-f');
+      wMsg.textContent = ok2 ? 'Bedingung ist True → Körper wird ausgeführt.' : 'Bedingung ist False → Schleife beendet.';
+      if (!ok2) { wNext.disabled = true; }
+    }
+  }
+  // erste Phase nach init soll cond-Auswertung machen: vereinfachen, indem init→cond zusammenfällt
+  wNext.addEventListener('click', step);
+  document.getElementById('wReset').addEventListener('click', reset);
+  reset();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "while-Schleife": "Eine Schleife, die ihren eingerückten Körper so lange wiederholt, wie eine Bedingung True ist. Geeignet, wenn die Anzahl der Durchläufe vorher unbekannt ist.",
+    "Endlosschleife": "Eine Schleife, deren Bedingung nie False wird, meist, weil die Veränderung der Variablen fehlt. Das Programm läuft dann ewig weiter.",
+    "Dauerschleife": "Eine absichtlich endlose Schleife (while True), die man gezielt mit einem break im Körper wieder verlässt.",
+    "Abbruchbedingung": "Die Bedingung, bei der eine Schleife beendet wird (z. B. das if, das ein break auslöst). Ist sie fehlerhaft oder nie erfüllt, läuft die Schleife endlos."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dateien lesen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:".read()"; position:absolute; right:22px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Lesemethoden-Vergleicher */
+  .rd { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .rd-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .rd-body { padding:18px; }
+  .rd-file { background:var(--grey-bg); border:1px solid var(--grey-border); border-radius:8px; padding:8px 14px; font-family:"Courier New",monospace; font-size:0.82rem; margin-bottom:14px; }
+  .rd-file .lbl { color:var(--grey-muted); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:3px; }
+  .rd-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+  .rd-tab { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:8px 6px; font-family:"Courier New",monospace; font-size:0.76rem; font-weight:700; color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .rd-tab:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .rd-tab.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .rd-code { background:var(--code-bg); color:var(--code-text); border-radius:8px; padding:12px 14px; font-family:"Courier New",monospace; font-size:0.82rem; line-height:1.7; white-space:pre; margin-bottom:10px; }
+  .rd-code .k { color:var(--code-keyword); } .rd-code .b { color:var(--code-builtin); } .rd-code .s { color:var(--code-string); } .rd-code .c { color:var(--code-comment); font-style:italic; }
+  .rd-out { background:#0F1A24; border-radius:8px; padding:10px 14px; font-family:"Courier New",monospace; font-size:0.82rem; color:#E8EEF1; margin-bottom:10px; white-space:pre-wrap; }
+  .rd-out .lbl { color:var(--slate); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:5px; }
+  .rd-out .nl { color:#E5C07B; }
+  .rd-type { font-size:0.84rem; padding:8px 12px; border-radius:7px; background:var(--green-soft); border-left:3px solid var(--green); color:#2F6E27; }
+  .rd-type strong { font-family:"Courier New",monospace; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .docref { font-size:0.84rem; color:var(--grey-muted); margin:-10px 0 24px; }
+  .docref a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .docref a:hover { color:var(--green); border-bottom-color:var(--green); }
+  .lookup { border:1px solid var(--grey-border); background:var(--grey-bg); border-radius:12px; padding:20px 24px; margin:40px 0 0; }
+  .lookup h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .lookup > p { margin:0 0 12px; font-size:0.9rem; color:var(--grey-muted); }
+  .lookup ul { margin:0; padding-left:20px; }
+  .lookup li { margin:6px 0; font-size:0.92rem; }
+  .lookup a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .lookup a:hover { color:var(--green); border-bottom-color:var(--green); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 8 · Lektion 8.3</p>
+    <h1>Dateien lesen</h1>
+    <p>Drei Wege, an den Inhalt zu kommen: alles auf einmal, als Liste von Zeilen oder elegant Zeile für Zeile. Jeder hat seinen Einsatzzweck.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.3-dateien-lesen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.3-dateien-lesen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>den gesamten Inhalt mit <code class="inline">read()</code> als einen String erfassen,</li>
+      <li>eine Datei mit <code class="inline">readlines()</code> in eine Liste von Zeilen zerlegen,</li>
+      <li>eine Datei mit einer <code class="inline">for</code>-Schleife zeilenweise durchlaufen,</li>
+      <li>einschätzen, welche Methode für welche Dateigröße passt.</li>
+    </ul>
+  </section>
+
+  <h2>1. Die drei Lesemethoden vergleichen</h2>
+  <p>Alle drei lesen dieselbe Datei, liefern aber Unterschiedliches zurück. Wähle eine Methode und achte besonders auf den Datentyp und das unsichtbare <code class="inline">\n</code> (Abbildung 1):</p>
+
+  <div class="rd">
+    <div class="rd-bar">lesemethoden_vergleich.ipynb</div>
+    <div class="rd-body">
+      <div class="rd-file">
+        <span class="lbl">📄 einkauf.txt (3 Zeilen)</span>Brot
+Milch
+Äpfel</div>
+      <div class="rd-tabs" id="rdTabs">
+        <button class="rd-tab active" data-m="read">.read()</button>
+        <button class="rd-tab" data-m="readlines">.readlines()</button>
+        <button class="rd-tab" data-m="for">for zeile in datei</button>
+      </div>
+      <div class="rd-code" id="rdCode"></div>
+      <div class="rd-out"><span class="lbl">Ausgabe</span><span id="rdOut"></span></div>
+      <div class="rd-type" id="rdType"></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Vergleich der Lesemethoden. Sieh, was read() und readlines() zurückgeben und wie die for-Schleife zeilenweise liest.</p>
+
+  <div class="note">
+    <strong>Der Goldstandard:</strong> Dateiobjekte sind <span class="glossar" data-term="iterierbar">iterierbar</span>, du kannst sie direkt mit <code class="inline">for zeile in datei</code> durchlaufen (wie schon bei Listen in 3.3.1). Python lädt dabei immer nur die aktuelle Zeile, nicht die ganze Datei, das schont den Arbeitsspeicher.
+  </div>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects" target="_blank" rel="noopener">Python-Tutorial 7.2.1 „Methods of File Objects“ (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/06_002.html" target="_blank" rel="noopener">OpenBook Kap. 6.2 „Daten aus einer Datei auslesen“ (dt.)</a></p>
+
+  <h2>2. Welche Methode wann?</h2>
+  <table class="cmp">
+      <caption>Tabelle 1: Lesemethoden mit Rückgabe und bestem Einsatzzweck.</caption>
+    <thead><tr><th>Methode</th><th>Rückgabe</th><th>Bester Einsatz</th></tr></thead>
+    <tbody>
+      <tr><td>read()</td><td>ein großer String</td><td>kleine Dateien, ganzer Text sofort gebraucht</td></tr>
+      <tr><td>readlines()</td><td>Liste von Strings</td><td>wenn man Zeilen zählen oder sortieren will</td></tr>
+      <tr><td>for zeile in datei</td><td>ein String pro Durchlauf</td><td><strong>immer empfohlen</strong>, besonders große Dateien</td></tr>
+    </tbody>
+  </table>
+
+  <div class="funfact">
+    <strong>Vorsicht bei Riesen-Dateien:</strong> Ein <code class="inline">read()</code> auf eine mehrere Gigabyte große Datei quetscht alles gleichzeitig in den Arbeitsspeicher, das kann das Programm abstürzen lassen. Die <code class="inline">for</code>-Schleife liest dagegen häppchenweise und bleibt sparsam.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Das unsichtbare <code class="inline">\n</code>:</strong> Jede Zeile endet mit einem Zeilenumbruch <code class="inline">\n</code>. Beim Lesen ist es im String enthalten, entferne es mit <code class="inline">.strip()</code> (aus 5.2).</li>
+      <li><strong>Leeres zweites Lesen:</strong> Python merkt sich wie ein Lesezeichen, wo es liest. Nach einem <code class="inline">read()</code> bist du am Ende, ein zweites <code class="inline">read()</code> liefert einen leeren String.</li>
+      <li><strong>Fehlende Datei:</strong> Zum Lesen muss die Datei existieren, sonst <code class="inline">FileNotFoundError</code> (vgl. 8.1). Genau dafür ist <code class="inline">try/except</code> aus Kapitel 6 da: <code class="inline">try: … except FileNotFoundError: print("Datei gibt es noch nicht.")</code>.</li>
+      <li><strong><code class="inline">readlines()</code> ist kein Text:</strong> Es liefert eine Liste (vgl. 3.2.2). String-Methoden wie <code class="inline">.upper()</code> wendest du erst auf die einzelnen Elemente an.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <strong>Ausblick:</strong> Dateien lassen sich auch gezielt an einer bestimmten Position lesen. Mit <code class="inline">datei.seek(7)</code> springst du zu Zeichen 7, mit <code class="inline">datei.tell()</code> fragst du die aktuelle Position ab. Und wer keine Texte, sondern rohe Bytes verarbeiten will, etwa bei Bildern, öffnet die Datei im Binärmodus <code class="inline">"rb"</code>. Beides brauchst du in diesem Kurs nicht, aber es ist gut zu wissen, dass es diese Werkzeuge gibt.
+  </div>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/io.html" target="_blank" rel="noopener">Python-Doku: io, Streams (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/06_004.html" target="_blank" rel="noopener">OpenBook Kap. 6.4.2–6.4.3 „Methoden des Dateiobjekts, seek()“ (dt.)</a></p>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects" target="_blank" rel="noopener">Python-Dokumentation: Python-Tutorial, Abschnitt 7.2.1 „Methods of File Objects“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/io.html" target="_blank" rel="noopener">Python-Dokumentation: io — Core tools for working with streams</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/06_002.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 6.2 „Daten aus einer Datei auslesen“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/06_004.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 6.4 „Das Dateiobjekt erzeugen“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>read()</code> liefert den gesamten Dateiinhalt als einen einzigen String zurück.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der komplette Text landet in einem String. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>readlines()</code> gibt eine Liste zurück, in der jede Zeile ein eigenes Element ist.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau, eine Liste von Strings, je ein String pro Zeile. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Die <code>for</code>-Schleife über eine Datei ist speicherschonend, weil immer nur eine Zeile geladen wird.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sie lädt nicht die ganze Datei auf einmal, ideal für große Dateien. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Beim Lesen ist am Ende jeder Zeile ein <code>\n</code> enthalten, das man mit <code>.strip()</code> entfernen kann.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Zeilenumbruch gehört zum String dazu, <code>.strip()</code> entfernt ihn. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Man kann <code>read()</code> mehrmals hintereinander aufrufen und bekommt jedes Mal den vollen Inhalt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Nach dem ersten <code>read()</code> ist der „Cursor“ am Ende, das zweite liefert einen leeren String. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Das zweite read() ist leer.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-08/lektion-8.2-dateien-oeffnen/lektion-8.2-dateien-oeffnen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Dateien öffnen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-08/lektion-8.4-dateien-schreiben/lektion-8.4-dateien-schreiben.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Dateien schreiben</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Lesemethoden-Vergleicher ----------
+  var methods = {
+    read: {
+      code: '<span class="k">with</span> <span class="b">open</span>(<span class="s">"einkauf.txt"</span>, <span class="s">"r"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> d:\n    inhalt = d.read()\n<span class="b">print</span>(inhalt)',
+      out: 'Brot\nMilch\nÄpfel',
+      type: 'Rückgabe: <strong>ein String</strong> mit dem ganzen Inhalt. Die \\n zwischen den Zeilen stecken im String, print() zeigt sie als echte Umbrüche.'
+    },
+    readlines: {
+      code: '<span class="k">with</span> <span class="b">open</span>(<span class="s">"einkauf.txt"</span>, <span class="s">"r"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> d:\n    zeilen = d.readlines()\n<span class="b">print</span>(zeilen)',
+      out: "['Brot<span class=\"nl\">\\n</span>', 'Milch<span class=\"nl\">\\n</span>', 'Äpfel']",
+      type: 'Rückgabe: <strong>eine Liste</strong> von Strings, jede Zeile ein Element (mit \\n außer evtl. der letzten). print(liste) zeigt die \\n hier sichtbar an.'
+    },
+    "for": {
+      code: '<span class="k">with</span> <span class="b">open</span>(<span class="s">"einkauf.txt"</span>, <span class="s">"r"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> d:\n    <span class="k">for</span> zeile <span class="k">in</span> d:\n        <span class="b">print</span>(zeile.strip())',
+      out: 'Brot\nMilch\nÄpfel',
+      type: 'Pro Durchlauf <strong>ein String</strong> (eine Zeile). Mit .strip() ist das \\n entfernt, sauber und speicherschonend.'
+    }
+  };
+  var rdCode = document.getElementById('rdCode'), rdOut = document.getElementById('rdOut'), rdType = document.getElementById('rdType');
+  function showMethod(m) {
+    document.querySelectorAll('#rdTabs .rd-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.m === m); });
+    var d = methods[m];
+    rdCode.innerHTML = d.code;
+    rdOut.innerHTML = d.out;
+    rdType.innerHTML = d.type;
+  }
+  document.querySelectorAll('#rdTabs .rd-tab').forEach(function (t) {
+    t.addEventListener('click', function () { showMethod(t.dataset.m); });
+  });
+  showMethod('read');
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "iterierbar": "Eine Eigenschaft von Objekten, die man Element für Element durchlaufen kann, z. B. mit einer for-Schleife. Listen, Strings und auch Dateiobjekte sind iterierbar."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

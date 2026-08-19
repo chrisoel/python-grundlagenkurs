@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__str__() und __repr__()</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.0rem; line-height:1.2; margin:0 0 14px; font-weight:700; font-family:"Courier New",monospace; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; font-family:Arial,sans-serif; }
+  .lesson-header::after { content:"__repr__"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .self { color:var(--amber); }
+
+  /* Darstellungs-Vergleicher */
+  .dv { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .dv-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .dv-body { padding:18px; }
+  .dv-controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+  .dv-field { display:flex; flex-direction:column; gap:4px; }
+  .dv-field label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--grey-muted); }
+  .dv-field input { border:2px solid var(--grey-border); border-radius:8px; padding:8px 10px; font-family:"Courier New",monospace; font-size:0.88rem; color:var(--navy-dark); width:120px; }
+  .dv-field input:focus { outline:none; border-color:var(--slate); }
+  .dv-field input[type=number] { width:84px; }
+  .dv-toggles { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .dv-toggle { display:flex; align-items:center; gap:7px; font-family:"Courier New",monospace; font-size:0.84rem; color:var(--navy-dark);
+    background:var(--grey-bg); border:2px solid var(--grey-border); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  .dv-toggle input { cursor:pointer; }
+  .dv-code { background:var(--code-bg); border-radius:10px; padding:13px 16px; font-family:"Courier New",monospace;
+    font-size:0.8rem; line-height:1.65; color:var(--code-text); white-space:pre; overflow-x:auto; margin-bottom:14px; }
+  .dv-code .k { color:var(--code-keyword); } .dv-code .b { color:var(--code-builtin); }
+  .dv-code .s { color:var(--code-string); } .dv-code .self { color:var(--amber); } .dv-code .c { color:var(--code-comment); font-style:italic; }
+  .dv-code .dim { opacity:0.32; }
+  .dv-out { background:#0F1A24; border-radius:8px; padding:12px 14px; font-family:"Courier New",monospace; font-size:0.83rem; line-height:1.9; white-space:pre-wrap; }
+  .dv-out .q { color:var(--slate); }
+  .dv-out .nice { color:#6FCF6A; }
+  .dv-out .repr { color:var(--amber); }
+  .dv-out .ugly { color:var(--code-comment); }
+  .dv-caption { margin-top:12px; padding:10px 14px; border-radius:8px; background:var(--grey-bg);
+    border-left:4px solid var(--slate); color:var(--navy-dark); font-size:0.84rem; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; white-space:nowrap; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .chapter-done { margin:48px 0 0; padding:34px 28px; border-radius:14px; text-align:center;
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); color:var(--white); }
+  .chapter-done .check { width:56px; height:56px; border-radius:50%; background:var(--green);
+    display:flex; align-items:center; justify-content:center; font-size:1.9rem; margin:0 auto 16px; font-weight:700; }
+  .chapter-done h2 { color:var(--white); margin:0 0 10px; font-size:1.45rem; }
+  .chapter-done p { color:var(--grey-bg); margin:0 auto; max-width:54ch; font-size:0.96rem; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.5rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 10 · Lektion 10.8</p>
+    <h1>__str__() und __repr__()</h1>
+    <p>Bring deinen Objekten Manieren bei: Mit zwei Methoden bestimmst du selbst, wie sie sich in Textform zeigen, schön für Anwender, präzise für dich beim Debuggen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.8-str-und-repr.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.8-str-und-repr-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, warum eine aussagekräftige Textdarstellung das Debugging erleichtert,</li>
+      <li><code class="inline">__str__()</code> für lesbare, benutzerfreundliche Ausgaben einsetzen,</li>
+      <li><code class="inline">__repr__()</code> für präzise, entwicklerfreundliche Darstellungen nutzen,</li>
+      <li>den Unterschied zwischen Anwender- und Entwickler-Perspektive benennen,</li>
+      <li>weitere Dunder-Methoden wie <code class="inline">__eq__</code>, <code class="inline">__add__</code> und <code class="inline">__len__</code> einordnen (Zusatz).</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung an 10.1 und 10.2:</strong> In 10.1 hast du beim Ausgeben eines Objekts schon die nichtssagende Zeile <code class="inline">&lt;__main__.Auto object at 0x…&gt;</code> gesehen. Und in 10.2 wurde <code class="inline">__init__</code> als <span class="glossar" data-term="Dunder-Methode">Dunder-Methode</span> vorgestellt, mit dem Versprechen: Mehr davon in 10.8. Hier ist es, und du machst aus der hässlichen Adresse eine echte Visitenkarte.
+  </div>
+
+  <h2>1. Das Problem: nichtssagende Objekte</h2>
+  <p>Triffst du jemanden und fragst nach dem Namen, wäre „Mensch-Objekt an Adresse 0x0045F" eine seltsame Antwort. Genau so reagiert Python aber standardmäßig, wenn du ein eigenes Objekt ausgibst:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Person</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter):
+        <span class="self">self</span>.name = name
+        <span class="self">self</span>.alter = alter
+
+mila = <span class="b">Person</span>(<span class="s">"Mila"</span>, <span class="n">28</span>)
+<span class="b">print</span>(mila)    <span class="c"># &lt;__main__.Person object at 0x7f3a1c0d9a90&gt; , wenig hilfreich</span></div>
+
+  <h2>2. <code style="font-size:0.85em">__str__</code>: die schöne Fassade</h2>
+  <p>Die Methode <span class="glossar" data-term="__str__"><code class="inline">__str__()</code></span> ist für die Menschen gedacht, die dein Programm benutzen. Sie wird aufgerufen, wenn du <code class="inline">print(objekt)</code> nutzt oder das Objekt mit <code class="inline">str(objekt)</code> in Text umwandelst. Ziel: eine natürliche, gut lesbare Beschreibung. Sie gibt einen String per <code class="inline">return</code> zurück (oft mit einem f-String aus 2.1):</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Person</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter):
+        <span class="self">self</span>.name = name
+        <span class="self">self</span>.alter = alter
+
+    <span class="k">def</span> __str__(<span class="self">self</span>):                       <span class="c"># die freundliche Vorstellung</span>
+        <span class="k">return</span> <span class="s">f"{</span><span class="self">self</span><span class="s">.name} ({</span><span class="self">self</span><span class="s">.alter} Jahre alt)"</span>
+
+mila = <span class="b">Person</span>(<span class="s">"Mila"</span>, <span class="n">28</span>)
+<span class="b">print</span>(mila)    <span class="c"># Mila (28 Jahre alt)</span></div>
+
+  <h2>3. <code style="font-size:0.85em">__repr__</code>: der Blick unter die Haube</h2>
+  <p>Die Methode <span class="glossar" data-term="__repr__"><code class="inline">__repr__()</code></span> (kurz für <em>Representation</em>) ist dein Werkzeug als Entwickler. Sie wird in der interaktiven Konsole und beim Debuggen angezeigt und soll so <strong>präzise</strong> sein, dass du am Text ablesen kannst, wie das Objekt aufgebaut ist:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Laenge</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, wert, einheit):
+        <span class="self">self</span>.wert = wert
+        <span class="self">self</span>.einheit = einheit
+
+    <span class="k">def</span> __repr__(<span class="self">self</span>):                      <span class="c"># die technische Visitenkarte</span>
+        <span class="k">return</span> <span class="s">f"Laenge({</span><span class="self">self</span><span class="s">.wert}, '{</span><span class="self">self</span><span class="s">.einheit}')"</span>
+
+weg = <span class="b">Laenge</span>(<span class="n">5</span>, <span class="s">'cm'</span>)
+weg            <span class="c"># in der Konsole: Laenge(5, 'cm')</span></div>
+
+  <p>Probier beides aus: Schalte <code class="inline">__str__</code> und <code class="inline">__repr__</code> einzeln zu und beobachte, was <code class="inline">print(mila)</code> und die Konsole jeweils anzeigen (Abbildung 1):</p>
+
+  <div class="dv">
+    <div class="dv-bar">darstellungs_vergleicher.ipynb</div>
+    <div class="dv-body">
+      <div class="dv-controls">
+        <div class="dv-field"><label>name</label><input id="dvName" type="text" value="Mila" maxlength="12"></div>
+        <div class="dv-field"><label>alter</label><input id="dvAge" type="number" value="28" min="0" max="120"></div>
+      </div>
+      <div class="dv-toggles">
+        <label class="dv-toggle"><input type="checkbox" id="dvStr" checked> __str__ definiert</label>
+        <label class="dv-toggle"><input type="checkbox" id="dvRepr" checked> __repr__ definiert</label>
+      </div>
+      <div class="dv-code" id="dvCode"></div>
+      <div class="dv-out" id="dvOut"></div>
+      <div class="dv-caption" id="dvCaption"></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Darstellungs-Vergleicher. Sieh den Unterschied zwischen __str__ und __repr__.</p>
+
+  <h2>4. Der direkte Vergleich</h2>
+  <p>In einer guten Klasse arbeiten beide Methoden Hand in Hand (siehe Tabelle 1):</p>
+  <table class="cmp">
+      <caption>Tabelle 1: __str__ und __repr__ im Vergleich nach Zielgruppe und Hauptzweck.</caption>
+    <thead><tr><th>Methode</th><th>Zielgruppe</th><th>Hauptzweck</th></tr></thead>
+    <tbody>
+      <tr><td>__str__</td><td>Endanwender</td><td>Lesbarkeit und Information, die „schöne" Fassade.</td></tr>
+      <tr><td>__repr__</td><td>Entwickler / Debugger</td><td>Eindeutigkeit und Rekonstruktion, die präzise Visitenkarte.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Faustregel, <code class="inline">__repr__</code> zuerst:</strong> Definierst du nur <code class="inline">__repr__</code>, nutzt Python es auch für <code class="inline">print()</code>. Umgekehrt klappt das nicht: Nur <code class="inline">__str__</code> lässt die Konsolen-Darstellung hässlich. Wenn du dich für eine Methode entscheidest, nimm also <code class="inline">__repr__</code>, sie deckt beide Fälle ab.
+  </div>
+
+  <div class="funfact">
+    <strong>Die Profi-Regel für <code class="inline">__repr__</code>:</strong> Im Idealfall liefert <code class="inline">__repr__</code> einen String zurück, den du kopieren und direkt wieder in deinen Code einfügen könntest, um exakt dasselbe Objekt zu erzeugen, wie <code class="inline">Laenge(5, 'cm')</code>. Eindeutiger geht es nicht.
+  </div>
+
+  <h2>5. Die Familie ist größer: <code style="font-size:0.85em">__eq__</code>, <code style="font-size:0.85em">__add__</code> und <code style="font-size:0.85em">__len__</code> (Zusatz)</h2>
+  <p><code class="inline">__str__</code> und <code class="inline">__repr__</code> sind nur zwei Mitglieder einer großen Familie von <span class="glossar" data-term="Dunder-Methode">Dunder-Methoden</span>. Mit weiteren bringst du deinen Objekten bei, auf die eingebauten Operatoren und Funktionen zu reagieren: <code class="inline">__eq__</code> legt fest, wann <code class="inline">==</code> zwei Objekte gleich nennt, <code class="inline">__add__</code> macht sie mit <code class="inline">+</code> addierbar, <code class="inline">__len__</code> gibt ihnen eine Länge für <code class="inline">len()</code>. So fühlt sich ein eigener Typ an wie ein eingebauter Teil der Sprache:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Laenge</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, wert, einheit):
+        <span class="self">self</span>.wert = wert
+        <span class="self">self</span>.einheit = einheit
+
+    <span class="k">def</span> __repr__(<span class="self">self</span>):
+        <span class="k">return</span> <span class="s">f"Laenge({</span><span class="self">self</span><span class="s">.wert}, '{</span><span class="self">self</span><span class="s">.einheit}')"</span>
+
+    <span class="k">def</span> __eq__(<span class="self">self</span>, andere):              <span class="c"># definiert ==</span>
+        <span class="k">return</span> <span class="self">self</span>.wert == andere.wert <span class="k">and</span> <span class="self">self</span>.einheit == andere.einheit
+
+    <span class="k">def</span> __add__(<span class="self">self</span>, andere):             <span class="c"># definiert +</span>
+        <span class="k">return</span> <span class="b">Laenge</span>(<span class="self">self</span>.wert + andere.wert, <span class="self">self</span>.einheit)
+
+<span class="b">print</span>(<span class="b">Laenge</span>(<span class="n">5</span>, <span class="s">'cm'</span>) == <span class="b">Laenge</span>(<span class="n">5</span>, <span class="s">'cm'</span>))   <span class="c"># True, dank __eq__</span>
+<span class="b">print</span>(<span class="b">Laenge</span>(<span class="n">5</span>, <span class="s">'cm'</span>) + <span class="b">Laenge</span>(<span class="n">3</span>, <span class="s">'cm'</span>))    <span class="c"># Laenge(8, 'cm'), dank __add__ und __repr__</span></div>
+
+  <p>Ohne eigenes <code class="inline">__eq__</code> prüft <code class="inline">==</code> bei eigenen Klassen übrigens nur, ob beide Namen auf <em>dasselbe</em> Objekt im Speicher zeigen (die <code class="inline">id</code> aus 2.4.5); zwei inhaltsgleiche Längen wären dann „ungleich". Du musst die Familie nicht auswendig lernen, wichtig ist zu wissen: Für fast jeden Operator gibt es eine Dunder-Methode, die vollständige Liste steht im Datenmodell-Kapitel der Python-Dokumentation.</p>
+
+  <p>Zwei Verwandte lohnen den Blick: <code class="inline">__lt__</code> („less than") macht Objekte mit <code class="inline">&lt;</code> vergleichbar und damit für <code class="inline">sorted()</code> (4.12) sortierbar. Und der Decorator <code class="inline">functools.total_ordering</code> ergänzt aus <code class="inline">__eq__</code> und <code class="inline">__lt__</code> automatisch alle übrigen Vergleichsoperatoren.</p>
+
+  <div class="note">
+    <strong>Der <code class="inline">__eq__</code>/<code class="inline">__hash__</code>-Vertrag:</strong> Sobald eine Klasse <code class="inline">__eq__</code> definiert, schaltet Python ihr <code class="inline">__hash__</code> ab. Die Objekte können dann nicht mehr in ein Set (3.2.5) und nicht als Dictionary-Schlüssel dienen, es gibt <code class="inline">TypeError: unhashable type</code>. Der Grund: Gleiche Objekte müssen gleiche Hash-Werte haben, und das kann Python nicht mehr garantieren, sobald du „gleich" selbst definierst. Für unveränderliche Objekte darfst du <code class="inline">__hash__</code> passend dazu selbst definieren; bei der dataclass in 10.9 erledigt das <code class="inline">frozen=True</code> für dich.
+  </div>
+
+  <div class="funfact">
+    <strong>Sogar <code class="inline">with</code> ist nur ein Protokoll:</strong> Das <code class="inline">with</code> aus 8.5 ruft schlicht zwei Dunder-Methoden auf: beim Betreten <code class="inline">__enter__</code>, beim Verlassen <code class="inline">__exit__</code>, Letzteres garantiert, auch wenn mittendrin ein Fehler fliegt. Jede eigene Klasse mit diesen beiden Methoden funktioniert sofort im with-Statement, zum Beispiel eine Stoppuhr, die beim Betreten die Zeit startet und beim Verlassen die Dauer ausgibt.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong>Rückgabe vergessen:</strong> Beide Methoden müssen den Text mit <code class="inline">return</code> zurückgeben. Wer darin <code class="inline">print()</code> nutzt statt zu returnen, bekommt einen Fehler.</li>
+      <li><strong>Nur <code class="inline">__str__</code> definieren:</strong> Dann bleibt die Konsolen-/Debug-Ausgabe beim hässlichen Standard. <code class="inline">__repr__</code> ist die robustere Grundlage.</li>
+      <li><strong>Zu viel Text:</strong> Halte die Beschreibung knapp, die wichtigsten Infos, kein Roman.</li>
+      <li><strong>Pflicht vs. Kür:</strong> Du musst diese Methoden nicht in jede Klasse einbauen. Sie sind ein Bonus, der die Fehlersuche aber enorm erleichtert.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/classes.html" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, Classes</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/21_007.html#u21.7" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 21.7 „Magic Methods und Magic Attributes“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ohne eigene Methode gibt <code>print(objekt)</code> bei einer selbst erstellten Klasse nur etwas wie <code>&lt;Person object at 0x…&gt;</code> aus.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Standard-Darstellung zeigt nur Klasse und Speicheradresse, wenig hilfreich. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>__str__()</code> liefert eine lesbare Darstellung und wird von <code>print()</code> und <code>str()</code> genutzt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>__str__</code> ist die benutzerfreundliche Fassade für <code>print</code>/<code>str</code>. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>__repr__()</code> ist für Entwickler gedacht und sollte das Objekt möglichst eindeutig beschreiben.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Idealerweise so präzise, dass man das Objekt daraus wieder erzeugen könnte. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">In <code>__str__</code> und <code>__repr__</code> nutzt man am besten <code>print()</code>, um den Text auszugeben.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Beide Methoden müssen den String mit <code>return</code> zurückgeben, nicht selbst drucken. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Es muss <code>return</code> sein.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Wenn nur <code>__repr__</code> definiert ist, verwendet Python es auch für <code>print()</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>print()</code> fällt auf <code>__repr__</code> zurück, darum ist es die robustere Wahl. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Jede Klasse muss zwingend <code>__str__</code> und <code>__repr__</code> enthalten, sonst funktioniert sie nicht.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sie sind Kür, kein Muss, aber sie erleichtern das Debugging sehr. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Hilfreich, aber nicht Pflicht.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">(Zusatz) Ohne eigenes <code>__eq__</code> prüft <code>==</code> bei eigenen Klassen nur, ob beide Namen auf dasselbe Objekt zeigen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau: Erst ein eigenes <code>__eq__</code> vergleicht nach Inhalt statt nach Identität. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">(Zusatz) Definiert eine Klasse <code>__eq__</code> ohne <code>__hash__</code>, können ihre Objekte nicht mehr in ein Set gelegt werden.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python schaltet <code>__hash__</code> dann ab, das ist der __eq__/__hash__-Vertrag. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Abhilfe: eigenes __hash__ oder frozen=True bei dataclasses (10.9).</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-10/lektion-10.7-kapselung/lektion-10.7-kapselung.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Kapselung</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-10/lektion-10.9-dataclasses-und-namedtuple/lektion-10.9-dataclasses-und-namedtuple.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Dataclasses: Klassen ohne Schreibarbeit</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Darstellungs-Vergleicher ----------
+  var dvName = document.getElementById('dvName');
+  var dvAge  = document.getElementById('dvAge');
+  var dvStr  = document.getElementById('dvStr');
+  var dvRepr = document.getElementById('dvRepr');
+  var dvCode = document.getElementById('dvCode');
+  var dvOut  = document.getElementById('dvOut');
+  var dvCaption = document.getElementById('dvCaption');
+  var ADDR = '0x7f3a1c0d9a90';
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var n = dvName.value || 'Mila';
+    var a = (dvAge.value === '' ? '0' : dvAge.value);
+    var hasStr = dvStr.checked, hasRepr = dvRepr.checked;
+
+    // Code-Panel
+    var classHead = '<span class="k">class</span> <span class="b">Person</span>:\n    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter): ...';
+    var strLines = '    <span class="k">def</span> __str__(<span class="self">self</span>):\n        <span class="k">return</span> <span class="s">f"{name} ({alter} Jahre alt)"</span>';
+    var reprLines = '    <span class="k">def</span> __repr__(<span class="self">self</span>):\n        <span class="k">return</span> <span class="s">f"Person(\'{name}\', {alter})"</span>';
+    dvCode.innerHTML = classHead + '\n' +
+      '<span class="'+(hasStr?'':'dim')+'">' + strLines + '</span>\n' +
+      '<span class="'+(hasRepr?'':'dim')+'">' + reprLines + '</span>';
+
+    var ugly = '&lt;__main__.Person object at '+ADDR+'&gt;';
+    var nice = esc(n)+' ('+esc(a)+' Jahre alt)';
+    var repr = "Person('"+esc(n)+"', "+esc(a)+")";
+
+    var printRes = hasStr ? '<span class="nice">'+nice+'</span>'
+                          : (hasRepr ? '<span class="repr">'+repr+'</span>'
+                                     : '<span class="ugly">'+ugly+'</span>');
+    var consRes  = hasRepr ? '<span class="repr">'+repr+'</span>'
+                           : '<span class="ugly">'+ugly+'</span>';
+
+    dvOut.innerHTML =
+      '<span class="q">&gt;&gt;&gt;</span> print(mila)\n' + printRes + '\n\n' +
+      '<span class="q">&gt;&gt;&gt;</span> mila        <span class="ugly"># Konsole / Debugger</span>\n' + consRes;
+
+    var cap;
+    if (hasStr && hasRepr) cap = 'Beide definiert: print() nimmt __str__ (schön), die Konsole nimmt __repr__ (präzise). Ideal.';
+    else if (!hasStr && hasRepr) cap = 'Nur __repr__: print() fällt darauf zurück, funktioniert trotzdem. Darum ist __repr__ die robustere Wahl.';
+    else if (hasStr && !hasRepr) cap = 'Nur __str__: print() ist schön, aber die Konsole bleibt bei der nichtssagenden Standard-Adresse.';
+    else cap = 'Nichts definiert: beide Ausgaben zeigen nur die Speicheradresse, wie in 10.1.';
+    dvCaption.textContent = cap;
+  }
+  [dvName, dvAge].forEach(function(el){ el.addEventListener('input', render); });
+  [dvStr, dvRepr].forEach(function(el){ el.addEventListener('change', render); });
+  render();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "__str__": "Eine Dunder-Methode, die eine lesbare Textdarstellung eines Objekts zurückgibt. Wird von print(obj) und str(obj) genutzt. Zielgruppe: Endanwender.",
+    "__repr__": "Eine Dunder-Methode für eine präzise, eindeutige Textdarstellung eines Objekts. Wird in der Konsole und beim Debuggen gezeigt; idealerweise so, dass man das Objekt daraus neu erzeugen könnte.",
+    "Dunder-Methode": "Eine Methode mit doppelten Unterstrichen (double underscore), die Python in bestimmten Situationen automatisch aufruft, z. B. __init__ beim Erzeugen, __str__ beim Ausgeben."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

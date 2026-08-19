@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funktionen definieren</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"def f():"; position:absolute; right:22px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Anatomie-Zerleger */
+  .anat { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .anat-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .anat-code { background:var(--code-bg); padding:18px; font-family:"Courier New",monospace; font-size:1.05rem; line-height:1.8; white-space:pre; overflow-x:auto; }
+  .anat-part { cursor:pointer; padding:1px 3px; border-radius:4px; transition:all 0.15s ease; border-bottom:2px solid transparent; }
+  .anat-part:hover { background:rgba(255,255,255,0.08); }
+  .anat-part.def { color:var(--code-keyword); }
+  .anat-part.name { color:var(--code-builtin); }
+  .anat-part.params { color:var(--code-text); }
+  .anat-part.colon { color:var(--code-text); }
+  .anat-part.body { color:var(--code-text); display:inline-block; }
+  .anat-part.body .s { color:var(--code-string); } .anat-part.body .b { color:var(--code-builtin); }
+  .anat-part.active { background:rgba(229,192,123,0.3); border-bottom-color:var(--amber); }
+  .anat-info { padding:14px 18px; background:var(--white); border-top:1px solid var(--grey-line); min-height:70px; }
+  .anat-info .tag { font-family:"Courier New",monospace; font-weight:700; color:var(--navy-dark); display:block; margin-bottom:4px; }
+  .anat-info p { margin:0; font-size:0.92rem; color:var(--grey-muted); }
+  .anat-hint { font-size:0.82rem; color:var(--slate); text-align:center; padding:8px; }
+
+  /* Definition-vs-Aufruf */
+  .defcall { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .defcall-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .defcall-code { background:var(--code-bg); color:var(--code-text); padding:14px 18px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6; white-space:pre; overflow-x:auto; }
+  .defcall-code .k { color:var(--code-keyword); } .defcall-code .b { color:var(--code-builtin); } .defcall-code .s { color:var(--code-string); }
+  .defcall-code .callline { display:block; border-radius:5px; padding:0 4px; transition:all 0.2s ease; }
+  .defcall-code .callline.off { opacity:0.3; }
+  .defcall-code .callline.on { background:rgba(78,174,66,0.18); }
+  .defcall-run { display:flex; gap:10px; align-items:center; padding:10px 18px; background:var(--white); border-top:1px solid var(--grey-line); flex-wrap:wrap; }
+  .defcall-run button { border:none; border-radius:8px; padding:8px 16px; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
+  .defcall-run .def { background:var(--slate); color:var(--white); }
+  .defcall-run .call { background:var(--green); color:var(--white); } .defcall-run .call:hover { background:#429537; }
+  .defcall-run .call:disabled { opacity:0.4; cursor:default; }
+  .defcall-run .reset { background:var(--grey-bg); color:var(--navy); }
+  .defcall-out { background:#0F1A24; padding:0 18px; font-family:"Courier New",monospace; font-size:0.88rem;
+    max-height:0; overflow:hidden; transition:max-height 0.25s ease, padding 0.25s ease; }
+  .defcall-out.show { max-height:160px; padding:14px 18px; }
+  .defcall-out .lbl { color:var(--slate); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; display:block; }
+  .defcall-out .ok { color:#6FCF6A; } .defcall-out .muted { color:var(--slate); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .anat-code{font-size:0.92rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td code { font-family:"Courier New",monospace; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* --- Code-Ablauf-Stepper --- */
+  .cs { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 8px; background:var(--code-bg); }
+  .cs-code { padding:14px 0; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.75; }
+  .cs-line { display:flex; gap:14px; padding:1px 18px; white-space:pre; color:var(--code-text); border-left:3px solid transparent; transition:background 0.15s; }
+  .cs-line .cs-ln { color:var(--code-comment); user-select:none; min-width:1.3em; text-align:right; }
+  .cs-line.active { background:rgba(229,192,123,0.18); border-left-color:var(--amber); }
+  .cs-code .c { color:var(--code-comment); font-style:italic; }
+  .cs-code .k { color:var(--code-keyword); } .cs-code .s { color:var(--code-string); }
+  .cs-code .n { color:var(--code-number); } .cs-code .b { color:var(--code-builtin); }
+  .cs-note { min-height:1.5em; padding:9px 18px; background:#0F1A24; color:var(--amber);
+    font-family:Arial,Calibri,"Segoe UI",sans-serif; font-size:0.86rem; }
+  .cs-out { padding:9px 18px; background:#0F1A24; color:#D4DEE6; font-family:"Courier New",monospace;
+    font-size:0.85rem; white-space:pre-wrap; min-height:1.4em; border-top:1px solid #22323f; }
+  .cs-out .lbl { color:var(--code-comment); }
+  .cs-ctrl { display:flex; gap:8px; padding:12px 18px; background:var(--navy-dark); flex-wrap:wrap; }
+  .cs-ctrl button { border:none; border-radius:7px; padding:7px 14px; font-size:0.85rem; font-weight:700;
+    cursor:pointer; background:var(--slate); color:var(--white); }
+  .cs-ctrl button:hover { background:var(--navy); }
+  .cs-ctrl button.primary { background:var(--green); }
+  .cs-ctrl button:disabled { opacity:0.4; cursor:default; }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 4 · Lektion 4.2</p>
+    <h1>Funktionen definieren</h1>
+    <p>Mit dem Schlüsselwort <code style="color:#fff;background:none;">def</code> schreibst du dein eigenes „Rezept“, einmal definiert, beliebig oft anwendbar.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.2-funktionen-definieren.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.2-funktionen-definieren-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>den Aufbau einer Funktion mit <code class="inline">def</code> erklären,</li>
+      <li><span class="glossar" data-term="Funktionsname">Funktionsname</span>, Parameterbereich und <span class="glossar" data-term="Funktionskörper">Funktionskörper</span> unterscheiden,</li>
+      <li>eigene Funktionen definieren und <span class="glossar" data-term="aufrufen">aufrufen</span>,</li>
+      <li>erklären, warum eine Definition allein noch nichts ausführt,</li>
+      <li>die vier Grundtypen von Funktionen (mit/ohne Eingabe, mit/ohne Rückgabe) unterscheiden.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Eine Metapher:</strong> Eine Funktion zu definieren ist wie ein Rezept aufzuschreiben. Damit ist noch kein Kuchen gebacken, das passiert erst, wenn du das Rezept <em>anwendest</em> (die Funktion aufrufst).
+  </div>
+
+  <h2>1. Die Anatomie einer Funktion</h2>
+  <p>Eine Funktion folgt immer demselben Bauplan. Klick auf die einzelnen Bestandteile, um sie zu erkunden (Abbildung 1):</p>
+
+  <div class="anat">
+    <div class="anat-bar">anatomie.ipynb</div>
+    <div class="anat-code" id="anatCode"><span class="anat-part def" data-p="def">def</span> <span class="anat-part name" data-p="name">begruessung</span><span class="anat-part params" data-p="params">()</span><span class="anat-part colon" data-p="colon">:</span>
+    <span class="anat-part body" data-p="body"><span class="b">print</span>(<span class="s">"Guten Tag!"</span>)</span></div>
+    <div class="anat-info" id="anatInfo">
+      <span class="anat-hint">↑ Klick auf einen farbigen Teil im Code, um seine Bedeutung zu sehen.</span>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktive Anatomie einer Funktion, von def bis Funktionskörper.</p>
+
+  <h2>2. Definieren ≠ Ausführen</h2>
+  <p>Das ist der wichtigste Punkt: Wenn du eine Funktion definierst, passiert zunächst <strong>gar nichts</strong>, du hast nur das Rezept notiert. Erst der <span class="glossar" data-term="aufrufen">Aufruf</span> (Name plus Klammern) führt den Code aus. Probier es (Abbildung 2):</p>
+
+  <div class="defcall">
+    <div class="defcall-bar">definieren_vs_aufrufen.ipynb</div>
+    <div class="defcall-code"><span class="k">def</span> <span class="b">begruessung</span>():
+    <span class="b">print</span>(<span class="s">"Guten Tag!"</span>)<span class="callline off" id="dcCall">begruessung()  <span style="color:#6F93A8"># der Aufruf</span></span></div>
+    <div class="defcall-run">
+      <button class="def" id="dcDef">Nur definieren</button>
+      <button class="call" id="dcCallBtn" disabled>begruessung() aufrufen</button>
+      <button class="reset" id="dcReset">Zurücksetzen</button>
+    </div>
+    <div class="defcall-out" id="dcOut"><span class="lbl">Ausgabe</span><span id="dcOutText"></span></div>
+  </div>
+  <p class="figcaption">Abbildung 2: Interaktiver Vergleich von Definieren und Aufrufen einer Funktion.</p>
+  <div class="note">
+    <strong>Reihenfolge beachten:</strong> Python liest von oben nach unten. Eine Funktion muss also <em>vor</em> ihrem ersten Aufruf definiert sein.
+  </div>
+
+  <h3>Wohin springt die Ausführung beim Aufruf?</h3>
+  <p>Wenn Python von oben nach unten liest, was passiert dann genau beim Aufruf? Der Aufruf unterbricht den geraden Weg kurz: Die Ausführung <strong>springt in die Funktion hinein</strong>, arbeitet deren Zeilen ab und <strong>kehrt danach genau zur Aufrufstelle zurück</strong>, um dort weiterzumachen. Die Definition selbst (Zeile 1) wird beim Lesen übersprungen, ihr Körper läuft erst beim Aufruf. Geh es Schritt für Schritt durch und achte auf die hervorgehobene Zeile (Abbildung 3):</p>
+
+  <div class="cs" id="func1">
+    <div class="cs-code">
+      <div class="cs-line" data-n="1"><span class="cs-ln">1</span><span><span class="k">def</span> <span class="b">begruessung</span>(name):</span></div>
+      <div class="cs-line" data-n="2"><span class="cs-ln">2</span><span>    <span class="b">print</span>(<span class="s">"Hallo"</span>, name)</span></div>
+      <div class="cs-line" data-n="3"><span class="cs-ln">3</span><span>    <span class="b">print</span>(<span class="s">"Schön, dass du da bist!"</span>)</span></div>
+      <div class="cs-line" data-n="4"><span class="cs-ln">4</span><span> </span></div>
+      <div class="cs-line" data-n="5"><span class="cs-ln">5</span><span><span class="b">print</span>(<span class="s">"Programmstart"</span>)</span></div>
+      <div class="cs-line" data-n="6"><span class="cs-ln">6</span><span><span class="b">begruessung</span>(<span class="s">"Mia"</span>)</span></div>
+      <div class="cs-line" data-n="7"><span class="cs-ln">7</span><span><span class="b">print</span>(<span class="s">"Programmende"</span>)</span></div>
+    </div>
+    <div class="cs-note" data-role="note">Klick auf „Schritt“ oder „Abspielen“, um den Ablauf zu verfolgen.</div>
+    <div class="cs-out" data-role="out"><span class="lbl">Ausgabe:</span> </div>
+    <div class="cs-ctrl">
+      <button class="primary" data-role="step">Schritt &#8250;</button>
+      <button data-role="play">&#9654; Abspielen</button>
+      <button data-role="reset">&#8635; Zurücksetzen</button>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 3: Interaktiver Ablauf eines Funktionsaufrufs. Beobachte, wie die Ausführung bei Zeile 6 in die Funktion springt und danach zur Aufrufstelle zurückkehrt.</p>
+
+  <h2>3. Ein Ausblick: Werte rein, Ergebnis raus</h2>
+  <p>Richtig mächtig werden Funktionen, wenn sie mit Daten arbeiten. Über die Klammern gibst du Werte hinein (Parameter), mit <code class="inline">return</code> gibst du ein Ergebnis zurück:</p>
+  <div class="code"><span class="k">def</span> <span class="b">addiere</span>(a, b):
+    <span class="k">return</span> a + b
+
+ergebnis = addiere(<span class="n">5</span>, <span class="n">10</span>)
+<span class="b">print</span>(ergebnis)   <span class="c"># 15</span></div>
+  <div class="callout">
+    <strong>Vorausblick:</strong> Parameter wie <code class="inline">a</code> und <code class="inline">b</code> lernst du in 4.3, das Schlüsselwort <code class="inline">return</code> in 4.4 im Detail. Hier reicht: Klammern = Eingang, <code class="inline">return</code> = Ausgang.
+  </div>
+
+  <h2>4. Vier Varianten von Funktionen</h2>
+  <p>Je nachdem, ob eine Funktion Werte über die Klammern <em>entgegennimmt</em> (Eingabe) und ob sie mit <code class="inline">return</code> ein Ergebnis <em>zurückgibt</em> (Ausgabe), ergeben sich vier Grundtypen (Tabelle 1):</p>
+  <table class="cmp">
+    <caption>Tabelle 1: Die vier Kombinationen aus Eingabe und Ausgabe.</caption>
+    <thead><tr><th>Variante</th><th>Beispiel</th><th>Typischer Einsatz</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Ohne Eingabe, ohne Ausgabe</strong></td>
+        <td><code>def gruss():<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Hallo")</code></td>
+        <td>Erledigt eine feste Aufgabe, ohne Werte zu erhalten oder zurückzugeben (z.&nbsp;B. eine feste Meldung ausgeben).</td>
+      </tr>
+      <tr>
+        <td><strong>Mit Eingabe, ohne Ausgabe</strong></td>
+        <td><code>def gruss(name):<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Hallo", name)</code></td>
+        <td>Verarbeitet übergebene Werte, gibt aber kein Ergebnis zurück (z.&nbsp;B. etwas anzeigen oder speichern).</td>
+      </tr>
+      <tr>
+        <td><strong>Ohne Eingabe, mit Ausgabe</strong></td>
+        <td><code>import time<br><br>def jetzt():<br>&nbsp;&nbsp;&nbsp;&nbsp;return time.time()</code></td>
+        <td>Liefert ein Ergebnis, ohne dass man etwas hineingeben muss (z.&nbsp;B. die aktuelle Zeit holen; das <code>import</code> lernst du in Kapitel 7).</td>
+      </tr>
+      <tr>
+        <td><strong>Mit Eingabe, mit Ausgabe</strong></td>
+        <td><code>def addiere(a, b):<br>&nbsp;&nbsp;&nbsp;&nbsp;return a + b</code></td>
+        <td>Nimmt Werte entgegen, berechnet daraus ein Ergebnis und gibt es zurück, der häufigste und mächtigste Typ.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Klammern beim Aufruf vergessen:</strong> <code class="inline">begruessung</code> (ohne <code class="inline">()</code>) führt die Funktion nicht aus, Python meint dann das Funktionsobjekt selbst.</li>
+      <li><strong>IndentationError:</strong> Ist der Funktionskörper nicht eingerückt, erkennt Python nicht, was zur Funktion gehört.</li>
+      <li><strong>Doppelpunkt vergessen:</strong> Die <code class="inline">def</code>-Zeile endet immer mit einem <code class="inline">:</code>.</li>
+      <li><strong>Vor der Definition aufgerufen:</strong> Steht der Aufruf im Code <em>über</em> der Definition, gibt es einen <code class="inline">NameError</code>, denn den Namen kennt Python zu diesem Zeitpunkt noch nicht.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, „Defining Functions“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/19_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 19.1 „Schreiben einer Funktion“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Funktion wird mit dem Schlüsselwort <code>def</code> definiert, und die Kopfzeile endet mit einem Doppelpunkt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Aufbau ist <code>def name():</code> mit Doppelpunkt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Nur der eingerückte Code unter der def-Zeile gehört zum Funktionskörper.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Einrückung bestimmt, was zur Funktion gehört. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Sobald eine Funktion definiert ist, wird ihr Code automatisch ausgeführt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Definieren legt nur das Rezept an; ausgeführt wird erst beim Aufruf. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Erst der Aufruf führt aus.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Um eine Funktion auszuführen, schreibt man ihren Namen mit Klammern, z. B. <code>begruessung()</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Aufruf besteht aus Name + Klammern. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Funktion muss im Code definiert sein, bevor man sie aufruft.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python liest von oben nach unten, erst definieren, dann aufrufen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. (Genauer: Die Definition muss gelaufen sein, bevor der Aufruf ausgeführt wird. Innerhalb einer Funktion darf ein Aufruf auch auf etwas verweisen, das im Code weiter unten definiert wird, solange die Funktion erst später aufgerufen wird.)</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-04/lektion-4.1-warum-funktionen/lektion-4.1-warum-funktionen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Warum Funktionen?</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-04/lektion-4.3-parameter-und-argumente/lektion-4.3-parameter-und-argumente.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Parameter und Argumente</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Code-Ablauf-Stepper ----------
+  function initStepper(id, steps) {
+    var root = document.getElementById(id);
+    if (!root) return;
+    var noteEl = root.querySelector('[data-role="note"]');
+    var outEl = root.querySelector('[data-role="out"]');
+    var stepBtn = root.querySelector('[data-role="step"]');
+    var playBtn = root.querySelector('[data-role="play"]');
+    var resetBtn = root.querySelector('[data-role="reset"]');
+    var startNote = noteEl.textContent;
+    var i = -1, timer = null, outText = '';
+    function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function render() {
+      root.querySelectorAll('.cs-line').forEach(function (l) { l.classList.remove('active'); });
+      if (i >= 0 && i < steps.length) {
+        var s = steps[i];
+        var el = root.querySelector('.cs-line[data-n="' + s.line + '"]');
+        if (el) el.classList.add('active');
+        noteEl.textContent = (i + 1) + '/' + steps.length + '  ·  ' + (s.note || '');
+      } else {
+        noteEl.textContent = startNote;
+      }
+      outEl.innerHTML = '<span class="lbl">Ausgabe:</span> ' + esc(outText);
+      stepBtn.disabled = i >= steps.length - 1;
+    }
+    function step() {
+      if (i >= steps.length - 1) return;
+      i++;
+      if (steps[i].out != null) outText += (outText ? '\n' : '') + steps[i].out;
+      render();
+      if (i >= steps.length - 1) stop();
+    }
+    function play() {
+      if (timer) return;
+      if (i >= steps.length - 1) { i = -1; outText = ''; render(); }
+      timer = setInterval(step, 1300);
+      playBtn.textContent = '⏸ Pause';
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = '▶ Abspielen';
+    }
+    function reset() { stop(); i = -1; outText = ''; render(); }
+    stepBtn.addEventListener('click', function () { stop(); step(); });
+    playBtn.addEventListener('click', function () { if (timer) stop(); else play(); });
+    resetBtn.addEventListener('click', reset);
+    reset();
+  }
+  initStepper('func1', [
+    { line: 1, note: 'Zeile 1: Python merkt sich die Funktion begruessung. Ihr Körper (Zeile 2 und 3) wird jetzt noch NICHT ausgeführt.' },
+    { line: 5, note: 'Die Definition ist übersprungen. Weiter geht es bei der ersten echten Anweisung, Zeile 5.', out: 'Programmstart' },
+    { line: 6, note: 'Aufruf! Die Ausführung springt HINEIN in die Funktion. name bekommt den Wert „Mia“.' },
+    { line: 2, note: 'In der Funktion, Zeile 2:', out: 'Hallo Mia' },
+    { line: 3, note: 'In der Funktion, Zeile 3:', out: 'Schön, dass du da bist!' },
+    { line: 6, note: 'Funktion fertig. Die Ausführung KEHRT ZURÜCK zur Aufrufstelle (Zeile 6).' },
+    { line: 7, note: 'Zurück im Hauptprogramm geht es hinter dem Aufruf weiter, Zeile 7:', out: 'Programmende' }
+  ]);
+
+  // ---------- Anatomie-Zerleger ----------
+  var anatData = {
+    def:    { tag:'def', text:'Das Startsignal (kurz für „define“). Es sagt Python: Achtung, hier wird eine neue Funktion definiert.' },
+    name:   { tag:'begruessung  (Funktionsname)', text:'Der Name, über den du die Funktion später aufrufst. Sollte sprechend sein, z. B. berechne_summe statt a1.' },
+    params: { tag:'()  (Parameterbereich)', text:'Die Schnittstelle nach außen. Hier stehen optionale Platzhalter (Parameter), wenn die Funktion Werte von außen braucht. Hier noch leer.' },
+    colon:  { tag:':  (Doppelpunkt)', text:'Schließt die Kopfzeile ab, wie bei if und Schleifen zwingend nötig. Danach folgt der eingerückte Block.' },
+    body:   { tag:'print(...)  (Funktionskörper)', text:'Der eingerückte Code-Block. Nur was eingerückt ist, gehört zur Funktion und wird beim Aufruf ausgeführt.' }
+  };
+  var anatInfo = document.getElementById('anatInfo');
+  document.querySelectorAll('.anat-part').forEach(function (el) {
+    el.addEventListener('click', function () {
+      document.querySelectorAll('.anat-part').forEach(function (x) { x.classList.remove('active'); });
+      el.classList.add('active');
+      var d = anatData[el.dataset.p];
+      anatInfo.innerHTML = '<span class="tag">' + d.tag + '</span><p>' + d.text + '</p>';
+    });
+  });
+
+  // ---------- Definition-vs-Aufruf ----------
+  var dcCall = document.getElementById('dcCall'), dcCallBtn = document.getElementById('dcCallBtn');
+  var dcOut = document.getElementById('dcOut'), dcOutText = document.getElementById('dcOutText');
+  var defined = false;
+  document.getElementById('dcDef').addEventListener('click', function () {
+    defined = true; dcCallBtn.disabled = false;
+    dcOutText.innerHTML = '<span class="muted">(Funktion definiert, aber noch keine Ausgabe. Das Rezept liegt bereit.)</span>';
+    dcOut.classList.add('show');
+  });
+  dcCallBtn.addEventListener('click', function () {
+    if (!defined) return;
+    dcCall.classList.remove('off'); dcCall.classList.add('on');
+    dcOutText.innerHTML = '<span class="ok">Guten Tag!</span>';
+    dcOut.classList.add('show');
+  });
+  document.getElementById('dcReset').addEventListener('click', function () {
+    defined = false; dcCallBtn.disabled = true;
+    dcCall.classList.remove('on'); dcCall.classList.add('off');
+    dcOut.classList.remove('show'); dcOutText.innerHTML = '';
+  });
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Funktionsname": "Der frei gewählte Name einer Funktion, über den sie aufgerufen wird. Sollte sprechend sein und in Kleinbuchstaben mit Unterstrichen geschrieben werden.",
+    "Funktionskörper": "Der eingerückte Code-Block unter der def-Zeile. Er enthält die Anweisungen, die beim Aufruf ausgeführt werden.",
+    "aufrufen": "Eine Funktion ausführen, indem man ihren Namen mit Klammern schreibt, z. B. begruessung(). Erst der Aufruf lässt den Code laufen."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

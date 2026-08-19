@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontrollstrukturen & Datenstrukturen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"if  for  while"; position:absolute; right:18px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Zwei-Themen-Blöcke */
+  .blocks { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 26px; }
+  .block { border:1px solid var(--grey-line); border-radius:12px; padding:18px 20px; background:var(--white); }
+  .block.kontroll { border-top:4px solid var(--green); }
+  .block.daten { border-top:4px solid var(--slate); }
+  .block h3 { margin:0 0 8px; font-size:1.05rem; color:var(--navy-dark); }
+  .block p { margin:0; font-size:0.93rem; color:var(--grey-muted); }
+  .block { cursor:pointer; transition:all 0.15s ease; }
+  .block:hover { border-color:var(--slate); box-shadow:0 2px 10px rgba(22,41,59,0.08); }
+  .block.kontroll.active { background:var(--green-soft); border-color:var(--green); }
+  .block.daten.active { background:var(--grey-bg); border-color:var(--slate); }
+  .block:focus-visible { outline:2px solid var(--navy); outline-offset:2px; }
+  .blocks-hint { font-size:0.88rem; color:var(--grey-muted); margin:0 0 10px; }
+
+  .roadmap { display:grid; gap:10px; margin:0 0 22px; }
+  .roadmap-item { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start;
+    padding:12px 16px; background:var(--white); border:1px solid var(--grey-line); border-radius:12px; }
+  .roadmap-num { padding:0 10px; height:30px; border-radius:8px; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.8rem;
+    font-family:"Courier New",monospace; white-space:nowrap; }
+  .roadmap-text strong { display:block; color:var(--navy-dark); margin-bottom:2px; }
+  .roadmap-text span { color:var(--grey-muted); font-size:0.93rem; }
+  .roadmap-head { font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; font-weight:700;
+    color:var(--slate); margin:18px 0 4px; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .blocks{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3</p>
+    <h1>Kontrollstrukturen & Datenstrukturen</h1>
+    <p>Bisher lief Code stur von oben nach unten. Jetzt bringst du Logik hinein: Entscheidungen, Wiederholungen, und Werkzeuge, um viele Werte gemeinsam zu verwalten.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.0-kontrollstrukturen-und-datenstrukturen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.0-kontrollstrukturen-und-datenstrukturen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Worum es in diesem Kapitel geht</h2>
+    <p style="margin:0;">Zwei große Themen kommen zusammen. <strong>Kontrollstrukturen</strong> steuern den Ablauf eines Programms, sie treffen Entscheidungen und wiederholen Abläufe. <strong>Datenstrukturen</strong> erlauben es, mehrere Werte gebündelt aufzunehmen, statt für jeden Wert eine eigene Variable zu brauchen.</p>
+  </section>
+
+  <h2>Vom festen Ablauf zum klugen Programm</h2>
+  <p>In Kapitel 2 hast du Werte benannt, verglichen und Wahrheitswerte (<code class="inline">True</code>/<code class="inline">False</code>) erzeugt. Genau diese Bausteine setzt du jetzt ein: Ein Vergleich liefert ein <code class="inline">True</code> oder <code class="inline">False</code>, und davon hängt ab, welcher Code ausgeführt wird.</p>
+
+  <div class="code" id="demoCode">alter = <span class="n">20</span>
+<span class="k">if</span> alter &gt;= <span class="n">18</span>:
+    <span class="b">print</span>(<span class="s">"Zutritt erlaubt"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"Zutritt verweigert"</span>)</div>
+
+  <p class="blocks-hint">Klick auf eine der beiden Karten, das Beispiel oben wechselt passend dazu:</p>
+  <div class="blocks">
+    <div class="block kontroll active" data-demo="kontroll" role="button" tabindex="0">
+      <h3>Kontrollstrukturen</h3>
+      <p>Entscheidungen mit <code class="inline">if</code> und Wiederholungen mit <code class="inline">for</code> und <code class="inline">while</code>. Damit reagiert dein Programm auf Bedingungen und erledigt wiederkehrende Aufgaben automatisch.</p>
+    </div>
+    <div class="block daten" data-demo="daten" role="button" tabindex="0">
+      <h3>Datenstrukturen</h3>
+      <p>Sammlungen wie Listen, Tupel, Dictionaries und Sets. Statt 100 einzelner Variablen verwaltest du 100 Werte in einer einzigen, durchdachten Struktur.</p>
+    </div>
+  </div>
+
+  <h2>Der Weg durch dieses Kapitel</h2>
+
+  <p class="roadmap-head">Entscheidungen</p>
+  <div class="roadmap">
+    <div class="roadmap-item"><div class="roadmap-num">3.1</div><div class="roadmap-text"><strong>if-Anweisungen</strong><span>Code abhängig von Bedingungen ausführen (if / elif / else).</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.1.1</div><div class="roadmap-text"><strong>match-case (Pythons „Switch“)</strong><span>Mehrfach-Fallunterscheidung und wie Python das löst.</span></div></div>
+  </div>
+
+  <p class="roadmap-head">Daten bündeln</p>
+  <div class="roadmap">
+    <div class="roadmap-item"><div class="roadmap-num">3.2</div><div class="roadmap-text"><strong>Datenstrukturen</strong><span>Überblick und der wichtige Begriff veränderbar vs. unveränderbar.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.2.2 bis 3.2.6</div><div class="roadmap-text"><strong>Listen, Tupel, Dictionaries, Sets, None</strong><span>Die vier wichtigsten Sammlungen, jede mit eigenen Stärken, plus der Sonderwert None.</span></div></div>
+  </div>
+
+  <p class="roadmap-head">Wiederholungen</p>
+  <div class="roadmap">
+    <div class="roadmap-item"><div class="roadmap-num">3.3</div><div class="roadmap-text"><strong>Schleifen</strong><span>Abläufe automatisch wiederholen, for und while.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.3.1 bis 3.3.2</div><div class="roadmap-text"><strong>for, range(), enumerate(), while</strong><span>Die wichtigsten Schleifen-Werkzeuge im Detail.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.4 bis 3.5</div><div class="roadmap-text"><strong>break, continue & pass</strong><span>Schleifen gezielt steuern und Platzhalter setzen.</span></div></div>
+  </div>
+
+  <div class="note">
+    <strong>Einrückung wird jetzt wichtig:</strong> Wie schon in Kapitel 0 erwähnt, bildet Python Code-Blöcke über die Einrückung. Ab hier nutzt du das aktiv: Der eingerückte Code unter einem <code class="inline">if</code> oder einer Schleife gehört genau dazu. Achte von Anfang an auf saubere Einrückung, sie ist in Python kein Schönheitsthema, sondern bestimmt die Bedeutung.
+  </div>
+
+  <div class="funfact">
+    <strong>Fun Fact:</strong> Achte mal darauf, wie sich dein eigener Schreibstil mit der Zeit verändert. Anfangs fühlt sich die erzwungene Einrückung vielleicht ungewohnt an. Irgendwann schätzt du sie so sehr, dass dich fehlende oder krumme Einrückung in anderem Code richtig stört.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python-Dokumentation: More Control Flow Tools (Tutorial, Kapitel 4)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/datastructures.html" target="_blank" rel="noopener">Python-Dokumentation: Data Structures (Tutorial, Kapitel 5)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/05_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 5: Kontrollstrukturen</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/13_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 13: Sequenzielle Datentypen</a></p>
+  </section>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-02/lektion-2.7-typumwandlung-type-casting/lektion-2.7-typumwandlung-type-casting.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Typumwandlung (Type-Casting)</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.1-if-anweisungen/lektion-3.1-if-anweisungen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">if-Anweisungen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Umschaltbares Beispiel: Kontroll- vs. Datenstruktur ----------
+  var demoCode = document.getElementById('demoCode');
+  var beispiele = {
+    kontroll:
+'alter = <span class="n">20</span>\n' +
+'<span class="k">if</span> alter &gt;= <span class="n">18</span>:\n' +
+'    <span class="b">print</span>(<span class="s">"Zutritt erlaubt"</span>)\n' +
+'<span class="k">else</span>:\n' +
+'    <span class="b">print</span>(<span class="s">"Zutritt verweigert"</span>)',
+    daten:
+'namen = [<span class="s">"Mia"</span>, <span class="s">"Tom"</span>, <span class="s">"Lea"</span>]\n' +
+'<span class="b">print</span>(namen[<span class="n">0</span>])       <span class="c"># Mia</span>\n' +
+'namen.<span class="b">append</span>(<span class="s">"Ben"</span>)   <span class="c"># Liste erweitern</span>\n' +
+'<span class="b">print</span>(<span class="b">len</span>(namen))     <span class="c"># 4</span>'
+  };
+  var bloecke = Array.prototype.slice.call(document.querySelectorAll('.block[data-demo]'));
+  function zeigeBeispiel(name) {
+    if (!beispiele[name]) return;
+    demoCode.innerHTML = beispiele[name];
+    bloecke.forEach(function (b) { b.classList.toggle('active', b.dataset.demo === name); });
+  }
+  bloecke.forEach(function (b) {
+    b.addEventListener('click', function () { zeigeBeispiel(b.dataset.demo); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zeigeBeispiel(b.dataset.demo); }
+    });
+  });
+  zeigeBeispiel('kontroll');
+</script>
+
+</body>
+</html>

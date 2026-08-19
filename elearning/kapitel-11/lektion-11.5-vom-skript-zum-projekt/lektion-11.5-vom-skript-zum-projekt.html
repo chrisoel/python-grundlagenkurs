@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vom Skript zum echten Projekt</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"-> int"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .t { color:var(--amber); } .code .arrow { color:var(--red); }
+  .code .self { color:var(--amber); }
+
+  /* Annotations-Labor */
+  .al { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .al-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .al-body { padding:18px; }
+  .al-code { background:var(--code-bg); border-radius:10px; padding:13px 16px; font-family:"Courier New",monospace;
+    font-size:0.85rem; line-height:1.7; color:var(--code-text); white-space:pre; overflow-x:auto; margin-bottom:14px; }
+  .al-code .k { color:var(--code-keyword); } .al-code .b { color:var(--code-builtin); }
+  .al-code .t { color:var(--amber); } .al-code .arrow { color:var(--red); } .al-code .n { color:var(--code-number); }
+  .al-q { font-size:0.86rem; color:var(--grey-muted); margin:0 0 8px; font-weight:700; }
+  .al-calls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .al-call { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:8px 13px;
+    font-family:"Courier New",monospace; font-size:0.82rem; font-weight:700; color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .al-call:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .al-call.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .al-panels { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .al-panel { border:2px solid var(--grey-border); border-radius:10px; padding:13px; }
+  .al-panel h4 { margin:0 0 8px; font-size:0.82rem; color:var(--navy-dark); }
+  .al-panel .pile { font-family:"Courier New",monospace; font-size:0.82rem; line-height:1.5; }
+  .al-ide.ok { border-color:var(--green); } .al-ide.warn { border-color:var(--amber); }
+  .al-ide .verdict { font-weight:700; padding:6px 9px; border-radius:6px; display:inline-block; margin-bottom:6px; font-size:0.78rem; }
+  .al-ide.ok .verdict { background:var(--green-soft); color:#2F6E27; }
+  .al-ide.warn .verdict { background:#FBF3E0; color:#8A6D2F; }
+  .al-run { border-color:var(--slate); }
+  .al-run .out { background:#0F1A24; color:#6FCF6A; font-family:"Courier New",monospace; font-size:0.82rem; padding:8px 11px; border-radius:6px; margin-bottom:6px; white-space:pre-wrap; line-height:1.6; }
+  .al-note { margin-top:12px; padding:10px 14px; border-radius:8px; background:var(--grey-bg); border-left:4px solid var(--slate); font-size:0.84rem; color:var(--navy-dark); }
+  .al-note.surprise { background:var(--red-soft); border-left-color:var(--red); color:#A8333C; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td code { font-family:"Courier New",monospace; font-size:0.9em; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .chapter-done { margin:48px 0 0; padding:38px 30px; border-radius:14px; text-align:center;
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); color:var(--white); }
+  .chapter-done .check { width:60px; height:60px; border-radius:50%; background:var(--green);
+    display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 16px; font-weight:700; }
+  .chapter-done .eyebrow { font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--amber); font-weight:700; margin:0 0 8px; }
+  .chapter-done h2 { color:var(--white); margin:0 0 10px; font-size:1.6rem; }
+  .chapter-done p { color:var(--grey-bg); margin:0 auto 14px; max-width:58ch; font-size:0.97rem; }
+  .chapter-done .recap { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:18px; }
+  .chapter-done .chip { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:99px;
+    padding:5px 13px; font-size:0.78rem; color:var(--grey-bg); }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .al-panels{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 11 · Lektion 11.5 · Zusatz</p>
+    <h1>Vom Skript zum echten Projekt</h1>
+    <p>README, requirements.txt, Tests, git: Was ein loses Skript von einem Projekt unterscheidet, das andere benutzen (und du in einem Jahr noch verstehen) kannst.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.5-vom-skript-zum-projekt.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.5-vom-skript-zum-projekt-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <div class="callout">
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code und im Berufsalltag ständig sehen.
+  </div>
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>die Standard-Struktur eines Python-Projekts benennen und anlegen,</li>
+      <li>Werkzeuge zur Qualitätssicherung einordnen: mypy, ruff, Tests,</li>
+      <li>unittest-Tests lesen (das zweite Test-Framework neben pytest),</li>
+      <li>die drei Stufen der Weitergabe unterscheiden: Repository, Paket, fertige Anwendung.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung:</strong> Sauberer Code (11.1 bis 11.4) ist die halbe Miete. Die andere Hälfte ist Ordnung <em>um</em> den Code herum, und die besteht fast nur aus Dingen, die du schon kennst: Module (Kapitel 7), requirements.txt (7.5), Typannotationen (11.4).
+  </div>
+
+  <h2>1. Die Anatomie eines echten Projekts</h2>
+  <p>Öffne ein beliebiges Python-Projekt auf GitHub, und du findest fast immer dieselbe Grundstruktur:</p>
+  <div class="code">mein-projekt/
+    README.md            <span class="c"># was ist das, wie benutzt man es</span>
+    LICENSE              <span class="c"># unter welchen Bedingungen</span>
+    requirements.txt     <span class="c"># welche Pakete es braucht</span>
+    .gitignore           <span class="c"># was nicht in die Versionskontrolle gehört</span>
+    mein_projekt.py      <span class="c"># der Code, ggf. auf Module verteilt</span>
+    test_mein_projekt.py <span class="c"># die Tests</span></div>
+  <p>Neu ist vor allem die Gewohnheit, all das von Anfang an zusammenzuhalten, und die <span class="glossar" data-term="Versionskontrolle">Versionskontrolle</span> mit <strong>git</strong>, dem Werkzeug, mit dem Teams weltweit an Code zusammenarbeiten.</p>
+
+  <h2>2. Qualität absichern wie die Profis</h2>
+  <ul>
+    <li><strong>mypy:</strong> prüft deine Typannotationen aus 11.4 automatisch. <code class="inline">mypy programm.py</code> findet falsche Aufrufe, bevor das Programm überhaupt läuft.</li>
+    <li><strong>Formatierer und Linter:</strong> Werkzeuge wie <code class="inline">ruff</code> (sogenannte <span class="glossar" data-term="Linter">Linter</span>) prüfen und formatieren deinen Code automatisch nach PEP 8 (11.2), damit du es nicht von Hand tun musst.</li>
+    <li><strong>Tests:</strong> Das Sicherheitsnetz für jede Änderung (pytest).</li>
+  </ul>
+
+  <h2>3. unittest: das zweite Test-Framework</h2>
+  <p>Neben pytest bringt die Standardbibliothek mit <code class="inline">unittest</code> ein zweites Test-Framework mit, das dir in vielen Projekten begegnet. Es organisiert Tests als Methoden in einer Klasse, die von <code class="inline">TestCase</code> erbt (Kapitel 10!):</p>
+  <div class="code"><span class="k">import</span> unittest
+
+<span class="k">class</span> <span class="b">TestStringMethoden</span>(unittest.TestCase):
+    <span class="k">def</span> test_upper(<span class="self">self</span>):
+        <span class="self">self</span>.assertEqual(<span class="s">"foo"</span>.upper(), <span class="s">"FOO"</span>)
+
+    <span class="k">def</span> test_enthaelt(<span class="self">self</span>):
+        <span class="self">self</span>.assertIn(<span class="n">2</span>, [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>])
+        <span class="self">self</span>.assertTrue(<span class="s">"abc"</span>.startswith(<span class="s">"a"</span>))
+
+    <span class="k">def</span> test_fehler(<span class="self">self</span>):
+        <span class="k">with</span> <span class="self">self</span>.assertRaises(<span class="b">ZeroDivisionError</span>):
+            <span class="n">1</span> / <span class="n">0</span>
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    unittest.main()</div>
+  <p>Statt des schlichten assert von pytest gibt es benannte Prüfmethoden: <code class="inline">assertEqual</code>, <code class="inline">assertTrue</code>, <code class="inline">assertIn</code>, und <code class="inline">assertRaises</code> als with-Block. Test-Methoden müssen mit <code class="inline">test_</code> beginnen, damit sie gefunden werden; <code class="inline">setUp</code> und <code class="inline">tearDown</code> räumen vor und nach jedem Test auf. Welches Framework besser ist, ist Geschmackssache: pytest gilt als knapper, unittest ist überall ohne Installation dabei.</p>
+
+  <h2>4. Refactoring üben mit Coding Katas</h2>
+  <p>Sauberen Code schreibt man nicht durch Lesen, sondern durch Üben. <span class="glossar" data-term="Coding Kata"><strong>Coding Katas</strong></span> sind kleine, absichtlich verkorkste Programme mit vorhandenen Tests, die man aufräumt, ohne das Verhalten zu ändern. Die berühmteste ist die Gilded-Rose-Kata: eine unübersichtliche Methode voller verschachtelter Bedingungen, an der man Methodenlänge, Duplikate und Benennung übt, genau die Themen aus 11.1 bis 11.3. Die Tests sind dein Sicherheitsnetz: Solange sie grün bleiben, hast du nichts kaputt gemacht.</p>
+
+  <h2>5. Weitergeben: drei Stufen</h2>
+  <ul>
+    <li><strong>GitHub-Repository:</strong> Für Mitprogrammierer reicht ein sauberes Repo mit gutem README und requirements.txt. Ein <code class="inline">pip install -r requirements.txt</code>, und es läuft.</li>
+    <li><strong>Installierbares Paket:</strong> Mit einer Datei <code class="inline">pyproject.toml</code>, die Name, Version und Abhängigkeiten beschreibt, wird dein Projekt zu einem echten Paket, das man mit <code class="inline">pip install .</code> installiert und importiert.</li>
+    <li><strong>Fertige Anwendung:</strong> <code class="inline">pyinstaller --onefile quiz_app.py</code> packt deine Quiz-App aus Kapitel 10 in eine einzige ausführbare Datei, die auch ohne Python-Installation startet, das perfekte Geschenk an Freunde ohne Programmierkenntnisse.</li>
+  </ul>
+
+  <div class="funfact">
+    <strong>Ganz am Rand, für Grenzgänger:</strong> Manchmal braucht man rohe Geschwindigkeit oder eine bestehende C-Bibliothek. Mit dem Modul <code class="inline">ctypes</code> ruft Python direkt kompilierten C-Code auf, und Werkzeuge wie Cython übersetzen kritische Stellen deines Codes in C. Spezialwissen, aber gut zu wissen, dass es die Tür gibt.
+  </div>
+
+  <div class="note">
+    <strong>Probier es aus:</strong> Nimm dein Projekt aus Kapitel 10 (etwa die Quiz-App) und mach ein echtes Projekt daraus: Ordnerstruktur wie oben, README schreiben, requirements.txt erzeugen, Tests ergänzen. Danach ein kostenloses Konto auf <a href="https://github.com" target="_blank" rel="noopener">github.com</a> und das Projekt hochladen, der Anfang eines Portfolios, das du bei Bewerbungen zeigen kannst. Buchempfehlungen: Robert C. Martin, „Clean Code" und Martin Fowler, „Refactoring", die Klassiker hinter Kapitel 11; online übt es sich gut auf <a href="https://refactoring.guru" target="_blank" rel="noopener">refactoring.guru</a>.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://packaging.python.org/" target="_blank" rel="noopener">Python Packaging User Guide (offiziell, PyPA)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/unittest.html" target="_blank" rel="noopener">Python-Dokumentation: unittest</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/38_001.html#u38" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 38 „Distribution von Python-Projekten“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ein README beantwortet die Fragen: Was ist das Projekt, und wie benutzt man es?</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau dafür ist es die erste Anlaufstelle jedes Repos. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">mypy führt das Programm aus und meldet Fehler zur Laufzeit.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">mypy prüft die Typannotationen VOR der Ausführung, ganz ohne das Programm zu starten. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Prüfung vor dem Lauf.</div>
+    </div>
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">unittest-Testmethoden müssen mit test_ beginnen, damit sie gefunden werden.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sonst übersieht der Test-Runner sie stillschweigend. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Für eine ausführbare Datei ohne Python-Installation braucht der Empfänger trotzdem pip.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">pyinstaller --onefile packt alles Nötige in eine einzige Datei. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Die Datei läuft für sich allein.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-11/lektion-11.4-erste-typannotationen/lektion-11.4-erste-typannotationen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Erste Typannotationen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Versionskontrolle": "Ein System (meist git), das jede Änderung am Code nachvollziehbar speichert: Wer hat wann was geändert, und jeder Stand lässt sich wiederherstellen. Grundlage jeder Team-Arbeit.",
+    "Coding Kata": "Eine kleine, wiederholbare Programmier-Übung, oft ein absichtlich unordentliches Programm mit fertigen Tests, das man aufräumt, ohne das Verhalten zu ändern.",
+    "Linter": "Ein Werkzeug, das Quellcode automatisch auf Stilverstöße und verdächtige Muster prüft (und oft gleich formatiert), z. B. ruff für PEP 8."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+
+</script>
+
+</body>
+</html>

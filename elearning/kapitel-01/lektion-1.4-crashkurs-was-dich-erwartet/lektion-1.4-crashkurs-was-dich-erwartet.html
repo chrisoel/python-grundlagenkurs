@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crashkurs, Überblick über den Kurs</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"2 → 11"; position:absolute; right:28px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:3rem; color:rgba(255,255,255,0.05); z-index:1; letter-spacing:0.1em; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  /* Kapitel-Reise */
+  .tour { background:var(--grey-bg); border:1px solid var(--grey-line); border-radius:12px;
+    padding:22px; margin:0 0 14px; }
+  .tour-title { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 14px; text-align:center; }
+  .chapters { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px; }
+  .chip { border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    padding:8px 13px; font-weight:700; font-size:0.88rem; color:var(--navy); cursor:pointer;
+    transition:all 0.15s ease; }
+  .chip:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .chip.active { background:var(--navy); color:var(--white); border-color:var(--navy); }
+  .chip .kn { font-family:"Courier New",monospace; color:var(--green); margin-right:4px; }
+  .chip.active .kn { color:var(--amber); }
+
+  .ch-detail { background:var(--white); border:1px solid var(--grey-border); border-radius:10px;
+    overflow:hidden; }
+  .ch-detail .head { padding:16px 18px 12px; }
+  .ch-detail .head .tag { display:inline-block; font-family:"Courier New",monospace; font-weight:700;
+    font-size:0.78rem; color:var(--navy); background:var(--grey-bg); border-radius:6px; padding:2px 10px; margin-bottom:8px; }
+  .ch-detail .head h3 { margin:0 0 6px; color:var(--navy-dark); }
+  .ch-detail .head p { margin:0; font-size:0.95rem; }
+  .ch-detail .code { background:var(--code-bg); color:var(--code-text); padding:14px 18px;
+    font-family:"Courier New",monospace; font-size:0.86rem; line-height:1.55; white-space:pre; overflow-x:auto; }
+  .ch-detail .code .c { color:var(--code-comment); font-style:italic; }
+  .ch-detail .code .k { color:var(--code-keyword); }
+  .ch-detail .code .s { color:var(--code-string); }
+  .ch-detail .code .n { color:var(--code-number); }
+  .ch-detail .code .b { color:var(--code-builtin); }
+  .ch-detail .code .fn { color:var(--amber); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  .lookup { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; font-size:0.95rem; }
+  .lookup strong { color:var(--navy-dark); }
+  .lookup ul { margin:8px 0 0; padding-left:20px; }
+  .lookup li { margin:5px 0; }
+  a.doclink { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-underline-offset:2px; }
+  a.doclink:hover { color:var(--green); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 1 · Lektion 1.4</p>
+    <h1>Crashkurs: Was dich erwartet</h1>
+    <p>Ein schneller Vorausblick auf die kommenden Kapitel. Du musst hier noch nichts können, es geht nur darum, das große Bild zu sehen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1.4-crashkurs-was-dich-erwartet.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1.4-crashkurs-was-dich-erwartet-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>den groben Aufbau des Kurses überblicken,</li>
+      <li>einordnen, welche Themen aufeinander aufbauen,</li>
+      <li>einschätzen, wohin die Reise führt, vom ersten <code class="inline">print()</code> bis zu sauberem Code.</li>
+    </ul>
+  </section>
+
+  <h2>Die Reise im Überblick</h2>
+  <p>Der Kurs baut Schritt für Schritt auf: von den absoluten Grundlagen über Kontrollstrukturen, Funktionen und Fehlerbehandlung bis hin zu Objektorientierung und gutem Programmierstil. Klick dich durch die Kapitel und sieh dir jeweils einen kleinen Vorgeschmack an.</p>
+
+  <div class="tour">
+    <p class="tour-title">Interaktiv · Kapitel erkunden</p>
+    <div class="chapters" id="chapters">
+      <button class="chip" data-i="0"><span class="kn">2</span>Grundlagen</button>
+      <button class="chip" data-i="1"><span class="kn">3</span>Kontrolle & Daten</button>
+      <button class="chip" data-i="2"><span class="kn">4</span>Funktionen</button>
+      <button class="chip" data-i="3"><span class="kn">5</span>Strings</button>
+      <button class="chip" data-i="4"><span class="kn">6</span>Fehler</button>
+      <button class="chip" data-i="5"><span class="kn">7</span>Module</button>
+      <button class="chip" data-i="6"><span class="kn">8</span>Dateien</button>
+      <button class="chip" data-i="7"><span class="kn">9</span>Daten in Praxis</button>
+      <button class="chip" data-i="8"><span class="kn">10</span>OOP</button>
+      <button class="chip" data-i="9"><span class="kn">11</span>Clean Code</button>
+    </div>
+    <div class="ch-detail" id="chDetail"></div>
+  </div>
+
+  <div class="note">
+    <strong>Kein Druck:</strong> Dieser Vorgeschmack soll dich neugierig machen, nicht überfordern. Jedes dieser Themen wird im Kurs ausführlich und Schritt für Schritt erklärt. Wenn dir jetzt etwas kryptisch vorkommt, völlig normal.
+  </div>
+
+  <h2>Der rote Faden</h2>
+  <p>Jedes Kapitel baut auf dem vorigen auf. Zuerst lernst du, einzelne Werte zu benennen und auszugeben (Kapitel 2). Dann triffst du Entscheidungen und wiederholst Abläufe (Kapitel 3). Mit Funktionen bündelst du Code zu wiederverwendbaren Bausteinen (Kapitel 4). Nach und nach kommen Werkzeuge für Text, Fehler, fremde Bibliotheken und Dateien hinzu, bis du am Ende eigene Objekte modellierst und auf sauberen, lesbaren Stil achtest. Fortgeschrittene Themen wie automatisiertes Software-Testen behandelt dieser Einsteigerkurs bewusst nicht; sie kommen erst nach diesem Fundament.</p>
+
+  <div class="lookup">
+    <strong>📖 Parallel zum Kurs lesen?</strong> Wer neben den Lektionen gern ein Nachschlagewerk aufschlägt, hat zwei gute Begleiter:
+    <ul>
+      <li><a class="doclink" href="https://docs.python.org/3/tutorial/index.html" target="_blank" rel="noopener">Das offizielle Python-Tutorial</a>: das englischsprachige Gegenstück zu diesem Kurs, direkt von den Python-Entwicklern. Viele unserer Kapitel haben dort ein passendes Pendant.</li>
+      <li><a class="doclink" href="https://openbook.rheinwerk-verlag.de/python/" target="_blank" rel="noopener">OpenBook „Python 3 – Das umfassende Handbuch“</a>: ein vollständiges deutsches Lehrbuch, kostenlos online. Ideal, wenn du ein Thema aus einem zweiten Blickwinkel erklärt haben möchtest.</li>
+    </ul>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-01/lektion-1.3-geschichte-und-versionshistorie/lektion-1.3-geschichte-und-versionshistorie.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Geschichte &amp; Versionshistorie</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-01/lektion-1.5-kursziele-und-umgang-mit-ki/lektion-1.5-kursziele-und-umgang-mit-ki.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Kursziele &amp; Umgang mit KI</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Kapitel-Reise ----------
+  var chapters = [
+    { tag:"Kapitel 2", t:"Grundlagen", d:"Werte ausgeben, Variablen, Datentypen, Operatoren und Benutzereingaben, das Handwerkszeug, mit dem alles andere gebaut wird.",
+      code:'<span class="c"># Wert benennen und ausgeben</span>\nname = <span class="s">"Mia"</span>\n<span class="b">print</span>(<span class="s">"Hallo "</span> + name)' },
+    { tag:"Kapitel 3", t:"Kontrollstrukturen & Datenstrukturen", d:"Entscheidungen treffen (if), Abläufe wiederholen (Schleifen) und mehrere Werte gemeinsam verwalten (Listen, Dictionaries).",
+      code:'<span class="k">for</span> zahl <span class="k">in</span> [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]:\n    <span class="k">if</span> zahl > <span class="n">1</span>:\n        <span class="b">print</span>(zahl)' },
+    { tag:"Kapitel 4", t:"Funktionen", d:"Code in benannte, wiederverwendbare Bausteine bündeln, mit Parametern und Rückgabewerten. So vermeidest du Wiederholung.",
+      code:'<span class="k">def</span> <span class="fn">begruessung</span>(name):\n    <span class="k">return</span> <span class="s">"Hallo "</span> + name\n\n<span class="b">print</span>(<span class="fn">begruessung</span>(<span class="s">"Mia"</span>))' },
+    { tag:"Kapitel 5", t:"Strings", d:"Tiefer in den Umgang mit Text: zerlegen, zusammensetzen, durchsuchen und mit praktischen String-Methoden bearbeiten.",
+      code:'text = <span class="s">"python kurs"</span>\n<span class="b">print</span>(text.<span class="fn">upper</span>())\n<span class="c"># Ausgabe: PYTHON KURS</span>' },
+    { tag:"Kapitel 6", t:"Fehlerbehandlung", d:"Fehler verstehen und kontrolliert darauf reagieren, statt dass das Programm abstürzt, mit try und except.",
+      code:'<span class="k">try</span>:\n    zahl = <span class="b">int</span>(<span class="s">"abc"</span>)\n<span class="k">except</span> ValueError:\n    <span class="b">print</span>(<span class="s">"Keine gültige Zahl"</span>)' },
+    { tag:"Kapitel 7", t:"Module & Pakete", d:"Fertige Werkzeuge nutzen: die Standardbibliothek und externe Pakete einbinden, statt alles selbst zu schreiben.",
+      code:'<span class="k">import</span> math\n<span class="b">print</span>(math.<span class="fn">sqrt</span>(<span class="n">16</span>))\n<span class="c"># Ausgabe: 4.0</span>' },
+    { tag:"Kapitel 8", t:"Dateien", d:"Daten dauerhaft speichern und wieder einlesen: Dateien öffnen, lesen und schreiben, sicher mit dem with-Block.",
+      code:'<span class="k">with</span> <span class="b">open</span>(<span class="s">"notiz.txt"</span>, <span class="s">"w"</span>) <span class="k">as</span> f:\n    f.<span class="fn">write</span>(<span class="s">"Hallo Datei"</span>)' },
+    { tag:"Kapitel 9", t:"Datenstrukturen in der Praxis", d:"Listen und Dictionaries gezielt einsetzen, kombinieren und mit eleganten Comprehensions kompakt verarbeiten.",
+      code:'quadrate = [n*n <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">4</span>)]\n<span class="b">print</span>(quadrate)\n<span class="c"># Ausgabe: [0, 1, 4, 9]</span>' },
+    { tag:"Kapitel 10", t:"Objektorientierung (OOP)", d:"Eigene „Baupläne“ (Klassen) entwerfen und daraus Objekte erzeugen, mit Eigenschaften, Methoden und Vererbung.",
+      code:'<span class="k">class</span> <span class="fn">Hund</span>:\n    <span class="k">def</span> <span class="fn">bellen</span>(self):\n        <span class="k">return</span> <span class="s">"Wuff"</span>\n\n<span class="b">print</span>(<span class="fn">Hund</span>().<span class="fn">bellen</span>())' },
+    { tag:"Kapitel 11", t:"Clean Code", d:"Den Feinschliff: lesbaren Code schreiben, sich an Konventionen (PEP 8) halten und typische Anfängerfehler vermeiden.",
+      code:'<span class="c"># Sprechender Name statt x:</span>\nanzahl_versuche = <span class="n">3</span>\n<span class="c"># gut lesbar = leichter wartbar</span>' }
+  ];
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var chDetail = document.getElementById('chDetail');
+  function selectCh(i) {
+    chips.forEach(function (el) { el.classList.toggle('active', +el.dataset.i === i); });
+    var c = chapters[i];
+    chDetail.innerHTML = '<div class="head"><span class="tag">'+c.tag+'</span><h3>'+c.t+'</h3><p>'+c.d+'</p></div><div class="code">'+c.code+'</div>';
+  }
+  chips.forEach(function (el) { el.addEventListener('click', function () { selectCh(+el.dataset.i); }); });
+  selectCh(0);
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

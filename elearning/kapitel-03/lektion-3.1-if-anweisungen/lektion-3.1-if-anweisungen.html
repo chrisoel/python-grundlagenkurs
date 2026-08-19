@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>if-Anweisungen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"if:"; position:absolute; right:40px; bottom:-8px;
+    font-family:"Courier New",monospace; font-size:3.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Einrückungs-Visualisierung */
+  .indent-demo { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.7; }
+  .indent-demo .k { color:var(--code-keyword); } .indent-demo .b { color:var(--code-builtin); }
+  .indent-demo .s { color:var(--code-string); } .indent-demo .n { color:var(--code-number); }
+  .indent-demo .ind { background:rgba(78,174,66,0.18); border-left:2px solid var(--green); padding-left:6px; margin-left:2px; }
+  .indent-demo .tag { color:var(--code-comment); font-style:italic; }
+
+  /* Verzweigungs-Simulator */
+  .branch { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); }
+  .branch-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .branch-ctrl { padding:16px 18px 8px; background:var(--white); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .branch-ctrl label { font-size:0.92rem; color:var(--grey-muted); }
+  .branch-ctrl input[type=range] { flex:1; min-width:140px; }
+  .branch-ctrl .valbox { font-family:"Courier New",monospace; font-weight:700; font-size:1.1rem;
+    color:var(--navy-dark); background:var(--grey-bg); border-radius:6px; padding:4px 12px; min-width:54px; text-align:center; }
+  .branch-code { background:var(--code-bg); padding:14px 18px; font-family:"Courier New",monospace;
+    font-size:0.9rem; line-height:1.7; }
+  .branch-line { color:var(--code-text); padding:2px 6px; border-radius:5px; transition:background 0.2s ease; }
+  .branch-line .k { color:var(--code-keyword); } .branch-line .b { color:var(--code-builtin); }
+  .branch-line .s { color:var(--code-string); } .branch-line .n { color:var(--code-number); }
+  .branch-line.active { background:rgba(78,174,66,0.22); }
+  .branch-line.dim { opacity:0.4; }
+  .branch-out { background:#0F1A24; color:#6FCF6A; padding:12px 18px; font-family:"Courier New",monospace; font-size:0.9rem; }
+  .branch-out .lbl { color:var(--slate); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px; display:block; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Lektion 3.1</p>
+    <h1>if-Anweisungen</h1>
+    <p>Wenn eine Bedingung zutrifft, tu dies, sonst etwas anderes. Mit <code style="color:#fff;background:none;">if</code> trifft dein Programm zum ersten Mal eigene Entscheidungen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.1-if-anweisungen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.1-if-anweisungen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>einfache <code class="inline">if</code>-Anweisungen schreiben,</li>
+      <li>Alternativen mit <code class="inline">else</code> festlegen,</li>
+      <li>mehrere Fälle mit <code class="inline">elif</code> unterscheiden,</li>
+      <li>die Kurzform in einer Zeile und den bedingten Ausdruck (ternären Operator) lesen und einsetzen,</li>
+      <li>verschachtelte Bedingungen lesen,</li>
+      <li>tief verschachtelte Bedingungen auflösen und Bedingungen umdrehen (verneinen),</li>
+      <li>die Bedeutung der <span class="glossar" data-term="Einrückung">Einrückung</span> erklären.</li>
+    </ul>
+  </section>
+
+  <h2>Die goldene Regel: Einrückung</h2>
+  <p>Bevor wir loslegen, die wichtigste Besonderheit: Wo andere Sprachen geschweifte Klammern <code class="inline">{}</code> nutzen, gruppiert Python zusammengehörigen Code über die <span class="glossar" data-term="Einrückung">Einrückung</span>. Nach dem Doppelpunkt einer <code class="inline">if</code>-Zeile wird der zugehörige Code eingerückt, üblich sind 4 Leerzeichen.</p>
+
+  <div class="indent-demo"><span class="k">if</span> temperatur &gt; <span class="n">30</span>:
+<span class="ind">    <span class="b">print</span>(<span class="s">"Es ist sehr warm"</span>)   <span class="tag"># eingerückt → gehört zum if</span></span>
+<span class="b">print</span>(<span class="s">"Programm beendet"</span>)        <span class="tag"># nicht eingerückt → läuft immer</span></div>
+  <p>Alles Eingerückte gehört zum Block. Sobald du wieder linksbündig schreibst, ist der Block beendet. Ein Fehler hier führt zu einem <code class="inline">IndentationError</code>.</p>
+
+  <h2>Die drei Bausteine</h2>
+  <h3>1. Einfaches <code class="inline">if</code></h3>
+  <p>Ist die Bedingung <code class="inline">True</code>, läuft der eingerückte Code. Ist sie <code class="inline">False</code>, wird er übersprungen.</p>
+  <div class="note">
+    <strong>Die Bedingung muss kein Vergleich sein.</strong> Python fragt bei jedem Wert einfach: Ist er „wahr“? Dabei gilt das Truthy/Falsy-Prinzip aus Lektion 2.4.3: <code class="inline">0</code>, ein leerer String, leere Sammlungen und <code class="inline">None</code> zählen als falsch, alles andere als wahr. Deshalb funktioniert auch <code class="inline">if name:</code> („wenn name nicht leer ist“), ein Muster, das dir in fremdem Code oft begegnen wird.
+  </div>
+  <div class="code">temperatur = <span class="n">31</span>
+<span class="k">if</span> temperatur &gt; <span class="n">30</span>:
+    <span class="b">print</span>(<span class="s">"Es ist sehr warm"</span>)</div>
+
+  <h3>2. <code class="inline">else</code>: der Sonst-Fall</h3>
+  <p>Der <code class="inline">else</code>-Block fängt alle Fälle ab, in denen das <code class="inline">if</code> nicht zutraf. <code class="inline">else</code> bekommt nie eine eigene Bedingung.</p>
+  <div class="code">alter = <span class="n">16</span>
+<span class="k">if</span> alter &gt;= <span class="n">18</span>:
+    <span class="b">print</span>(<span class="s">"Volljährig"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"Nicht volljährig"</span>)</div>
+
+  <h3>3. <code class="inline">elif</code>: mehrere Fälle</h3>
+  <p>Bei mehr als zwei Möglichkeiten nutzt du <code class="inline">elif</code>. Python prüft von oben nach unten; sobald eine Bedingung <code class="inline">True</code> ist, läuft ihr Block, der Rest wird übersprungen.</p>
+
+  <h2>Verzweigung selbst erleben</h2>
+  <p>Schieb den Regler und beobachte, welcher Zweig „brennt“, der grün markierte Block wird ausgeführt (Abbildung 1):</p>
+
+  <div class="branch">
+    <div class="branch-bar">vorzeichen.ipynb</div>
+    <div class="branch-ctrl">
+      <label>zahl =</label>
+      <input type="range" id="branchRange" min="-5" max="5" value="0">
+      <span class="valbox" id="branchVal">0</span>
+    </div>
+    <div class="branch-code">
+      <div class="branch-line" id="l-if"><span class="k">if</span> zahl &gt; <span class="n">0</span>:</div>
+      <div class="branch-line" id="l-if-body">    <span class="b">print</span>(<span class="s">"Die Zahl ist positiv"</span>)</div>
+      <div class="branch-line" id="l-elif"><span class="k">elif</span> zahl &lt; <span class="n">0</span>:</div>
+      <div class="branch-line" id="l-elif-body">    <span class="b">print</span>(<span class="s">"Die Zahl ist negativ"</span>)</div>
+      <div class="branch-line" id="l-else"><span class="k">else</span>:</div>
+      <div class="branch-line" id="l-else-body">    <span class="b">print</span>(<span class="s">"Die Zahl ist exakt Null"</span>)</div>
+    </div>
+    <div class="branch-out"><span class="lbl">Ausgabe</span><span id="branchOut">Die Zahl ist exakt Null</span></div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver if-Simulator. Gib eine Zahl ein und verfolge, welcher Zweig ausgeführt wird.</p>
+
+  <h2>Kurzform: if in einer Zeile</h2>
+  <p>Besteht der Block nur aus einer einzigen Anweisung, darfst du sie direkt hinter den Doppelpunkt in dieselbe Zeile schreiben:</p>
+  <div class="code"><span class="k">if</span> temperatur &gt; <span class="n">30</span>: <span class="b">print</span>(<span class="s">"Es ist heiß"</span>)</div>
+  <p>Noch nützlicher ist der <strong>bedingte Ausdruck</strong> (oft ternärer Operator genannt). Damit wählst du in einer Zeile zwischen zwei Werten und weist das Ergebnis zum Beispiel einer Variablen zu:</p>
+  <div class="code">alter = <span class="n">20</span>
+status = <span class="s">"volljährig"</span> <span class="k">if</span> alter &gt;= <span class="n">18</span> <span class="k">else</span> <span class="s">"minderjährig"</span>
+<span class="b">print</span>(status)   <span class="c"># volljährig</span></div>
+  <p>Gelesen wird das fast wie ein Satz: <code class="inline">status</code> ist „volljährig", wenn <code class="inline">alter &gt;= 18</code> gilt, sonst „minderjährig". Das ersetzt ein vierzeiliges <code class="inline">if</code>/<code class="inline">else</code>, wenn es nur darum geht, einen von zwei Werten zu wählen.</p>
+
+  <div class="callout">
+    <strong>Sparsam einsetzen:</strong> Einzeiler sparen Platz, aber nur, solange sie gut lesbar bleiben. Sobald mehrere Anweisungen oder verschachtelte Bedingungen dazukommen, ist die normale, eingerückte Schreibweise klarer. Lesbarkeit geht vor Kürze.
+  </div>
+
+  <h2>Verschachtelte Bedingungen</h2>
+  <p>Du kannst eine <code class="inline">if</code>-Anweisung in eine andere setzen, wenn die zweite Prüfung erst nach der ersten sinnvoll ist. Achte besonders auf die Einrückung, das innere <code class="inline">if</code> rückt weiter nach rechts:</p>
+  <div class="code">alter = <span class="n">20</span>
+hat_ausweis = <span class="k">True</span>
+<span class="k">if</span> alter &gt;= <span class="n">18</span>:
+    <span class="k">if</span> hat_ausweis:
+        <span class="b">print</span>(<span class="s">"Zugang erlaubt!"</span>)
+    <span class="k">else</span>:
+        <span class="b">print</span>(<span class="s">"Volljährig, aber Ausweis fehlt."</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"Zu jung!"</span>)</div>
+
+  <h2>Verschachtelung auflösen</h2>
+  <p>Verschachtelte <code class="inline">if</code>-Anweisungen sind manchmal nötig, oft lassen sie sich aber vereinfachen. Zwei Bedingungen, die ohnehin beide zutreffen müssen, gehören meist nicht ineinander, sondern mit <code class="inline">and</code> in eine Zeile.</p>
+
+  <h3>Mehrere Bedingungen mit and zusammenfassen</h3>
+  <div class="code"><span class="c"># Vorher: tief verschachtelt</span>
+<span class="k">if</span> alter &gt;= <span class="n">18</span>:
+    <span class="k">if</span> hat_ausweis:
+        <span class="b">print</span>(<span class="s">"Zugang erlaubt!"</span>)
+
+<span class="c"># Nachher: eine Bedingung mit and</span>
+<span class="k">if</span> alter &gt;= <span class="n">18</span> <span class="k">and</span> hat_ausweis:
+    <span class="b">print</span>(<span class="s">"Zugang erlaubt!"</span>)</div>
+  <p>Beide Varianten tun dasselbe, die zweite ist aber kürzer und flacher. Das geht immer dann, wenn das innere <code class="inline">if</code> keinen eigenen <code class="inline">else</code>-Zweig hat.</p>
+
+  <h3>elif statt verschachteltem else mit if</h3>
+  <p>Steckt im <code class="inline">else</code> direkt das nächste <code class="inline">if</code>, ist <code class="inline">elif</code> die klarere Form:</p>
+  <div class="code"><span class="c"># Vorher</span>
+<span class="k">if</span> note == <span class="n">1</span>:
+    text = <span class="s">"sehr gut"</span>
+<span class="k">else</span>:
+    <span class="k">if</span> note == <span class="n">2</span>:
+        text = <span class="s">"gut"</span>
+
+<span class="c"># Nachher</span>
+<span class="k">if</span> note == <span class="n">1</span>:
+    text = <span class="s">"sehr gut"</span>
+<span class="k">elif</span> note == <span class="n">2</span>:
+    text = <span class="s">"gut"</span></div>
+
+  <div class="callout">
+    <strong>Sonderfälle zuerst abfangen:</strong> Eine weitere Technik ist, den Ausnahmefall gleich am Anfang zu behandeln und danach abzubrechen, statt den Normalfall tief einzurücken. In Funktionen geht das mit einer frühen <code class="inline">return</code>-Anweisung, in Schleifen mit <code class="inline">continue</code>. So bleibt der Hauptweg links bündig. Beides lernst du in Kapitel 4 (Funktionen) und bei den Schleifen kennen.
+  </div>
+
+  <h2>Bedingungen umdrehen</h2>
+  <p>Manchmal willst du genau den Gegenfall prüfen, etwa um einen Sonderfall zuerst abzufangen. Eine Bedingung zu verneinen, geht auf drei Wegen.</p>
+
+  <h3>1. Ein not davorsetzen</h3>
+  <p>Das kehrt jede Bedingung um: Aus <code class="inline">alter &gt;= 18</code> wird mit <code class="inline">not (alter &gt;= 18)</code> die Gegenfrage „ist nicht volljährig“.</p>
+
+  <h3>2. Den Vergleich direkt kippen</h3>
+  <p>Bei einem einzelnen Vergleich ist es meist lesbarer, gleich den passenden Gegen-Operator zu nehmen:</p>
+  <div class="note">
+    <code class="inline">not (x &lt; y)</code> ist <code class="inline">x &gt;= y</code> &nbsp;·&nbsp;
+    <code class="inline">not (x &lt;= y)</code> ist <code class="inline">x &gt; y</code> &nbsp;·&nbsp;
+    <code class="inline">not (x == y)</code> ist <code class="inline">x != y</code> &nbsp;·&nbsp; und jeweils umgekehrt.
+  </div>
+
+  <h3>3. Bei and/or die Regeln von De Morgan</h3>
+  <p>Verneinst du eine Bedingung mit <code class="inline">and</code> oder <code class="inline">or</code>, kippt jeder Teil <em>und</em> das Verbindungswort: aus <code class="inline">and</code> wird <code class="inline">or</code> und umgekehrt.</p>
+  <div class="code"><span class="c"># Diese beiden Bedingungen sind gleichwertig:</span>
+<span class="k">if</span> <span class="k">not</span> (angemeldet <span class="k">and</span> guthaben &gt; <span class="n">0</span>):
+    <span class="b">print</span>(<span class="s">"Kein Kauf möglich"</span>)
+
+<span class="k">if</span> <span class="k">not</span> angemeldet <span class="k">or</span> guthaben &lt;= <span class="n">0</span>:
+    <span class="b">print</span>(<span class="s">"Kein Kauf möglich"</span>)</div>
+  <p>Im zweiten Beispiel ist <code class="inline">angemeldet</code> zu <code class="inline">not angemeldet</code> geworden, <code class="inline">guthaben &gt; 0</code> zu <code class="inline">guthaben &lt;= 0</code>, und das <code class="inline">and</code> zu <code class="inline">or</code>.</p>
+
+  <h2>Praxis: Eingabe prüfen</h2>
+  <p>Kombiniert mit <code class="inline">input()</code> (aus 2.6) lässt sich z.&nbsp;B. prüfen, ob überhaupt etwas eingegeben wurde:</p>
+  <div class="code">name = <span class="b">input</span>(<span class="s">"Gib deinen Namen ein: "</span>)
+<span class="k">if</span> name == <span class="s">""</span>:
+    <span class="b">print</span>(<span class="s">"Fehler: Du hast nichts eingegeben!"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(f<span class="s">"Hallo </span>{name}<span class="s">!"</span>)</div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Doppelpunkt vergessen:</strong> Nach <code class="inline">if</code>-, <code class="inline">elif</code>- und <code class="inline">else</code>-Zeilen muss immer ein <code class="inline">:</code> stehen.</li>
+      <li><strong>Einrückung falsch:</strong> Der Block-Inhalt muss eingerückt sein (4 Leerzeichen); <code class="inline">else</code>/<code class="inline">elif</code> stehen auf derselben Ebene wie das <code class="inline">if</code>.</li>
+      <li><strong><code class="inline">=</code> statt <code class="inline">==</code>:</strong> <code class="inline">if name = "Mia":</code> ist falsch, zum Vergleichen braucht es <code class="inline">==</code> (siehe 2.5.2).</li>
+      <li><strong><code class="inline">else</code> mit Bedingung:</strong> <code class="inline">else</code> bekommt nie eine eigene Bedingung, dafür ist <code class="inline">elif</code> da.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#if-statements" target="_blank" rel="noopener">Python-Dokumentation: if Statements (Tutorial)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/05_001.html#u5.1" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 5.1: Fallunterscheidungen (if, elif, else, bedingte Ausdrücke)</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der eingerückte Code unter einem <code>if</code> wird nur ausgeführt, wenn die Bedingung <code>True</code> ist.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Bei <code>False</code> wird der Block übersprungen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">In Python bestimmt die Einrückung, welche Zeilen zu einem if-Block gehören.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Eingerückter Code gehört zum Block; linksbündiger nicht mehr. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Ein <code>else</code>-Block braucht eine eigene Bedingung in Klammern.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>else</code> hat nie eine eigene Bedingung, es fängt alle übrigen Fälle ab. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. <code>else</code> bekommt keine Bedingung.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Bei mehreren <code>elif</code>-Zweigen wird nur der erste ausgeführt, dessen Bedingung <code>True</code> ist.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python prüft von oben nach unten; nach dem ersten Treffer wird der Rest übersprungen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Nach einer <code>if</code>-Bedingung muss ein Doppelpunkt stehen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ohne <code>:</code> am Zeilenende gibt es einen Syntaxfehler. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Um in einer Bedingung zu vergleichen, schreibt man <code>if name = "Mia":</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Zum Vergleichen braucht es <code>==</code>; ein einzelnes <code>=</code> ist eine Zuweisung und führt zum Fehler. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Es muss <code>==</code> sein.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Zwei ineinander verschachtelte <code>if</code> ohne eigenen <code>else</code>-Zweig lassen sich oft mit <code>and</code> zu einer Bedingung zusammenfassen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Wenn beide Bedingungen zutreffen müssen, ist <code>bedingung1 and bedingung2</code> gleichwertig und flacher. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>not (a and b)</code> ist gleichbedeutend mit <code>not a or not b</code> (Regel von De Morgan).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Beim Verneinen kippt jeder Teil, und <code>and</code> wird zu <code>or</code>. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.0-kontrollstrukturen-und-datenstrukturen/lektion-3.0-kontrollstrukturen-und-datenstrukturen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Kontrollstrukturen &amp; Datenstrukturen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.1.1-mehrfachauswahl-match-case/lektion-3.1.1-mehrfachauswahl-match-case.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Mehrfachauswahl: match-case</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Verzweigungs-Simulator ----------
+  var range = document.getElementById('branchRange'), val = document.getElementById('branchVal'), out = document.getElementById('branchOut');
+  var lines = {
+    if: document.getElementById('l-if'), ifb: document.getElementById('l-if-body'),
+    elif: document.getElementById('l-elif'), elifb: document.getElementById('l-elif-body'),
+    else: document.getElementById('l-else'), elseb: document.getElementById('l-else-body')
+  };
+  function updateBranch() {
+    var z = parseInt(range.value, 10);
+    val.textContent = z;
+    Object.keys(lines).forEach(function (k) { lines[k].classList.remove('active','dim'); });
+    var msg;
+    if (z > 0) {
+      lines.if.classList.add('active'); lines.ifb.classList.add('active');
+      lines.elif.classList.add('dim'); lines.elifb.classList.add('dim'); lines.else.classList.add('dim'); lines.elseb.classList.add('dim');
+      msg = 'Die Zahl ist positiv';
+    } else if (z < 0) {
+      lines.elif.classList.add('active'); lines.elifb.classList.add('active');
+      lines.if.classList.add('dim'); lines.ifb.classList.add('dim'); lines.else.classList.add('dim'); lines.elseb.classList.add('dim');
+      msg = 'Die Zahl ist negativ';
+    } else {
+      lines.else.classList.add('active'); lines.elseb.classList.add('active');
+      lines.if.classList.add('dim'); lines.ifb.classList.add('dim'); lines.elif.classList.add('dim'); lines.elifb.classList.add('dim');
+      msg = 'Die Zahl ist exakt Null';
+    }
+    out.textContent = msg;
+  }
+  range.addEventListener('input', updateBranch);
+  updateBranch();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Einrückung": "In Python das Mittel, um zusammengehörige Code-Blöcke zu kennzeichnen (statt geschweifter Klammern). Üblich sind 4 Leerzeichen. Falsche Einrückung führt zu einem IndentationError."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Code als Lernumgebung</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"[ ]:"; position:absolute; right:34px; bottom:-8px;
+    font-family:"Courier New",monospace; font-size:3.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  ol.steps { margin:0 0 22px; padding-left:22px; } ol.steps li { margin:8px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+  kbd { background:var(--white); border:1px solid var(--grey-border); border-bottom-width:2px;
+    border-radius:5px; padding:1px 7px; font-family:"Courier New",monospace; font-size:0.85em;
+    color:var(--navy-dark); font-weight:700; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:14px 18px;
+    margin:0 0 18px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+
+  /* ---- Notebook-Mockup ---- */
+  .nb { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden;
+    margin:0 0 14px; box-shadow:0 2px 10px rgba(22,41,59,0.06); }
+  .nb-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem;
+    display:flex; align-items:center; gap:10px; font-family:"Courier New",monospace; }
+  .nb-bar .dot { width:10px; height:10px; border-radius:50%; }
+  .nb-bar .r { background:#E06C75; } .nb-bar .y { background:#E5C07B; } .nb-bar .g { background:#4EAE42; }
+  .nb-bar .title { margin-left:6px; }
+  .nb-bar .kernel { margin-left:auto; display:flex; align-items:center; gap:6px; }
+  .nb-bar .kernel .kdot { width:8px; height:8px; border-radius:50%; background:#4EAE42; }
+  .nb-body { background:var(--white); padding:14px; }
+
+  .cell { display:grid; grid-template-columns:54px 1fr; gap:10px; margin-bottom:12px; align-items:start; }
+  .cell:last-child { margin-bottom:0; }
+  .cell .gutter { font-family:"Courier New",monospace; font-size:0.8rem; color:var(--slate);
+    text-align:right; padding-top:10px; white-space:nowrap; }
+  .cell .box { border:1px solid var(--grey-line); border-radius:8px; overflow:hidden; }
+  .cell.code .src { background:var(--code-bg); color:var(--code-text); padding:10px 12px;
+    font-family:"Courier New",monospace; font-size:0.86rem; white-space:pre; overflow-x:auto; }
+  .cell.code .src .c { color:var(--code-comment); } .cell.code .src .k { color:var(--code-keyword); }
+  .cell.code .src .s { color:var(--code-string); } .cell.code .src .n { color:var(--code-number); }
+  .cell.code .src .b { color:var(--code-builtin); }
+  .cell .out { background:var(--white); padding:8px 12px; font-family:"Courier New",monospace;
+    font-size:0.86rem; color:var(--grey-text); border-top:1px dashed var(--grey-line); }
+  .cell.md .box { background:#FBFCFD; padding:12px 14px; }
+  .cell.md h4 { margin:0 0 4px; color:var(--navy-dark); }
+  .cell.md p { margin:0; font-size:0.93rem; }
+  .cell .typetag { display:inline-block; font-size:0.68rem; font-weight:700; letter-spacing:0.05em;
+    text-transform:uppercase; padding:1px 7px; border-radius:5px; margin-top:6px; }
+  .typetag.code { background:var(--navy); color:var(--white); }
+  .typetag.md { background:var(--grey-bg); color:var(--navy); }
+
+  /* ---- VS-Code-Fenster-Mockup ---- */
+  .ide { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 6px;
+    box-shadow:0 2px 12px rgba(22,41,59,0.12); background:#1E1E1E; font-family:"Segoe UI",Arial,sans-serif; }
+  .ide-bar { background:#323233; color:#CCCCCC; padding:8px 12px; font-size:0.74rem; display:flex; align-items:center; gap:8px; }
+  .ide-bar .dot { width:11px; height:11px; border-radius:50%; }
+  .ide-bar .r { background:#FF5F56; } .ide-bar .y { background:#FFBD2E; } .ide-bar .g { background:#27C93F; }
+  .ide-bar .ttl { margin-left:8px; color:#9DA5AB; font-family:"Courier New",monospace; }
+  .ide-body { display:grid; grid-template-columns:46px 158px 1fr; min-height:230px; }
+  .ide-act { background:#333333; padding:12px 0; display:flex; flex-direction:column; align-items:center;
+    gap:18px; color:#858585; font-size:1.1rem; }
+  .ide-act span { line-height:1; } .ide-act .on { color:#FFFFFF; }
+  .ide-side { background:#252526; color:#BBBBBB; padding:8px 0; font-size:0.78rem; }
+  .ide-side .head { text-transform:uppercase; letter-spacing:0.06em; color:#9DA5AB; font-size:0.64rem; padding:4px 12px 6px; }
+  .ide-side .f { padding:3px 12px 3px 22px; display:flex; gap:7px; align-items:center; font-family:"Courier New",monospace; font-size:0.76rem; }
+  .ide-side .f.active { background:#37373D; color:#FFFFFF; }
+  .ide-side .f .ic { color:#6FCF6A; }
+  .ide-main { background:#1E1E1E; display:flex; flex-direction:column; }
+  .ide-tabs { display:flex; align-items:center; background:#252526; }
+  .ide-tab { background:#1E1E1E; color:#FFFFFF; display:inline-flex; gap:7px; align-items:center;
+    padding:8px 14px; font-size:0.76rem; border-top:2px solid var(--green); }
+  .ide-tab .ic { color:#E5C07B; }
+  .ide-kernel { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:0 12px;
+    color:#9DA5AB; font-size:0.72rem; font-family:"Courier New",monospace; }
+  .ide-kernel .kdot { width:8px; height:8px; border-radius:50%; background:#6FCF6A; }
+  .ide-editor { padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .ide-c { display:grid; grid-template-columns:30px 1fr; gap:8px; align-items:start; }
+  .ide-c .run { color:#6FCF6A; font-size:0.95rem; padding-top:8px; text-align:center; }
+  .ide-c .num { color:#6F7378; font-size:0.72rem; font-family:"Courier New",monospace; padding-top:9px; text-align:right; }
+  .ide-c .body { border:1px solid #2D2D2D; border-radius:6px; overflow:hidden; }
+  .ide-c .src { background:#1E1E1E; color:#D4D4D4; padding:8px 11px; font-family:"Courier New",monospace;
+    font-size:0.82rem; white-space:pre; overflow-x:auto; }
+  .ide-c .src .b { color:#6FCF6A; } .ide-c .src .s { color:#CE9178; } .ide-c .src .n { color:#B5CEA8; }
+  .ide-c .out { background:#1E1E1E; color:#D4D4D4; padding:6px 11px; font-family:"Courier New",monospace;
+    font-size:0.82rem; border-top:1px solid #2D2D2D; }
+  .ide-c .md { background:#1E1E1E; color:#D4D4D4; padding:8px 11px; }
+  .ide-c .md h4 { margin:0 0 3px; color:#FFFFFF; font-size:0.92rem; }
+  .ide-c .md p { margin:0; font-size:0.82rem; color:#BBBBBB; }
+  @media (max-width:600px){ .ide-body{ grid-template-columns:40px 0 1fr; } .ide-side{ display:none; }
+    .ide-body{ grid-template-columns:40px 1fr; } }
+
+  /* Anatomie-Liste */
+  .anatomy { display:grid; gap:10px; margin:0 0 22px; }
+  .anatomy-item { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:start;
+    padding:12px 16px; background:var(--white); border:1px solid var(--grey-line); border-radius:10px; }
+  .anatomy-item .ic { width:36px; height:36px; border-radius:8px; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-family:"Courier New",monospace; font-size:0.85rem; }
+  .anatomy-item strong { display:block; color:var(--navy-dark); }
+  .anatomy-item span { font-size:0.93rem; color:var(--grey-muted); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  .lookup { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; font-size:0.95rem; }
+  .lookup strong { color:var(--navy-dark); }
+  .lookup ul { margin:8px 0 0; padding-left:20px; }
+  .lookup li { margin:5px 0; }
+  a.doclink { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-underline-offset:2px; }
+  a.doclink:hover { color:var(--green); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;}
+    .cell{grid-template-columns:34px 1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+  table { border-collapse:collapse; width:100%; margin:4px 0 22px; font-size:0.92rem; }
+  th,td { border:1px solid var(--grey-line); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--navy); color:var(--white); font-weight:600; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 1 · Lektion 1.1</p>
+    <h1>VS Code als Lernumgebung</h1>
+    <p>In diesem Kurs schreibst und führst du Python-Code in VS Code aus, einem kostenlosen Editor. Hier lernst du, wie du ihn einrichtest und wie ein Notebook darin aufgebaut ist.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1.1-vscode-als-lernumgebung.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1.1-vscode-als-lernumgebung-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was <span class="glossar" data-term="VS Code">VS Code</span> und ein <span class="glossar" data-term="Notebook">Notebook</span> sind,</li>
+      <li>VS Code und Python auf deinem Rechner installieren und einrichten,</li>
+      <li>Code-Zellen von Markdown-Zellen unterscheiden,</li>
+      <li>eine Zelle ausführen und nachvollziehen, was der <span class="glossar" data-term="Kernel">Kernel</span> dabei tut,</li>
+      <li>erklären, warum Variablen über Zellen hinweg erhalten bleiben.</li>
+    </ul>
+  </section>
+
+  <h2>Was ist VS Code?</h2>
+  <p><span class="glossar" data-term="VS Code">VS Code</span> (Visual Studio Code) ist ein kostenloser Code-Editor von Microsoft (dessen Quellcode als „Code – OSS“ Open Source ist), einer der am weitesten verbreiteten überhaupt. Mit zwei kleinen Erweiterungen (Python und Jupyter, die du gleich installierst) kannst du darin direkt mit Notebooks arbeiten. Das Herzstück ist das <span class="glossar" data-term="Notebook">Notebook</span>: ein Dokument, das Code, Text und Ergebnisse in einer durchgehenden Seite vereint.</p>
+
+  <div class="note">
+    <strong>Warum für diesen Kurs?</strong> Ein Notebook ist ideal zum Lernen: Du siehst Code und sein Ergebnis direkt nebeneinander, kannst einzelne Teile ausprobieren und sofort sehen, was passiert, ohne ein ganzes Programm starten zu müssen. Und VS Code ist über den Kurs hinaus genau das Werkzeug, mit dem auch viele Profis täglich arbeiten, du lernst also gleich ein Werkzeug, das dich lange begleitet.
+  </div>
+
+  <h2>VS Code und Python installieren</h2>
+  <p>Damit du Python-Code ausführen kannst, brauchst du zwei Dinge: den Editor <strong>VS Code</strong> und <strong>Python</strong> selbst. Beide sind kostenlos.</p>
+
+  <h3>Welches Python? Die gängigen Varianten</h3>
+  <p>Python bekommst du aus mehreren Quellen. Die Sprache ist überall dieselbe; die Varianten unterscheiden sich darin, was drumherum mitgeliefert wird:</p>
+
+  <table>
+    <thead>
+      <tr><th>Variante</th><th>Was ist das?</th><th>Stärken</th><th>Zu beachten</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="doclink" href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a></td>
+        <td>Die offizielle Referenz-Version direkt von den Python-Entwicklern.</td>
+        <td>Schlank, immer die aktuellste Version, keine Extras, die ablenken.</td>
+        <td>Zusatzpakete installierst du später selbst nach (mit <code class="inline">pip</code>, das lernst du in Kapitel 7).</td>
+      </tr>
+      <tr>
+        <td><a class="doclink" href="https://www.anaconda.com/" target="_blank" rel="noopener">Anaconda</a></td>
+        <td>Eine Distribution: Python plus hunderte vorinstallierte Pakete (v.&nbsp;a. für Datenanalyse) plus eigene Werkzeuge.</td>
+        <td>Alles aus einer Hand, beliebt in Data Science und Lehre.</td>
+        <td>Sehr großer Download (mehrere GB), deutlich mehr, als Einsteiger brauchen; für größere Firmen gelten eigene Lizenzbedingungen.</td>
+      </tr>
+      <tr>
+        <td><a class="doclink" href="https://www.anaconda.com/docs/getting-started/miniconda/main" target="_blank" rel="noopener">Miniconda</a></td>
+        <td>Die schlanke Anaconda-Variante: nur Python und der Paketmanager <code class="inline">conda</code>.</td>
+        <td>Klein, Pakete nach Bedarf; gleiche Werkzeuge wie Anaconda.</td>
+        <td>Ohne die vorinstallierten Pakete entfällt der Hauptvorteil von Anaconda.</td>
+      </tr>
+      <tr>
+        <td>Betriebssystem</td>
+        <td>Linux-Distributionen bringen Python meist schon mit (<code class="inline">python3</code>); sonst Paketmanager wie <code class="inline">apt</code>, unter macOS z.&nbsp;B. Homebrew, unter Windows der Microsoft Store.</td>
+        <td>Schnell installiert, Updates laufen über das System mit.</td>
+        <td>Oft eine etwas ältere Version; Details unterscheiden sich je nach System.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Unsere Empfehlung für diesen Kurs:</strong> die offizielle Version von <code class="inline">python.org</code>. Sie ist schlank, aktuell und alles, was du hier brauchst. Wichtig ist nur: <em>eine</em> Variante installieren, denn mehrere parallel verwirren am Anfang nur.
+  </div>
+
+  <p>In vier Schritten ist alles eingerichtet:</p>
+
+  <ol class="steps">
+    <li><strong>VS Code installieren:</strong> Lade VS Code von der offiziellen Seite <a class="doclink" href="https://code.visualstudio.com/" target="_blank" rel="noopener"><code class="inline">code.visualstudio.com</code></a> herunter, passend zu deinem Betriebssystem (Windows, macOS oder Linux), und installiere es. Danach einmal starten.</li>
+    <li><strong>Python installieren:</strong> Wähle eine Variante aus der Tabelle oben und folge der Installationsanleitung auf der jeweiligen Website. Die Anleitungen dort sind stets aktuell und erklären die Besonderheiten deines Betriebssystems. Verlass dich auf sie und nicht auf Screenshots aus zweiter Hand.</li>
+    <li><strong>Erweiterungen installieren:</strong> Öffne in VS Code links in der Leiste das Symbol <strong>Extensions</strong> (die vier Quadrate). Suche nach <strong>„Python"</strong> (von Microsoft) und installiere sie, danach genauso die Erweiterung <strong>„Jupyter"</strong>. Damit versteht VS Code Python und kann Notebooks öffnen.</li>
+    <li><strong>Erstes Notebook anlegen:</strong> Lege über „File", „New File…" eine Datei mit der Endung <code class="inline">.ipynb</code> an, z.&nbsp;B. <code class="inline">erste_schritte.ipynb</code>. Klicke oben rechts auf <strong>„Select Kernel"</strong> und wähle deine Python-Version aus. Das ist zugleich der Praxistest für Schritt 2: Taucht hier deine frisch installierte Python-Version auf, hat die Installation geklappt. Jetzt kannst du in einer Zelle Python-Code tippen und ausführen.</li>
+  </ol>
+
+  <div class="note">
+    <strong>Tipp:</strong> Den Kernel wählst du pro Notebook einmal aus, er ist die Python-Version, mit der gerechnet wird. Falls oben rechts „Select Kernel" steht, ist noch keiner aktiv. Ein Klick darauf und die Auswahl deiner Python-Version genügt, danach kannst du sofort loslegen. Beim allerersten Ausführen einer Zelle fragt VS Code eventuell, ob es ein benötigtes Hilfspaket (<code class="inline">ipykernel</code>) installieren darf. Bestätige das einfach, das dauert nur einen Moment.
+  </div>
+
+  <p>So sieht VS Code mit einem geöffneten Notebook aus (Abbildung 1):</p>
+  <figure>
+    <div class="ide" role="img" aria-label="VS Code mit geöffnetem Notebook: links die Aktivitätsleiste und der Dateibrowser mit erste_schritte.ipynb, in der Mitte das Notebook mit einer Markdown-Zelle und einer Code-Zelle samt Ausgabe, oben rechts der ausgewählte Kernel Python 3.14.">
+      <div class="ide-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">erste_schritte.ipynb · Visual Studio Code</span></div>
+      <div class="ide-body">
+        <div class="ide-act"><span class="on">&#9776;</span><span>&#9906;</span><span>&#11042;</span><span>&#9655;</span><span>&#9638;</span></div>
+        <div class="ide-side">
+          <div class="head">Explorer</div>
+          <div class="f"><span class="ic">&#9662;</span>MEIN_PROJEKT</div>
+          <div class="f active"><span class="ic">&#9636;</span>erste_schritte.ipynb</div>
+        </div>
+        <div class="ide-main">
+          <div class="ide-tabs"><span class="ide-tab"><span class="ic">&#9636;</span>erste_schritte.ipynb</span><span class="ide-kernel"><span class="kdot"></span>Python 3.14</span></div>
+          <div class="ide-editor">
+            <div class="ide-c"><span class="run"></span><div class="body"><div class="md"><h4>Erste Schritte</h4><p>Mein erstes Notebook in VS Code.</p></div></div></div>
+            <div class="ide-c"><span class="run">&#9655;</span><div class="body"><div class="src"><span class="b">print</span>(<span class="s">"Hallo Welt"</span>)</div><div class="out">Hallo Welt</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="figcaption">Abbildung 1: VS Code direkt mit geöffnetem Notebook. Links die Aktivitätsleiste und der Dateibrowser mit erste_schritte.ipynb, in der Mitte das Notebook, oben rechts der ausgewählte Kernel (Python 3.14).</figcaption>
+  </figure>
+
+  <h2>Ein Notebook besteht aus Zellen</h2>
+  <p>Ein Notebook ist in <strong>Zellen</strong> unterteilt, also in kleine Blöcke, die du einzeln bearbeitest und ausführst. Es gibt zwei wichtige Arten, die du in Abbildung 2 siehst:</p>
+
+  <figure>
+    <div class="nb" role="img" aria-label="Notebook mit einer Markdown-Zelle und zwei Code-Zellen samt Ausgaben Hallo Welt und 7">
+      <div class="nb-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">erste_schritte.ipynb</span><span class="kernel"><span class="kdot"></span>Python 3.14</span></div>
+      <div class="nb-body">
+        <div class="cell md"><div class="gutter"></div><div class="box"><h4>Erste Schritte</h4><p>Mein erstes Notebook in VS Code.</p></div></div>
+        <div class="cell code"><div class="gutter">[1]:</div><div class="box"><div class="src"><span class="b">print</span>(<span class="s">"Hallo Welt"</span>)</div><div class="out">Hallo Welt</div></div></div>
+        <div class="cell code"><div class="gutter">[2]:</div><div class="box"><div class="src">ergebnis = <span class="n">3</span> + <span class="n">4</span>
+ergebnis</div><div class="out">7</div></div></div>
+      </div>
+    </div>
+    <figcaption class="figcaption">Abbildung 2: Ein Notebook in VS Code aus der Nähe. Oben eine Markdown-Zelle, darunter zwei Code-Zellen mit ihren Ausgaben („Hallo Welt" und „7").</figcaption>
+  </figure>
+  <p style="font-size:0.9rem; color:var(--grey-muted); margin-top:8px;">Die Zahl in eckigen Klammern, z.&nbsp;B. <code class="inline">[1]:</code>, zeigt die Reihenfolge, in der die Code-Zellen ausgeführt wurden. Und noch ein Detail: In der zweiten Code-Zelle steht kein <code class="inline">print()</code>: ein Notebook zeigt den Wert der letzten Zeile einer Zelle automatisch an, deshalb erscheint dort die <code class="inline">7</code>.</p>
+
+  <div class="anatomy">
+    <div class="anatomy-item"><div class="ic">&lt;/&gt;</div><div><strong>Code-Zelle</strong><span>Enthält Python-Code. Beim Ausführen erscheint die Ausgabe direkt darunter.</span></div></div>
+    <div class="anatomy-item"><div class="ic">¶</div><div><strong>Markdown-Zelle</strong><span>Enthält formatierten Text (Überschriften, Erklärungen), wird nicht als Code ausgeführt. „Markdown" ist dabei nur eine einfache Schreibweise, um Text zu formatieren: eine Raute (#) am Zeilenanfang macht z.&nbsp;B. eine Überschrift.</span></div></div>
+  </div>
+
+  <h2>Eine Zelle ausführen</h2>
+  <p>Um eine Code-Zelle auszuführen, klickst du hinein und drückst <kbd>Shift</kbd> + <kbd>Enter</kbd> (oder den kleinen Abspiel-Pfeil links neben der Zelle). Die Zelle wird berechnet, das Ergebnis erscheint darunter, und der Cursor springt zur nächsten Zelle. Was dabei im Hintergrund rechnet, ist der <span class="glossar" data-term="Kernel">Kernel</span>.</p>
+
+  <div class="callout">
+    <strong>Der Kernel</strong> ist die Rechenmaschine hinter dem Notebook: ein Prozess, der deinen Code entgegennimmt, ausführt und das Ergebnis zurückschickt. Das Notebook selbst zeigt das Ergebnis nur an. Gerechnet wird im Kernel. Wie das technisch genau abläuft, schauen wir uns in der nächsten Lektion (1.2) an.
+  </div>
+
+  <h2>Variablen bleiben erhalten</h2>
+  <p>Ein wichtiger Punkt: Alles, was du in einer Zelle definierst, bleibt im Kernel erhalten und steht den folgenden Zellen zur Verfügung. Das gilt zum Beispiel für Variablen. Du erinnerst dich an Kapitel 0: Eine Variable ist ein benannter Merkzettel für einen Wert. In Abbildung 2 merkt sich die Variable <code class="inline">ergebnis</code> den Wert <code class="inline">7</code>; eine dritte Zelle könnte einfach <code class="inline">print(ergebnis)</code> aufrufen und würde weiterhin <code class="inline">7</code> ausgeben. (Ausführlich üben wir Variablen in Kapitel 2.)</p>
+
+  <div class="note">
+    <strong>Gut zu wissen:</strong> Dieser Zustand bleibt erhalten, bis der Kernel neu gestartet wird. Ein <em>Kernel-Neustart</em> setzt alles zurück, alle Variablen sind dann wieder leer, als hättest du gerade erst begonnen. Das ist nützlich, wenn du „bei null" anfangen möchtest.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/02_002.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 2.2: „Die Installation von Python“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/03_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 3: „Erste Schritte im interaktiven Modus“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Um Python-Notebooks in VS Code zu nutzen, brauchst du die Erweiterungen „Python“ und „Jupyter“.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau diese beiden Erweiterungen bringen VS Code bei, Python zu verstehen und Notebooks zu öffnen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Eine Markdown-Zelle enthält Python-Code, der beim Ausführen berechnet wird.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Eine Markdown-Zelle enthält formatierten Text (Überschriften, Erklärungen) und wird nicht als Code ausgeführt. Python-Code gehört in Code-Zellen. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Markdown-Zellen sind für Text, Code-Zellen für Code.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der Kernel ist die Rechenmaschine hinter dem Notebook: Er führt den Code der Zellen aus und schickt das Ergebnis zurück.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das Notebook zeigt nur an, gerechnet wird im Kernel. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Nach einem Kernel-Neustart stehen alle vorher definierten Variablen weiterhin zur Verfügung.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Kernel-Neustart setzt alles zurück: Alle Variablen sind danach wieder leer, als hättest du gerade erst begonnen. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Ein Neustart setzt den Zustand zurück.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-01/lektion-1-willkommen-im-praxisteil/lektion-1-willkommen-im-praxisteil.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Willkommen im Praxisteil</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-01/lektion-1.2-wie-python-im-hintergrund-funktioniert/lektion-1.2-wie-python-im-hintergrund-funktioniert.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Wie Python im Hintergrund funktioniert</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "VS Code": "Visual Studio Code, ein kostenloser Code-Editor von Microsoft, dessen Quellcode Open Source ist. Mit der Python- und der Jupyter-Erweiterung schreibst, führst und debuggst du Python-Code und Notebooks direkt in der Oberfläche. Es ist die Lernumgebung dieses Kurses.",
+    "Notebook": "Ein Dokument, das Code, formatierten Text und Ergebnisse in einer Seite vereint. Es ist in einzeln ausführbare Zellen unterteilt (Dateiendung .ipynb).",
+    "Kernel": "Die Rechenmaschine hinter dem Notebook: ein separater Prozess, der den Code einer Zelle ausführt und das Ergebnis zurückgibt. Er merkt sich den Zustand (z. B. Variablen), bis er neu gestartet wird."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

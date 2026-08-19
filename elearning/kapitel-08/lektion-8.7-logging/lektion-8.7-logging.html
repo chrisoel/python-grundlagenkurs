@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Das logging-Modul</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"logging"; position:absolute; right:26px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.5rem; color:rgba(255,255,255,0.05); z-index:1; }
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+  .bonus { border-left:4px solid var(--amber); background:#FBF3E0; border-radius:0 8px 8px 0;
+    padding:18px 22px; margin:0 0 30px; }
+  .bonus .badge { display:inline-block; background:var(--amber); color:#5A4012; font-size:0.72rem;
+    font-weight:700; text-transform:uppercase; letter-spacing:0.08em; padding:3px 11px; border-radius:20px; margin-bottom:10px; }
+  .bonus strong { color:#8A6D2F; }
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .fn { display:block; color:var(--slate); font-size:0.78rem; margin-bottom:8px; }
+  .code .c { color:var(--code-comment); font-style:italic; } .code .k { color:var(--code-keyword); }
+  .code .s { color:var(--code-string); } .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .out { background:#0F1A24; color:#C9D6DE; border-radius:10px; padding:14px 18px; margin:0 0 22px;
+    font-family:"Courier New",monospace; font-size:0.86rem; line-height:1.55; white-space:pre; overflow-x:auto; }
+  .out .lbl { display:block; color:var(--slate); font-size:0.76rem; margin-bottom:6px; }
+
+  /* Logging-Konsole */
+  .logc { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .logc-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .logc-body { padding:16px 18px 18px; }
+  .logc-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:0.84rem; color:var(--grey-muted); }
+  .logc-levels { display:flex; gap:4px; flex-wrap:wrap; }
+  .logc-levels button { border:1px solid var(--grey-border); background:var(--white); border-radius:7px;
+    padding:5px 11px; font-size:0.76rem; font-weight:700; font-family:"Courier New",monospace; color:var(--navy); cursor:pointer; }
+  .logc-levels button:hover { background:var(--grey-bg); }
+  .logc-levels button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .logc-row2 { font-size:0.82rem; color:var(--grey-muted); margin-bottom:12px; }
+  .logc-row2 label { display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
+  .logc-out { background:#0F1A24; border-radius:8px; padding:14px 16px; font-family:"Courier New",monospace; font-size:0.84rem; min-height:120px; }
+  .logc-out .line { display:block; white-space:pre-wrap; }
+  .logc-out .d-debug { color:#6F93A8; } .logc-out .d-info { color:#6FCF6A; }
+  .logc-out .d-warning { color:#E5C07B; } .logc-out .d-error { color:#E06C75; }
+  .logc-out .d-critical { color:#FF8189; font-weight:700; }
+  .logc-meta { margin-top:10px; font-size:0.8rem; color:var(--grey-muted); }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 10px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+  .docref { font-size:0.84rem; color:var(--grey-muted); margin:-10px 0 24px; }
+  .docref a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .docref a:hover { color:var(--green); border-bottom-color:var(--green); }
+  .lookup { border:1px solid var(--grey-border); background:var(--grey-bg); border-radius:12px; padding:20px 24px; margin:40px 0 0; }
+  .lookup h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .lookup > p { margin:0 0 12px; font-size:0.9rem; color:var(--grey-muted); }
+  .lookup ul { margin:0; padding-left:20px; }
+  .lookup li { margin:6px 0; font-size:0.92rem; }
+  .lookup a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .lookup a:hover { color:var(--green); border-bottom-color:var(--green); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 8 · Zusatz-Lektion 8.7</p>
+    <h1>Das logging-Modul</h1>
+    <p>Statt mit print() durch dein Programm zu raten, führst du ein sauberes Protokoll: mit Stufen, Zeitstempel und auf Wunsch direkt in eine Datei.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.7-das-logging-modul.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.7-logging-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <div class="bonus">
+    <span class="badge">Zusatz-Lektion</span><br>
+    <strong>Profis benutzen kaum print() zur Fehlersuche, sondern logging.</strong> Diese Bonus-Lektion ist Zusatzstoff und nicht klausurrelevant. Sie zeigt dir das eingebaute <code class="inline">logging</code>-Modul von Grund auf und knüpft an das Schreiben von Dateien (8.4), an <code class="inline">with</code> (8.5) und an die Fehlerbehandlung aus Kapitel 6 an.
+  </div>
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, warum <span class="glossar" data-term="Logging">Logging</span> oft besser ist als <code class="inline">print()</code>,</li>
+      <li>die fünf <span class="glossar" data-term="Log-Stufe">Log-Stufen</span> unterscheiden und passend wählen,</li>
+      <li>mit <span class="glossar" data-term="basicConfig">basicConfig</span> Stufe, Format und Ziel festlegen,</li>
+      <li>Meldungen in eine <span class="glossar" data-term="Logdatei">Logdatei</span> schreiben und Fehler samt Traceback protokollieren.</li>
+    </ul>
+  </section>
+
+  <h2>1. Warum nicht einfach print()?</h2>
+  <p>Zum schnellen Nachschauen ist <code class="inline">print()</code> völlig in Ordnung. Sobald ein Programm aber größer wird, stößt es an Grenzen: Alle Ausgaben sehen gleich wichtig aus, du weißt nicht, wann etwas passiert ist, und am Ende musst du all die <code class="inline">print</code>-Zeilen mühsam wieder löschen. <span class="glossar" data-term="Logging">Logging</span> löst das (siehe Tabelle 1).</p>
+  <table class="cmp">
+    <caption>Tabelle 1: print() gegen logging.</caption>
+    <thead><tr><th>Aspekt</th><th>print()</th><th>logging</th></tr></thead>
+    <tbody>
+      <tr><td>Wichtigkeit</td><td>alles gleich</td><td>fünf Stufen von DEBUG bis CRITICAL</td></tr>
+      <tr><td>Zeitstempel</td><td>nein</td><td>ja, automatisch möglich</td></tr>
+      <tr><td>Ein- und ausschalten</td><td>nur durch Löschen</td><td>eine Zeile ändert die Schwelle</td></tr>
+      <tr><td>Ziel</td><td>nur Bildschirm</td><td>Bildschirm, Datei oder beides</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Die fünf Log-Stufen</h2>
+  <p>Jede Meldung bekommt eine <span class="glossar" data-term="Log-Stufe">Stufe</span>, die ihre Wichtigkeit angibt, von der feinsten Detailinfo bis zum schweren Fehler (siehe Tabelle 2):</p>
+  <table class="cmp">
+    <caption>Tabelle 2: Die Log-Stufen von niedrig nach hoch.</caption>
+    <thead><tr><th>Stufe</th><th>Wofür</th><th>Beispiel</th></tr></thead>
+    <tbody>
+      <tr><td>DEBUG</td><td>feinste Details beim Entwickeln</td><td>Variablenwert in einer Schleife</td></tr>
+      <tr><td>INFO</td><td>normale Ereignisse, alles läuft</td><td>Programm gestartet</td></tr>
+      <tr><td>WARNING</td><td>auffällig, läuft aber weiter</td><td>Plattenplatz knapp</td></tr>
+      <tr><td>ERROR</td><td>eine Aktion ist fehlgeschlagen</td><td>Datei nicht gefunden</td></tr>
+      <tr><td>CRITICAL</td><td>schwerer Fehler, evtl. Programmstopp</td><td>Datenbank nicht erreichbar</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>Wichtige Überraschung:</strong> Standardmäßig zeigt logging nur Meldungen ab <code class="inline">WARNING</code> an. <code class="inline">DEBUG</code> und <code class="inline">INFO</code> bleiben also zunächst unsichtbar, bis du die Schwelle absenkst (Abschnitt 5).
+  </div>
+
+  <h2>3. Der erste Log</h2>
+  <p>Das Modul ist eingebaut, du musst es nur importieren. Dann rufst du je nach Wichtigkeit eine passende Funktion auf:</p>
+  <div class="code"><span class="k">import</span> logging
+
+logging.warning(<span class="s">"Wenig Speicher"</span>)
+logging.error(<span class="s">"Datei nicht gefunden"</span>)
+logging.info(<span class="s">"Programm gestartet"</span>)    <span class="c"># erscheint NICHT (unter WARNING)</span></div>
+  <div class="out"><span class="lbl">Ausgabe</span>WARNING:root:Wenig Speicher
+ERROR:root:Datei nicht gefunden</div>
+  <p>Jede Zeile zeigt die Stufe, die Herkunft (<code class="inline">root</code>, der Standard-Logger) und deinen Text. Die <code class="inline">info</code>-Meldung fehlt, weil sie unter der Standard-Schwelle WARNING liegt.</p>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/logging.html" target="_blank" rel="noopener">Python-Doku: logging (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/35_003.html" target="_blank" rel="noopener">OpenBook Kap. 35.3 „Logdateien – logging“ (dt.)</a></p>
+
+  <h2>4. Selbst ausprobieren</h2>
+  <p>Stell die Schwelle ein und beobachte, welche der fünf Meldungen erscheinen und welche unterdrückt werden. Der Schalter zeigt zusätzlich, wie ein Zeitstempel-Format aussieht (Abbildung 1):</p>
+  <div class="logc">
+    <div class="logc-bar">konsole</div>
+    <div class="logc-body">
+      <div class="logc-row">
+        <span>Schwelle (level):</span>
+        <div class="logc-levels" id="logcLevels">
+          <button data-lv="10">DEBUG</button>
+          <button data-lv="20">INFO</button>
+          <button data-lv="30" class="active">WARNING</button>
+          <button data-lv="40">ERROR</button>
+          <button data-lv="50">CRITICAL</button>
+        </div>
+      </div>
+      <div class="logc-row2"><label><input type="checkbox" id="logcTs" checked> Zeitstempel und Format anzeigen</label></div>
+      <div class="logc-out" id="logcOut"></div>
+      <div class="logc-meta" id="logcMeta"></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Logging-Konsole. Es erscheinen nur Meldungen, deren Stufe mindestens so hoch ist wie die eingestellte Schwelle.</p>
+
+  <h2>5. Die Schwelle und das Ziel einstellen</h2>
+  <p>Einmal am Anfang deines Programms legst du mit <code class="inline">basicConfig</code> fest, ab welcher Stufe protokolliert wird. So machst du auch <code class="inline">INFO</code> sichtbar:</p>
+  <div class="code"><span class="k">import</span> logging
+logging.basicConfig(level=logging.<span class="n">INFO</span>)
+
+logging.info(<span class="s">"Programm gestartet"</span>)     <span class="c"># erscheint jetzt</span>
+logging.warning(<span class="s">"Wenig Speicher"</span>)</div>
+  <div class="out"><span class="lbl">Ausgabe</span>INFO:root:Programm gestartet
+WARNING:root:Wenig Speicher</div>
+  <p>Setzt du die Schwelle auf <code class="inline">logging.DEBUG</code>, siehst du wirklich alles. Für den fertigen Betrieb wählt man meist <code class="inline">WARNING</code> oder <code class="inline">INFO</code>, damit das Protokoll nicht überquillt.</p>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/logging.html#logging.basicConfig" target="_blank" rel="noopener">Python-Doku: logging.basicConfig() (engl.)</a></p>
+
+  <h2>6. Format und Zeitstempel</h2>
+  <p>Das nackte <code class="inline">WARNING:root:...</code> lässt sich aufhübschen. Mit <code class="inline">format</code> und <code class="inline">datefmt</code> bestimmst du, was in jeder Zeile steht:</p>
+  <div class="code"><span class="k">import</span> logging
+logging.basicConfig(
+    level=logging.<span class="n">INFO</span>,
+    format=<span class="s">"%(asctime)s  %(levelname)s  %(message)s"</span>,
+    datefmt=<span class="s">"%H:%M:%S"</span>,
+)
+logging.info(<span class="s">"Nutzer angemeldet"</span>)</div>
+  <div class="out"><span class="lbl">Ausgabe</span>09:07:26  INFO  Nutzer angemeldet</div>
+  <p>Die Platzhalter in Prozent-Schreibweise füllt logging selbst: <code class="inline">asctime</code> ist die Uhrzeit, <code class="inline">levelname</code> die Stufe, <code class="inline">message</code> dein Text.</p>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/logging.html#logrecord-attributes" target="_blank" rel="noopener">Python-Doku: LogRecord attributes, alle Platzhalter (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/35_003.html" target="_blank" rel="noopener">OpenBook Kap. 35.3.1 „Das Meldungsformat anpassen“ (dt.)</a></p>
+
+  <h2>7. In eine Datei schreiben</h2>
+  <p>Hier schließt sich der Kreis zu Kapitel 8: Mit dem Argument <code class="inline">filename</code> landet das Protokoll in einer <span class="glossar" data-term="Logdatei">Logdatei</span> statt auf dem Bildschirm. logging kümmert sich selbst ums Öffnen, Anhängen und Schließen, du brauchst kein eigenes <code class="inline">open()</code> oder <code class="inline">with</code>:</p>
+  <div class="code"><span class="k">import</span> logging
+logging.basicConfig(
+    filename=<span class="s">"app.log"</span>,
+    level=logging.<span class="n">INFO</span>,
+    format=<span class="s">"%(asctime)s %(levelname)s %(message)s"</span>,
+    datefmt=<span class="s">"%H:%M:%S"</span>,
+)
+logging.info(<span class="s">"Start"</span>)
+logging.warning(<span class="s">"Plattenplatz knapp"</span>)</div>
+  <div class="out"><span class="lbl">Inhalt von app.log</span>09:07:26 INFO Start
+09:07:26 WARNING Plattenplatz knapp</div>
+  <p>Auf dem Bildschirm erscheint jetzt nichts mehr, alles wird angehängt in die Datei geschrieben. So entsteht ein dauerhaftes Protokoll, das du auch nach dem Programmende noch nachlesen kannst.</p>
+
+  <h2>8. Fehler richtig protokollieren</h2>
+  <p>Besonders nützlich wird logging zusammen mit <code class="inline">try</code> und <code class="inline">except</code> aus Kapitel 6. Im <code class="inline">except</code>-Block schreibst du mit <code class="inline">logging.exception()</code> nicht nur eine Meldung, sondern automatisch auch den vollständigen Traceback ins Protokoll, ohne dass das Programm abstürzt:</p>
+  <div class="code"><span class="k">import</span> logging
+logging.basicConfig(level=logging.<span class="n">INFO</span>)
+
+<span class="k">try</span>:
+    kehrwert = <span class="n">1</span> / <span class="n">0</span>
+<span class="k">except</span> <span class="b">ZeroDivisionError</span>:
+    logging.exception(<span class="s">"Division fehlgeschlagen"</span>)</div>
+  <div class="out"><span class="lbl">Ausgabe</span>ERROR:root:Division fehlgeschlagen
+Traceback (most recent call last):
+  File "programm.py", line 5, in &lt;module&gt;
+    kehrwert = 1 / 0
+ZeroDivisionError: division by zero</div>
+  <p>So fängst du den Fehler sauber ab (das Programm läuft weiter) und hast trotzdem die volle Information für die spätere Fehlersuche. Genau das macht logging in echten Programmen so wertvoll.</p>
+
+  <div class="pitfall">
+    <strong>Häufige Stolpersteine:</strong>
+    <ul>
+      <li><strong>„Meine info-Meldungen kommen nicht an!“</strong> Standard-Schwelle ist WARNING. Mit <code class="inline">basicConfig(level=logging.INFO)</code> oder <code class="inline">DEBUG</code> absenken.</li>
+      <li><strong>basicConfig zu spät oder mehrfach:</strong> Es wirkt nur beim ersten Mal. Ruf es einmal ganz am Anfang des Programms auf.</li>
+      <li><strong>print und logging mischen:</strong> Für echte Protokolle nur logging nutzen, dann kannst du alles zentral steuern.</li>
+      <li><strong>Geheimnisse loggen:</strong> Niemals Passwörter, Tokens oder sensible Daten ins Protokoll schreiben.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <strong>Ausblick:</strong> In größeren Projekten holt man sich mit <code class="inline">logging.getLogger(__name__)</code> einen benannten Logger pro Modul. Im Protokoll steht dann, aus welcher Datei jede Meldung stammt. Und <code class="inline">logger.exception("Fehler!")</code> im except-Block protokolliert zusätzlich zur Meldung den kompletten Stacktrace des gerade gefangenen Fehlers. Beides ist kein Pflichtstoff, lohnt sich aber in jedem größeren Projekt.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/logging.html" target="_blank" rel="noopener">Python-Dokumentation: logging — Logging facility for Python</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/35_003.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 35.3 „Logdateien – logging“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Standardmäßig zeigt logging nur Meldungen ab der Stufe <code>WARNING</code> an.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">DEBUG und INFO bleiben ohne Einstellung unsichtbar. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>logging.basicConfig(level=logging.INFO)</code> senkt man die Schwelle, sodass auch INFO-Meldungen erscheinen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Schwelle bestimmt, ab welcher Stufe protokolliert wird. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">logging ist gegenüber print() im Vorteil, wenn man Stufen, Zeitstempel und Ausgabe in Dateien braucht.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau diese Dinge bietet logging, print() nicht. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit dem Argument <code>filename</code> schreibt logging das Protokoll in eine Datei statt auf den Bildschirm.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">logging öffnet und schließt die Datei dabei selbst. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>logging.exception()</code> in einem except-Block wird auch der Traceback protokolliert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Es protokolliert auf Stufe ERROR samt vollständigem Traceback. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>CRITICAL</code> ist eine weniger wichtige Stufe als <code>DEBUG</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">CRITICAL ist die höchste Stufe, DEBUG die niedrigste. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. CRITICAL ist die wichtigste Stufe.</div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:34px;">
+    <strong>Geschafft.</strong> Du kannst jetzt statt mit print() ein richtiges Protokoll führen: mit passenden Stufen, Zeitstempel, in einer Datei und mit vollständigem Fehler-Traceback. Damit hast du das wichtigste Werkzeug der Profis für Fehlersuche und Betrieb in der Hand.
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-08/lektion-8.6-praxisbeispiele/lektion-8.6-praxisbeispiele.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Praxisbeispiele</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-08/lektion-8.8-json-und-csv/lektion-8.8-json-und-csv.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Strukturierte Dateiformate: JSON und CSV</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Logging-Konsole ----------
+  var logcOut = document.getElementById('logcOut');
+  var logcMeta = document.getElementById('logcMeta');
+  var logcTs = document.getElementById('logcTs');
+  var schwelle = 30;
+  var meldungen = [
+    { lv: 10, name: 'DEBUG',    txt: 'Schleife bei i = 3' },
+    { lv: 20, name: 'INFO',     txt: 'Programm gestartet' },
+    { lv: 30, name: 'WARNING',  txt: 'Wenig Speicher' },
+    { lv: 40, name: 'ERROR',    txt: 'Datei nicht gefunden' },
+    { lv: 50, name: 'CRITICAL', txt: 'Datenbank nicht erreichbar' }
+  ];
+  function logcRender() {
+    var ts = logcTs.checked;
+    var sichtbar = meldungen.filter(function (m) { return m.lv >= schwelle; });
+    if (sichtbar.length === 0) {
+      logcOut.innerHTML = '<span class="line" style="color:#6F93A8"># Keine Meldung erreicht diese Schwelle.</span>';
+    } else {
+      logcOut.innerHTML = sichtbar.map(function (m) {
+        var cls = 'd-' + m.name.toLowerCase();
+        var text = ts
+          ? ('09:07:26  ' + (m.name + '        ').slice(0, 8) + '  ' + m.txt)
+          : (m.name + ':root:' + m.txt);
+        return '<span class="line ' + cls + '">' + text + '</span>';
+      }).join('');
+    }
+    var name = meldungen.filter(function (m) { return m.lv === schwelle; })[0].name;
+    logcMeta.textContent = sichtbar.length + ' von 5 Meldungen sichtbar · Schwelle: ' + name + ' · alles darunter wird unterdrückt.';
+  }
+  document.querySelectorAll('#logcLevels button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      schwelle = parseInt(b.dataset.lv, 10);
+      document.querySelectorAll('#logcLevels button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      logcRender();
+    });
+  });
+  logcTs.addEventListener('change', logcRender);
+  logcRender();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Logging": "Das systematische Protokollieren von Ereignissen in einem Programm. Pythons eingebautes logging-Modul bietet dafür Stufen, Zeitstempel, Formate und Ausgabe auf Bildschirm oder in Dateien.",
+    "Log-Stufe": "Die Wichtigkeit einer Meldung. Von niedrig nach hoch: DEBUG, INFO, WARNING, ERROR, CRITICAL. Es erscheinen nur Meldungen ab der eingestellten Schwelle.",
+    "basicConfig": "Die Funktion logging.basicConfig() richtet das Logging einmalig ein: Schwelle (level), Format, Datumsformat und Ziel (Bildschirm oder Datei). Sie wirkt nur beim ersten Aufruf.",
+    "Logdatei": "Eine Datei, in die ein Programm sein Protokoll schreibt. Mit logging.basicConfig(filename=...) angelegt, bleibt sie nach Programmende erhalten und lässt sich nachlesen."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

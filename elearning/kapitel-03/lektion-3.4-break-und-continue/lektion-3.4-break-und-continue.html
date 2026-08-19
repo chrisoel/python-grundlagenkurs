@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>break und continue</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"break"; position:absolute; right:34px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.8rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* break-vs-continue Vergleicher */
+  .cmp2 { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .cmp2-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .cmp2-grid { display:grid; grid-template-columns:1fr 1fr; }
+  .cmp2-col { padding:16px; }
+  .cmp2-col.b { border-right:1px solid var(--grey-line); }
+  .cmp2-col h3 { margin:0 0 4px; font-size:0.95rem; font-family:"Courier New",monospace; }
+  .cmp2-col.b h3 { color:#A8333C; } .cmp2-col.c h3 { color:#2F6E27; }
+  .cmp2-col .sub { font-size:0.76rem; color:var(--grey-muted); margin-bottom:12px; }
+  .cmp2-train { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  .cmp2-cell { min-width:34px; padding:8px 4px; border:2px solid var(--grey-border); border-radius:6px; text-align:center;
+    font-family:"Courier New",monospace; font-weight:700; font-size:0.85rem; background:var(--white); color:var(--navy-dark); transition:all 0.2s ease; }
+  .cmp2-cell.current { border-color:var(--amber); background:#FBF3E0; transform:translateY(-2px); }
+  .cmp2-cell.kept { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .cmp2-cell.skipped { border-color:var(--slate); background:var(--grey-bg); color:var(--slate); text-decoration:line-through; }
+  .cmp2-cell.stopped { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .cmp2-cell.untouched { opacity:0.3; }
+  .cmp2-out { background:#0F1A24; color:#6FCF6A; border-radius:6px; padding:10px 12px; font-family:"Courier New",monospace; font-size:0.82rem; min-height:60px; }
+  .cmp2-out .lbl { color:var(--slate); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; display:block; }
+  .cmp2-out pre { margin:0; white-space:pre-wrap; }
+  .cmp2-ctrl { padding:12px 16px; text-align:center; border-top:1px solid var(--grey-line); background:var(--grey-bg); }
+  .cmp2-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; margin:0 4px; }
+  .cmp2-ctrl .next { background:var(--green); color:var(--white); } .cmp2-ctrl .next:hover { background:#429537; }
+  .cmp2-ctrl .next:disabled { opacity:0.4; cursor:default; }
+  .cmp2-ctrl .reset { background:var(--white); color:var(--navy); border:1px solid var(--grey-border); }
+  .cmp2-note { text-align:center; font-size:0.82rem; color:var(--grey-muted); margin-top:8px; min-height:18px; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;}
+    .cmp2-grid{grid-template-columns:1fr;} .cmp2-col.b{border-right:none; border-bottom:1px solid var(--grey-line);} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Lektion 3.4</p>
+    <h1>break und continue</h1>
+    <p>Schleifen müssen nicht stur bis zum Ende laufen. Mit zwei Befehlen reagierst du gezielt: ganz aussteigen oder einen Durchlauf überspringen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.4-break-und-continue.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.4-break-und-continue-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, wie <code class="inline">break</code> eine Schleife vorzeitig beendet,</li>
+      <li>beschreiben, wie <code class="inline">continue</code> einen Durchlauf überspringt,</li>
+      <li>den entscheidenden Unterschied zwischen beiden benennen,</li>
+      <li>typische Einsatzszenarien (Suche, ungültige Werte) programmieren.</li>
+    </ul>
+  </section>
+
+  <h2>1. Der Notausgang: break</h2>
+  <p>Das Schlüsselwort <code class="inline">break</code> bricht eine Schleife <strong>vollständig</strong> ab. Sobald Python darauf trifft, ist die Schleife beendet, das Programm springt sofort zur ersten Zeile <em>nach</em> dem Schleifenblock.</p>
+  <div class="code">namen = [<span class="s">"Anna"</span>, <span class="s">"Ben"</span>, <span class="s">"Chris"</span>, <span class="s">"Dina"</span>]
+<span class="k">for</span> name <span class="k">in</span> namen:
+    <span class="k">if</span> name == <span class="s">"Chris"</span>:
+        <span class="b">print</span>(<span class="s">"Gefunden, Suche abbrechen."</span>)
+        <span class="k">break</span>
+    <span class="b">print</span>(<span class="s">"Prüfe:"</span>, name)
+<span class="b">print</span>(<span class="s">"Weiter nach der Schleife."</span>)</div>
+  <div class="callout">
+    <strong>Wann break?</strong> Wenn du ein Ziel erreicht hast (z.&nbsp;B. einen Wert gefunden) oder eine Schleife, etwa eine <code class="inline">while True</code>-Eingabeschleife, verlassen willst.
+  </div>
+
+  <h2>2. Der Sprung über die Pfütze: continue</h2>
+  <p>Anders als <code class="inline">break</code> beendet <code class="inline">continue</code> nicht die ganze Schleife, sondern nur den <strong>aktuellen Durchlauf</strong>. Der restliche Code im Schleifenkörper wird für diesen einen Schritt übersprungen. Bei einer for-Schleife geht es mit dem nächsten Element weiter, bei einer while-Schleife springt Python zurück zur Bedingungsprüfung.</p>
+  <div class="code"><span class="c"># Nur ungerade Zahlen ausgeben</span>
+<span class="k">for</span> zahl <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">6</span>):
+    <span class="k">if</span> zahl % <span class="n">2</span> == <span class="n">0</span>:    <span class="c"># gerade? (Modulo-Trick aus 2.5.1)</span>
+        <span class="k">continue</span>          <span class="c"># Rest dieser Runde überspringen</span>
+    <span class="b">print</span>(<span class="s">"Ungerade:"</span>, zahl)</div>
+
+  <h2>3. Direkt vergleichen</h2>
+  <p>Dieselbe Schleife über die Zahlen 1 bis 5, einmal mit <code class="inline">break</code> bei der 3, einmal mit <code class="inline">continue</code> bei der 3. Klick dich Schritt für Schritt durch und sieh den Unterschied (Abbildung 1):</p>
+
+  <div class="cmp2">
+    <div class="cmp2-bar">break_vs_continue.ipynb · stopp/überspringen bei 3</div>
+    <div class="cmp2-grid">
+      <div class="cmp2-col b">
+        <h3>if zahl == 3: break</h3>
+        <p class="sub">beendet die GANZE Schleife</p>
+        <div class="cmp2-train" id="brkTrain"></div>
+        <div class="cmp2-out"><span class="lbl">Ausgabe</span><pre id="brkOut"></pre></div>
+      </div>
+      <div class="cmp2-col c">
+        <h3>if zahl == 3: continue</h3>
+        <p class="sub">überspringt NUR die 3</p>
+        <div class="cmp2-train" id="conTrain"></div>
+        <div class="cmp2-out"><span class="lbl">Ausgabe</span><pre id="conOut"></pre></div>
+      </div>
+    </div>
+    <div class="cmp2-ctrl">
+      <button class="next" id="cmpNext">Nächster Schritt →</button>
+      <button class="reset" id="cmpReset">Zurücksetzen</button>
+      <div class="cmp2-note" id="cmpNote">Beide Schleifen laufen über [1, 2, 3, 4, 5].</div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Vergleich von break und continue. Sieh, wie beide den Schleifenablauf unterschiedlich steuern.</p>
+
+  <table class="cmp">
+      <caption>Tabelle 1: break und continue im Vergleich mit Wirkung und Merkspruch.</caption>
+    <thead><tr><th>Befehl</th><th>Was passiert?</th><th>Merkspruch</th></tr></thead>
+    <tbody>
+      <tr><td>break</td><td>Die Schleife wird sofort komplett beendet.</td><td>„Feierabend, der Laden schließt.“</td></tr>
+      <tr><td>continue</td><td>Nur die aktuelle Runde wird übersprungen.</td><td>„Der Nächste, bitte!“</td></tr>
+    </tbody>
+  </table>
+  <p>Beide funktionieren in <code class="inline">for</code>- und <code class="inline">while</code>-Schleifen identisch.</p>
+  <div class="note">
+    <strong>Bei verschachtelten Schleifen:</strong> <code class="inline">break</code> und <code class="inline">continue</code> wirken immer nur auf die <strong>innerste</strong> Schleife, in der sie stehen. Eine äußere Schleife läuft ganz normal weiter. (Kleine Randnotiz für später: Python kennt sogar einen <code class="inline">else</code>-Zweig an Schleifen, der nur läuft, wenn kein <code class="inline">break</code> ausgelöst wurde. Den brauchst du jetzt nicht, aber wundere dich nicht, wenn du ihn in fremdem Code siehst.)
+  </div>
+
+  <div class="funfact">
+    <strong>Profi-Wissen (while + continue):</strong> Erhöhst du in einer while-Schleife die Zählvariable (z.&nbsp;B. <code class="inline">i += 1</code>) erst am Ende des Blocks, wird sie durch ein <code class="inline">continue</code> übersprungen, und du landest in einer Endlosschleife (siehe 3.3.2). Erhöhe sie in dem Fall <em>vor</em> dem <code class="inline">continue</code>.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Wirkung verwechselt:</strong> <code class="inline">break</code> statt <code class="inline">continue</code> verwendet, dann wird der Rest der Liste ignoriert, obwohl man nur einen Wert überspringen wollte.</li>
+      <li><strong>Code danach unerreichbar:</strong> Jede Zeile im selben Block <em>nach</em> einem <code class="inline">break</code>/<code class="inline">continue</code> wird nie ausgeführt, Python springt sofort weg.</li>
+      <li><strong>Zu viele Sprünge:</strong> Viele verschachtelte <code class="inline">break</code>/<code class="inline">continue</code> machen den Code schwer lesbar. Gezielt und sparsam einsetzen.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements" target="_blank" rel="noopener">Python-Dokumentation: break and continue Statements (Tutorial)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/05_002.html#u5.2.2" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 5.2.2: Abbruch einer Schleife (break)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/05_002.html#u5.2.4" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 5.2.4: Abbruch eines Schleifendurchlaufs (continue)</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>break</code> beendet die gesamte Schleife sofort.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Bei <code>break</code> springt Python sofort hinter die Schleife. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>continue</code> überspringt nur den aktuellen Durchlauf und macht mit dem nächsten weiter.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Schleife läuft weiter, nur die aktuelle Runde wird abgebrochen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Code, der im selben Block direkt nach einem <code>break</code> steht, wird trotzdem noch ausgeführt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sobald Python <code>break</code> liest, springt es sofort weg, der Rest wird nicht ausgeführt. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Der Code danach ist unerreichbar.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>break</code> und <code>continue</code> funktionieren sowohl in for- als auch in while-Schleifen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Beide Befehle wirken in beiden Schleifentypen gleich. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Um in einer Liste nach einem bestimmten Wert zu suchen und beim Fund zu stoppen, eignet sich <code>break</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sobald der Wert gefunden ist, beendet <code>break</code> die Suche. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.3.2-die-while-schleife/lektion-3.3.2-die-while-schleife.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Die while-Schleife</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.5-die-pass-anweisung/lektion-3.5-die-pass-anweisung.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Die pass-Anweisung</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- break-vs-continue Vergleicher ----------
+  var zahlen = [1, 2, 3, 4, 5];
+  var brkTrain = document.getElementById('brkTrain'), conTrain = document.getElementById('conTrain');
+  var brkOut = document.getElementById('brkOut'), conOut = document.getElementById('conOut');
+  var cmpNext = document.getElementById('cmpNext'), cmpNote = document.getElementById('cmpNote');
+  var step = -1; // Index des aktuellen Elements; -1 = nicht gestartet
+  var brkStopped = false;
+
+  function buildTrains() {
+    var html = zahlen.map(function (z, i) { return '<div class="cmp2-cell" data-i="' + i + '">' + z + '</div>'; }).join('');
+    brkTrain.innerHTML = html; conTrain.innerHTML = html;
+  }
+  buildTrains();
+
+  function render() {
+    var brkCells = brkTrain.querySelectorAll('.cmp2-cell');
+    var conCells = conTrain.querySelectorAll('.cmp2-cell');
+    var brkLines = [], conLines = [];
+    brkStopped = false;
+    brkCells.forEach(function (c, i) {
+      c.className = 'cmp2-cell';
+      if (step < 0) return;
+      if (i > step) { c.classList.add('untouched'); return; }
+      // break-Logik: bei 3 (Wert==3 → i==2) stop
+      if (zahlen[i] === 3) { c.classList.add('stopped'); brkStopped = true; }
+      else if (!brkStopped && i <= step) { c.classList.add(i === step ? 'current' : 'kept'); brkLines.push('Ungerade/geprüft: ' + zahlen[i]); }
+      if (brkStopped && i > 2) c.classList.add('untouched');
+    });
+    // break-Ausgabe sauber neu aufbauen
+    brkLines = [];
+    for (var bi = 0; bi <= Math.min(step, zahlen.length - 1); bi++) {
+      if (zahlen[bi] === 3) { brkLines.push('→ break! Schleife beendet.'); break; }
+      brkLines.push('Zahl: ' + zahlen[bi]);
+    }
+    brkOut.textContent = brkLines.join('\n');
+
+    // continue-Logik: 3 wird übersprungen, Rest läuft weiter
+    conCells.forEach(function (c, i) {
+      c.className = 'cmp2-cell';
+      if (step < 0) return;
+      if (i > step) { c.classList.add('untouched'); return; }
+      if (zahlen[i] === 3) c.classList.add('skipped');
+      else c.classList.add(i === step ? 'current' : 'kept');
+    });
+    conLines = [];
+    for (var ci = 0; ci <= Math.min(step, zahlen.length - 1); ci++) {
+      if (zahlen[ci] === 3) { conLines.push('→ continue (3 übersprungen)'); continue; }
+      conLines.push('Zahl: ' + zahlen[ci]);
+    }
+    conOut.textContent = conLines.join('\n');
+
+    if (step >= zahlen.length - 1) {
+      cmpNext.disabled = true;
+      cmpNote.textContent = 'Fertig: break stoppte bei 3, continue lief bis 5 durch.';
+    } else if (step < 0) {
+      cmpNote.textContent = 'Beide Schleifen laufen über [1, 2, 3, 4, 5].';
+    } else {
+      cmpNote.textContent = 'Aktuelles Element: ' + zahlen[step];
+    }
+  }
+  cmpNext.addEventListener('click', function () { if (step < zahlen.length - 1) { step++; render(); } });
+  document.getElementById('cmpReset').addEventListener('click', function () { step = -1; cmpNext.disabled = false; render(); });
+  render();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {};
+  document.querySelectorAll('.glossar').forEach(function(el){ el.addEventListener('click',function(){}); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schleifen, Überblick</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"for · while"; position:absolute; right:20px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Problem-Vergleich */
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 26px; }
+  .vs-card { border-radius:12px; padding:16px 18px; }
+  .vs-bad { background:var(--red-soft); border:1px solid var(--red); }
+  .vs-good { background:var(--green-soft); border:1px solid var(--green); }
+  .vs-card .tag { font-weight:700; font-size:0.82rem; display:block; margin-bottom:8px; }
+  .vs-bad .tag { color:#A8333C; } .vs-good .tag { color:#2F6E27; }
+  .vs-card .cd { font-family:"Courier New",monospace; font-size:0.8rem; white-space:pre-wrap; color:var(--navy-dark); line-height:1.5; }
+
+  /* Schleifen-Typ-Karten */
+  .types { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 22px; }
+  .type-card { border:1px solid var(--grey-line); border-radius:12px; padding:18px 20px; background:var(--white); }
+  .type-card.forc { border-top:4px solid var(--green); }
+  .type-card.whilec { border-top:4px solid var(--slate); }
+  .type-card .sym { font-family:"Courier New",monospace; font-weight:700; font-size:1rem; color:var(--white);
+    display:inline-block; padding:3px 12px; border-radius:8px; margin-bottom:8px; }
+  .type-card.forc .sym { background:var(--green); } .type-card.whilec .sym { background:var(--slate); }
+  .type-card h3 { margin:0 0 6px; font-size:1.05rem; color:var(--navy-dark); }
+  .type-card p { margin:0; font-size:0.92rem; color:var(--grey-muted); }
+
+  .roadmap { display:grid; gap:10px; margin:0 0 22px; }
+  .roadmap-item { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:center;
+    padding:12px 16px; background:var(--white); border:1px solid var(--grey-line); border-radius:12px; }
+  .roadmap-num { padding:0 10px; height:30px; border-radius:8px; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.8rem;
+    font-family:"Courier New",monospace; white-space:nowrap; }
+  .roadmap-text strong { display:block; color:var(--navy-dark); margin-bottom:2px; }
+  .roadmap-text span { color:var(--grey-muted); font-size:0.93rem; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .vs{grid-template-columns:1fr;} .types{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Abschnitt 3.3</p>
+    <h1>Schleifen</h1>
+    <p>Computer sind unermüdlich. Mit Schleifen wiederholst du Abläufe automatisch, ob zehnmal oder zehntausendmal, der Code bleibt derselbe.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.3-schleifen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.3-schleifen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Worum es in diesem Abschnitt geht</h2>
+    <p style="margin:0;">Eine der größten Stärken eines Programms ist, gleichartige Aufgaben automatisch zu wiederholen. Statt eine Zeile zehnmal zu kopieren, schreibst du sie einmal in eine <strong>Schleife</strong>. Python kennt zwei Arten, die for-Schleife und die while-Schleife.</p>
+  </section>
+
+  <h2>Das Problem: Wiederholung von Hand</h2>
+  <p>Angenommen, du willst die Zahlen 1 bis 5 ausgeben. Ohne Schleife schreibst du jede Zeile einzeln, fehleranfällig und bei 1000 Zahlen unmöglich. Eine Schleife erledigt das in zwei Zeilen:</p>
+
+  <div class="vs">
+    <div class="vs-card vs-bad">
+      <span class="tag">✗ Von Hand</span>
+      <div class="cd">print(1)
+print(2)
+print(3)
+print(4)
+print(5)</div>
+    </div>
+    <div class="vs-card vs-good">
+      <span class="tag">✓ Mit Schleife</span>
+      <div class="cd">for i in range(1, 6):
+    print(i)</div>
+    </div>
+  </div>
+  <p>Beide geben dasselbe aus, aber die Schleife funktioniert genauso für 5 wie für 5000 Durchläufe, ohne eine einzige zusätzliche Zeile.</p>
+
+  <h2>Die zwei Schleifen-Typen</h2>
+  <div class="types">
+    <div class="type-card forc">
+      <span class="sym">for</span>
+      <h3>for-Schleife</h3>
+      <p>Geht eine bekannte Menge von Elementen durch, jedes Element einer Liste, jedes Zeichen eines Strings, jede Zahl eines Bereichs. „Für jedes x in …“.</p>
+    </div>
+    <div class="type-card whilec">
+      <span class="sym">while</span>
+      <h3>while-Schleife</h3>
+      <p>Läuft, solange eine Bedingung wahr ist, ohne dass vorher feststeht, wie oft. „Solange …, wiederhole“.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Die Faustregel:</strong> Weißt du (oder Python) im Voraus, worüber du gehst, etwa die Elemente einer Liste? Dann nimm <code class="inline">for</code>. Hängt die Anzahl der Durchläufe von einer Bedingung ab, die sich erst während des Laufs ergibt? Dann nimm <code class="inline">while</code>.
+  </div>
+
+  <h2>Wieder wichtig: die Einrückung</h2>
+  <p>Wie bei den <code class="inline">if</code>-Anweisungen (3.1) gehört der eingerückte Block zur Schleife. Er bildet den <strong>Schleifenkörper</strong>, also den Code, der bei jedem Durchlauf wiederholt wird:</p>
+  <div class="code"><span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">3</span>):
+    <span class="b">print</span>(<span class="s">"Durchlauf"</span>, i)   <span class="c"># eingerückt → wird wiederholt</span>
+<span class="b">print</span>(<span class="s">"Fertig"</span>)             <span class="c"># nicht eingerückt → läuft einmal danach</span></div>
+
+  <h2>Der Weg durch diesen Abschnitt</h2>
+  <div class="roadmap">
+    <div class="roadmap-item"><div class="roadmap-num">3.3.1</div><div class="roadmap-text"><strong>for-Schleife</strong><span>Elemente einer Sammlung der Reihe nach durchgehen.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.3.1.1</div><div class="roadmap-text"><strong>range()</strong><span>Zahlenbereiche erzeugen, über die man iterieren kann.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.3.1.2</div><div class="roadmap-text"><strong>enumerate()</strong><span>Index und Wert gleichzeitig erhalten.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.3.2</div><div class="roadmap-text"><strong>while-Schleife</strong><span>Wiederholen, solange eine Bedingung gilt.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.4</div><div class="roadmap-text"><strong>break & continue</strong><span>Schleifen vorzeitig verlassen oder Durchläufe überspringen.</span></div></div>
+    <div class="roadmap-item"><div class="roadmap-num">3.5</div><div class="roadmap-text"><strong>pass</strong><span>Der Platzhalter, der absichtlich nichts tut.</span></div></div>
+  </div>
+
+  <div class="note">
+    <strong>Los geht's:</strong> Wir starten mit der for-Schleife, der Schleife, mit der du die Datenstrukturen aus dem letzten Abschnitt (Listen, Dictionaries …) endlich Element für Element durchgehen kannst.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#for-statements" target="_blank" rel="noopener">Python-Dokumentation: for Statements (Tutorial)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/05_002.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 5.2: Schleifen (while und for)</a></p>
+  </section>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.2.7-enumerationen/lektion-3.2.7-enumerationen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Enumerationen (Enums)</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.3.1-die-for-schleife/lektion-3.3.1-die-for-schleife.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Die for-Schleife</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boolean, Wahrheitswerte</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"True / False"; position:absolute; right:20px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.1rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Vergleichs-Simulator */
+  .vsim { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .vsim-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .vsim-body { padding:18px; }
+  .vsim-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:16px; }
+  .vsim-row input { width:70px; padding:8px; text-align:center; font-family:"Courier New",monospace;
+    font-size:1rem; border:2px solid var(--grey-border); border-radius:8px; }
+  .vsim-row select { padding:8px 10px; font-family:"Courier New",monospace; font-size:1rem;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white); cursor:pointer; }
+  .vsim-row .eq { color:var(--grey-muted); font-weight:700; }
+  .vsim-result { font-family:"Courier New",monospace; font-size:1.5rem; font-weight:700; min-width:80px; text-align:center; }
+  .vsim-result.t { color:var(--green); } .vsim-result.f { color:var(--slate); }
+  .vsim-expr { text-align:center; font-family:"Courier New",monospace; font-size:0.92rem;
+    color:var(--grey-muted); background:var(--grey-bg); border-radius:8px; padding:8px; }
+
+  /* Truthy/Falsy-Galerie */
+  .truthy { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+  .tval { border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    padding:8px 14px; font-family:"Courier New",monospace; font-size:0.9rem; font-weight:700;
+    color:var(--navy-dark); cursor:pointer; transition:all 0.15s ease; }
+  .tval:hover { border-color:var(--slate); }
+  .tval.is-true { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tval.is-false { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .truthy-fb { font-size:0.9rem; color:var(--grey-muted); min-height:24px; margin:0 0 8px; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  table.ops { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.93rem; }
+  table.ops th, table.ops td { border:1px solid var(--grey-border); padding:7px 12px; text-align:left; }
+  table.ops th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.ops code { font-family:"Courier New",monospace; color:var(--navy-dark); background:var(--grey-bg); padding:1px 5px; border-radius:4px; }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 2 · Lektion 2.4.3</p>
+    <h1>Boolean: Wahr oder Falsch</h1>
+    <p>Der Datentyp mit nur zwei Werten, und die Grundlage jeder Entscheidung, die ein Programm trifft.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-2.4.3-boolean-wahr-oder-falsch.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-2.4.3-boolean-wahr-oder-falsch-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was ein <span class="glossar" data-term="Boolean">Boolean</span> ist und wofür er dient,</li>
+      <li><code class="inline">True</code> und <code class="inline">False</code> korrekt schreiben,</li>
+      <li><span class="glossar" data-term="Vergleichsoperator">Vergleichsoperationen</span> lesen und ihr Ergebnis vorhersagen,</li>
+      <li>erklären, warum „leere“ Werte als <code class="inline">False</code> gelten (<span class="glossar" data-term="Truthy/Falsy">Truthy/Falsy</span>).</li>
+    </ul>
+  </section>
+
+  <h2>Nur zwei Werte: True und False</h2>
+  <p>Ein <span class="glossar" data-term="Boolean">Boolean</span> (in Python <code class="inline">bool</code>) ist ein reiner Wahrheitswert und kennt nur zwei Möglichkeiten: <code class="inline">True</code> (wahr) und <code class="inline">False</code> (falsch). Er beantwortet immer eine Ja/Nein-Frage: Trifft etwas zu oder nicht? Das ist die Grundlage jeder Entscheidung im Programm.</p>
+
+  <div class="pitfall">
+    <strong>Wichtig, Großschreibung:</strong> In Python müssen <code class="inline">True</code> und <code class="inline">False</code> zwingend mit großem Anfangsbuchstaben geschrieben werden. Ein kleines <code class="inline">true</code> führt zu einem Fehler, weil Python es für einen Variablennamen hält.
+  </div>
+
+  <div class="code">ist_angemeldet = <span class="k">True</span>
+hat_bezahlt = <span class="k">False</span>
+<span class="b">print</span>(<span class="b">type</span>(<span class="k">True</span>))  <span class="c"># &lt;class 'bool'&gt;</span></div>
+
+  <h2>Wie Booleans entstehen: Vergleiche</h2>
+  <p>In der Praxis tippst du <code class="inline">True</code>/<code class="inline">False</code> selten selbst. Meist entstehen sie automatisch aus einem Vergleich. Diese <span class="glossar" data-term="Vergleichsoperator">Vergleichsoperatoren</span> solltest du kennen (siehe Tabelle 1):</p>
+
+  <table class="ops">
+      <caption>Tabelle 1: Vergleichsoperatoren, die einen Boolean erzeugen, mit Beispiel und Ergebnis.</caption>
+    <thead><tr><th>Operator</th><th>Bedeutung</th><th>Beispiel → Ergebnis</th></tr></thead>
+    <tbody>
+      <tr><td><code>==</code></td><td>gleich (zwei Gleichheitszeichen!)</td><td><code>4 == 4</code> → True</td></tr>
+      <tr><td><code>!=</code></td><td>ungleich</td><td><code>7 != 7</code> → False</td></tr>
+      <tr><td><code>&lt;</code> / <code>&gt;</code></td><td>kleiner / größer</td><td><code>5 &gt; 3</code> → True</td></tr>
+      <tr><td><code>&lt;=</code> / <code>&gt;=</code></td><td>kleiner-gleich / größer-gleich</td><td><code>2 &gt;= 2</code> → True</td></tr>
+    </tbody>
+  </table>
+
+  <p>Alle Vergleichsoperatoren schauen wir uns in Lektion 2.5.2 im Detail an.</p>
+
+  <h3>Selbst vergleichen</h3>
+  <p>Stell zwei Zahlen und einen Operator ein und sieh, welchen Wahrheitswert Python berechnet (Abbildung 1):</p>
+
+  <div class="vsim">
+    <div class="vsim-bar">vergleich.ipynb</div>
+    <div class="vsim-body">
+      <div class="vsim-row">
+        <input type="number" id="lhs" value="5">
+        <select id="op">
+          <option value="==">==</option>
+          <option value="!=">!=</option>
+          <option value="&gt;" selected>&gt;</option>
+          <option value="&lt;">&lt;</option>
+          <option value="&gt;=">&gt;=</option>
+          <option value="&lt;=">&lt;=</option>
+        </select>
+        <input type="number" id="rhs" value="3">
+        <span class="eq">→</span>
+        <span class="vsim-result t" id="vres">True</span>
+      </div>
+      <div class="vsim-expr" id="vexpr">print(5 &gt; 3)</div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Vergleichs-Simulator. Stelle Werte gegenüber und sieh, wann ein Vergleich True oder False ergibt.</p>
+
+  <p>Das Ergebnis lässt sich auch einer Variablen zuweisen, um eine Entscheidung vorzubereiten:</p>
+  <div class="code">punktzahl = <span class="n">12</span>
+bestanden = punktzahl &gt;= <span class="n">10</span>  <span class="c"># Ist 12 &gt;= 10?</span>
+<span class="b">print</span>(bestanden)  <span class="c"># True</span></div>
+
+  <div class="callout">
+    <strong>Wozu das Ganze?</strong> Booleans sind der Motor für Entscheidungen. Eine <code class="inline">if</code>-Anweisung führt Code nur aus, wenn die Bedingung <code class="inline">True</code> ist; eine <code class="inline">while</code>-Schleife wiederholt, solange sie <code class="inline">True</code> bleibt. Diese Kontrollstrukturen lernst du im nächsten Kapitel (Kapitel 3) kennen.
+  </div>
+
+  <h2>Die „Wahrheit“ normaler Werte (Truthy/Falsy)</h2>
+  <p>Python behandelt <code class="inline">True</code> intern wie die Zahl <code class="inline">1</code> und <code class="inline">False</code> wie <code class="inline">0</code>. Mehr noch: Fast jeder Wert lässt sich als Wahrheitswert deuten. Die Grundregel:</p>
+  <div class="note">
+    <strong>Leer oder null → False, alles andere → True.</strong> Die Zahl <code class="inline">0</code>, ein leerer String <code class="inline">""</code>, eine leere Liste <code class="inline">[]</code> (Listen, also Sammlungen mehrerer Werte, lernst du in einem späteren Kapitel kennen) und auch <code class="inline">None</code> aus Lektion 2.4 gelten als <code class="inline">False</code>. Gefüllte Texte und Zahlen ungleich null (wie <code class="inline">14</code> oder <code class="inline">-7</code>) gelten als <code class="inline">True</code>. Aufgepasst: Der String <code class="inline">"0"</code> ist nicht leer und zählt deshalb als <code class="inline">True</code>, obwohl die Zahl <code class="inline">0</code> als <code class="inline">False</code> gilt.
+  </div>
+
+  <h3>Truthy oder Falsy? Klick und sieh</h3>
+  <p class="truthy-fb" id="truthyFb">Klick einen Wert an, um zu sehen, ob Python ihn als wahr oder falsch wertet.</p>
+  <div class="truthy" id="truthy">
+    <button class="tval" data-truthy="false">0</button>
+    <button class="tval" data-truthy="true">14</button>
+    <button class="tval" data-truthy="true">-7</button>
+    <button class="tval" data-truthy="false">""</button>
+    <button class="tval" data-truthy="true">"Hallo"</button>
+    <button class="tval" data-truthy="false">[]</button>
+    <button class="tval" data-truthy="true">[1, 2]</button>
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Missverständnisse:</strong>
+    <ul>
+      <li><strong><code class="inline">True</code> ist kein String:</strong> <code class="inline">"True"</code> (mit Anführungszeichen) ist nur Text und verliert die Boolean-Eigenschaft.</li>
+      <li><strong>Vergleich vs. Zuweisung:</strong> <code class="inline">alter = 18</code> weist den Wert zu (ein <code class="inline">=</code>). <code class="inline">alter == 18</code> fragt, ob das Alter 18 ist, und liefert <code class="inline">True</code>/<code class="inline">False</code> (zwei <code class="inline">==</code>).</li>
+    </ul>
+  </div>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ein Boolean kann nur einen von zwei Werten haben: <code>True</code> oder <code>False</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau zwei Werte, kein „vielleicht“. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">In Python müssen <code>True</code> und <code>False</code> mit großem Anfangsbuchstaben geschrieben werden.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Kleingeschriebenes <code>true</code> führt zu einem Fehler. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ein Vergleich wie <code>5 &gt; 3</code> ergibt einen Boolean (hier <code>True</code>).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Vergleichsoperationen liefern immer einen Wahrheitswert. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>=</code> und <code>==</code> bedeuten in Python dasselbe.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>=</code> weist einen Wert zu, <code>==</code> vergleicht und liefert True/False. Das ist nicht dasselbe. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. <code>=</code> ist Zuweisung, <code>==</code> ist Vergleich.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Die Zahl <code>0</code>, ein leerer String <code>""</code> und eine leere Liste <code>[]</code> gelten in Python als <code>False</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Leere bzw. null-Werte sind „falsy“, sie gelten als False. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>"True"</code> (mit Anführungszeichen) ist ein echter Boolean-Wert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>"True"</code> ist ein String (Text), kein Boolean. Der Boolean heißt <code>True</code> ohne Anführungszeichen. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Mit Anführungszeichen ist es ein String.</div>
+    </div>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/stdtypes.html#boolean-type-bool" target="_blank" rel="noopener">Python-Dokumentation: Boolean Type — bool</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/stdtypes.html#truth-value-testing" target="_blank" rel="noopener">Python-Dokumentation: Truth Value Testing (Truthy/Falsy)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/12_006.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 12.6 – Boolesche Werte – bool</a></p>
+  </section>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-02/lektion-2.4.2-float-kommazahlen/lektion-2.4.2-float-kommazahlen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Float: Kommazahlen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-02/lektion-2.4.4-string-texte-in-python/lektion-2.4.4-string-texte-in-python.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">String: Texte in Python</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Vergleichs-Simulator ----------
+  var lhs = document.getElementById('lhs'), rhs = document.getElementById('rhs'), op = document.getElementById('op');
+  var vres = document.getElementById('vres'), vexpr = document.getElementById('vexpr');
+  function decode(s){ return s.replace('&gt;','>').replace('&lt;','<'); }
+  function calcVergleich() {
+    var a = parseFloat(lhs.value), b = parseFloat(rhs.value);
+    var o = op.value.replace('&gt;','>').replace('&lt;','<');
+    var r;
+    if (o === '==') r = (a === b);
+    else if (o === '!=') r = (a !== b);
+    else if (o === '>') r = (a > b);
+    else if (o === '<') r = (a < b);
+    else if (o === '>=') r = (a >= b);
+    else r = (a <= b);
+    vres.textContent = r ? 'True' : 'False';
+    vres.className = 'vsim-result ' + (r ? 't' : 'f');
+    var aTxt = isNaN(a) ? '?' : (Number.isInteger(a) ? a : a);
+    var bTxt = isNaN(b) ? '?' : (Number.isInteger(b) ? b : b);
+    vexpr.textContent = 'print(' + aTxt + ' ' + o + ' ' + bTxt + ')';
+  }
+  [lhs, rhs, op].forEach(function (el) { el.addEventListener('input', calcVergleich); el.addEventListener('change', calcVergleich); });
+  calcVergleich();
+
+  // ---------- Truthy/Falsy-Galerie ----------
+  var truthyFb = document.getElementById('truthyFb');
+  document.querySelectorAll('.tval').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var isTrue = el.dataset.truthy === 'true';
+      el.classList.remove('is-true','is-false');
+      el.classList.add(isTrue ? 'is-true' : 'is-false');
+      truthyFb.textContent = el.textContent + ' wird von Python als ' + (isTrue ? 'True (truthy)' : 'False (falsy)') + ' gewertet.';
+    });
+  });
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Boolean": "Ein Wahrheitswert (in Python: bool), der nur True oder False sein kann. Grundlage für Entscheidungen im Programm.",
+    "Vergleichsoperator": "Ein Operator, der zwei Werte vergleicht und einen Boolean liefert: == (gleich), != (ungleich), <, >, <=, >=.",
+    "Truthy/Falsy": "Die Eigenschaft normaler Werte, in einem Wahrheitskontext als True oder False zu gelten. Leere/null-Werte (0, \"\", []) sind falsy, der Rest truthy."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataclasses und namedtuple</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.0rem; line-height:1.2; margin:0 0 14px; font-weight:700; font-family:"Courier New",monospace; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; font-family:Arial,sans-serif; }
+  .lesson-header::after { content:"@dataclass"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .self { color:var(--amber); }
+
+  /* Darstellungs-Vergleicher */
+  .dv { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .dv-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .dv-body { padding:18px; }
+  .dv-controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+  .dv-field { display:flex; flex-direction:column; gap:4px; }
+  .dv-field label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--grey-muted); }
+  .dv-field input { border:2px solid var(--grey-border); border-radius:8px; padding:8px 10px; font-family:"Courier New",monospace; font-size:0.88rem; color:var(--navy-dark); width:120px; }
+  .dv-field input:focus { outline:none; border-color:var(--slate); }
+  .dv-field input[type=number] { width:84px; }
+  .dv-toggles { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .dv-toggle { display:flex; align-items:center; gap:7px; font-family:"Courier New",monospace; font-size:0.84rem; color:var(--navy-dark);
+    background:var(--grey-bg); border:2px solid var(--grey-border); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  .dv-toggle input { cursor:pointer; }
+  .dv-code { background:var(--code-bg); border-radius:10px; padding:13px 16px; font-family:"Courier New",monospace;
+    font-size:0.8rem; line-height:1.65; color:var(--code-text); white-space:pre; overflow-x:auto; margin-bottom:14px; }
+  .dv-code .k { color:var(--code-keyword); } .dv-code .b { color:var(--code-builtin); }
+  .dv-code .s { color:var(--code-string); } .dv-code .self { color:var(--amber); } .dv-code .c { color:var(--code-comment); font-style:italic; }
+  .dv-code .dim { opacity:0.32; }
+  .dv-out { background:#0F1A24; border-radius:8px; padding:12px 14px; font-family:"Courier New",monospace; font-size:0.83rem; line-height:1.9; white-space:pre-wrap; }
+  .dv-out .q { color:var(--slate); }
+  .dv-out .nice { color:#6FCF6A; }
+  .dv-out .repr { color:var(--amber); }
+  .dv-out .ugly { color:var(--code-comment); }
+  .dv-caption { margin-top:12px; padding:10px 14px; border-radius:8px; background:var(--grey-bg);
+    border-left:4px solid var(--slate); color:var(--navy-dark); font-size:0.84rem; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; white-space:nowrap; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .chapter-done { margin:48px 0 0; padding:34px 28px; border-radius:14px; text-align:center;
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); color:var(--white); }
+  .chapter-done .check { width:56px; height:56px; border-radius:50%; background:var(--green);
+    display:flex; align-items:center; justify-content:center; font-size:1.9rem; margin:0 auto 16px; font-weight:700; }
+  .chapter-done h2 { color:var(--white); margin:0 0 10px; font-size:1.45rem; }
+  .chapter-done p { color:var(--grey-bg); margin:0 auto; max-width:54ch; font-size:0.96rem; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.5rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 10 · Lektion 10.9 · Zusatz</p>
+    <h1>Dataclasses: Klassen ohne Schreibarbeit</h1>
+    <p>Konstruktor, <code style="color:#E5C07B">__repr__</code>, Vergleich: Für reine Daten-Klassen tippst du immer dasselbe Muster. Mit einer Zeile <code style="color:#E5C07B">@dataclass</code> übernimmt Python die Schreibarbeit.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.9-dataclasses-und-namedtuple.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.9-dataclasses-und-namedtuple-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <div class="callout">
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant, genau wie die mit „(Zusatz)" markierten Abschnitte in den Lektionen davor. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code ständig sehen.
+  </div>
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, welches <span class="glossar" data-term="Boilerplate">Boilerplate</span>-Problem <code class="inline">@dataclass</code> löst,</li>
+      <li>eine dataclass mit Feldern und Standardwerten definieren,</li>
+      <li>benennen, welche Dunder-Methoden eine dataclass automatisch erhält,</li>
+      <li>ein <code class="inline">namedtuple</code> als leichtgewichtige Alternative einsetzen,</li>
+      <li>entscheiden, wann eine normale Klasse, eine dataclass oder ein namedtuple passt.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung an 10.2 und 10.8:</strong> In 10.2 hast du <code class="inline">__init__</code> geschrieben, das Parameter in Attribute kopiert. In 10.8 kamen <code class="inline">__repr__</code> und <code class="inline">__eq__</code> dazu. Dieses Dreiergespann ist so häufig, dass Python es automatisiert hat, und jetzt, wo du weißt, was die drei Methoden tun, darfst du sie dir schenken lassen.
+  </div>
+
+  <h2>1. Das Muster, das du schon dreimal getippt hast</h2>
+  <p>Viele Klassen sind vor allem Behälter für zusammengehörige Daten: eine Person, ein Messpunkt, ein Buch. Der Code dafür sieht immer gleich aus:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Person</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter):
+        <span class="self">self</span>.name = name
+        <span class="self">self</span>.alter = alter
+
+    <span class="k">def</span> __repr__(<span class="self">self</span>):
+        <span class="k">return</span> <span class="s">f"Person({</span><span class="self">self</span><span class="s">.name!r}, {</span><span class="self">self</span><span class="s">.alter})"</span>
+
+    <span class="k">def</span> __eq__(<span class="self">self</span>, andere):
+        <span class="k">return</span> <span class="self">self</span>.name == andere.name <span class="k">and</span> <span class="self">self</span>.alter == andere.alter</div>
+
+  <p>Elf Zeilen, und keine einzige enthält eine echte Entscheidung: Jede Zeile folgt mechanisch aus „eine Person hat name und alter". Solchen Code nennt man <span class="glossar" data-term="Boilerplate">Boilerplate</span>, und wo Menschen mechanisch tippen, passieren Tippfehler.</p>
+
+  <h2>2. <code style="font-size:0.85em">@dataclass</code>: eine Zeile statt drei Methoden</h2>
+  <p>Das Modul <code class="inline">dataclasses</code> aus der Standardbibliothek (Kapitel 7) erledigt das Muster für dich. Du zählst nur noch die Felder auf, jeweils mit einem Typ-Hinweis dahinter (die Schreibweise <code class="inline">name: str</code> lernst du in 11.4 genauer kennen, hier ist sie die Zutatenliste der Klasse):</p>
+
+  <div class="code"><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+<span class="k">@dataclass</span>
+<span class="k">class</span> <span class="b">Person</span>:
+    name: <span class="b">str</span>
+    alter: <span class="b">int</span>
+
+p = <span class="b">Person</span>(<span class="s">"Mila"</span>, <span class="n">28</span>)
+<span class="b">print</span>(p)                          <span class="c"># Person(name='Mila', alter=28)   <- __repr__ geschenkt</span>
+<span class="b">print</span>(p == <span class="b">Person</span>(<span class="s">"Mila"</span>, <span class="n">28</span>))   <span class="c"># True                            <- __eq__ geschenkt</span></div>
+
+  <p>Die Zeile <code class="inline">@dataclass</code> direkt über der Klasse ist ein Decorator, wie du ihn aus 10.4 (<code class="inline">@classmethod</code>) und 10.7 (<code class="inline">@property</code>) kennst. Er baut dir aus der Feldliste automatisch <code class="inline">__init__</code>, <code class="inline">__repr__</code> und <code class="inline">__eq__</code>, exakt die drei Methoden von oben, nur ohne Tippfehler-Risiko. Eigene Methoden darfst du trotzdem jederzeit ergänzen, eine dataclass ist eine ganz normale Klasse.</p>
+
+  <h2>3. Standardwerte</h2>
+  <p>Felder können Standardwerte haben, genau wie Funktionsparameter (4.5), und mit derselben Regel: Felder mit Standardwert stehen hinter den Pflichtfeldern.</p>
+
+  <div class="code"><span class="k">@dataclass</span>
+<span class="k">class</span> <span class="b">Messpunkt</span>:
+    sensor: <span class="b">str</span>
+    wert: <span class="b">float</span>
+    einheit: <span class="b">str</span> = <span class="s">"°C"</span>          <span class="c"># Standardwert wie bei Funktionsparametern</span>
+
+m = <span class="b">Messpunkt</span>(<span class="s">"Halle A"</span>, <span class="n">21.5</span>)
+<span class="b">print</span>(m)                       <span class="c"># Messpunkt(sensor='Halle A', wert=21.5, einheit='°C')</span></div>
+
+  <div class="funfact">
+    <strong>Eingefroren:</strong> Mit <code class="inline">@dataclass(frozen=True)</code> wird die Klasse unveränderlich: Jeder Zuweisungsversuch nach dem Erzeugen löst einen Fehler aus, wie bei einem Tupel (3.2.3). Das ist praktisch für Werte, die sich nie ändern sollen, etwa Konfigurationen oder Koordinaten. Und es löst noch ein zweites Problem: Eine eingefrorene dataclass ist <em>hashbar</em> und darf damit in Sets (3.2.5) und als Dictionary-Schlüssel, das ist der <code class="inline">__eq__</code>/<code class="inline">__hash__</code>-Vertrag aus 10.8. Dataclasses gibt es übrigens erst seit Python 3.7 (2018), vorher haben Entwickler das Muster jahrzehntelang von Hand getippt.
+  </div>
+
+  <h2>4. namedtuple: der kleine Vorläufer</h2>
+  <p>Schon lange vor den dataclasses gab es in der Standardbibliothek das <code class="inline">namedtuple</code>: ein Tupel (3.2.3), dessen Positionen zusätzlich Namen tragen. Es ist unveränderlich und sehr speicherschonend:</p>
+
+  <div class="code"><span class="k">from</span> collections <span class="k">import</span> namedtuple
+
+<span class="b">Punkt</span> = namedtuple(<span class="s">"Punkt"</span>, [<span class="s">"x"</span>, <span class="s">"y"</span>])
+
+p = <span class="b">Punkt</span>(<span class="n">3</span>, y=<span class="n">4</span>)
+<span class="b">print</span>(p)              <span class="c"># Punkt(x=3, y=4)</span>
+<span class="b">print</span>(p.x + p[<span class="n">1</span>])     <span class="c"># 7  <- Zugriff per Name UND per Index</span></div>
+
+  <p>Ein namedtuple bleibt in allem ein Tupel: Du kannst es entpacken, vergleichen und als Dictionary-Schlüssel verwenden, nur ändern kannst du es nicht.</p>
+
+  <h2>5. Wann nehme ich was?</h2>
+  <table class="cmp">
+    <caption>Tabelle 1: Normale Klasse, dataclass und namedtuple im Vergleich.</caption>
+    <thead><tr><th>Werkzeug</th><th>Charakter</th><th>Typischer Einsatz</th></tr></thead>
+    <tbody>
+      <tr><td>normale Klasse</td><td>Verhalten steht im Vordergrund</td><td>Konto mit auszahlen(), Spielfigur mit bewegen(): viel Logik, eigene Regeln</td></tr>
+      <tr><td>dataclass</td><td>Daten mit etwas Verhalten, veränderlich</td><td>Person, Messpunkt, Bestellposition: Felder plus wenige Methoden</td></tr>
+      <tr><td>namedtuple</td><td>kleiner, unveränderlicher Datensatz</td><td>Koordinate, RGB-Farbe, Rückgabe mehrerer Werte aus einer Funktion</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong>Typ-Hinweis vergessen:</strong> <code class="inline">name = ""</code> ohne <code class="inline">: str</code> ist für die dataclass <em>kein</em> Feld, es fehlt dann einfach im Konstruktor. Die Schreibweise <code class="inline">name: str</code> ist Pflicht.</li>
+      <li><strong>Veränderliche Standardwerte:</strong> <code class="inline">noten: list = []</code> verbietet Python mit einer Fehlermeldung, sonst würden sich alle Instanzen eine Liste teilen (das Mutable-Problem aus 3.2.1). Der richtige Weg: <code class="inline">noten: list = field(default_factory=list)</code>.</li>
+      <li><strong>Reihenfolge:</strong> Ein Pflichtfeld nach einem Feld mit Standardwert ist ein Fehler, wie bei Funktionsparametern (4.5).</li>
+      <li><strong>dataclass für alles:</strong> Steckt die eigentliche Arbeit in Methoden und Regeln, bleibt die normale Klasse mit handgeschriebenem <code class="inline">__init__</code> die richtige Wahl.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/dataclasses.html" target="_blank" rel="noopener">Python-Dokumentation: Modul „dataclasses“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/collections.html#collections.namedtuple" target="_blank" rel="noopener">Python-Dokumentation: collections.namedtuple</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>@dataclass</code> erzeugt aus der Feldliste automatisch <code>__init__</code>, <code>__repr__</code> und <code>__eq__</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau diese drei Methoden bekommst du geschenkt, das ist der Kern der dataclass. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Die Felder einer dataclass schreibt man mit Typ-Hinweis, z. B. <code>name: str</code>, sonst werden sie nicht erkannt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ohne den Typ-Hinweis ist es nur ein Klassenattribut, kein Feld. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Eine dataclass kann keine eigenen Methoden enthalten.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Eine dataclass ist eine ganz normale Klasse, eigene Methoden sind jederzeit erlaubt. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Sie bleibt eine normale Klasse.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Ein <code>namedtuple</code> ist nach dem Erzeugen veränderlich wie eine Liste.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Es bleibt ein Tupel und ist damit unveränderlich (3.2.3). Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Unveränderlich wie jedes Tupel.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Felder mit Standardwert müssen in einer dataclass hinter den Pflichtfeldern stehen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Dieselbe Regel wie bei Funktionsparametern (4.5): erst Pflicht, dann Standard. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-10/lektion-10.8-str-und-repr/lektion-10.8-str-und-repr.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">__str__() und __repr__()</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-10/lektion-10.10-vererbung-vertieft/lektion-10.10-vererbung-vertieft.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Vererbung vertieft: mehrere Eltern und Verträge</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Boilerplate": "Code, der immer wieder in fast identischer Form geschrieben werden muss, ohne dass er eine echte Entscheidung enthält, z. B. ein __init__, das nur Parameter in Attribute kopiert.",
+    "Dunder-Methode": "Eine Methode mit doppelten Unterstrichen (double underscore), die Python in bestimmten Situationen automatisch aufruft, z. B. __init__ beim Erzeugen, __repr__ beim Ausgeben."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

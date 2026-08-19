@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>match-case (Pattern Matching)</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"match:"; position:absolute; right:28px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .out { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* match-Simulator */
+  .matchsim { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); }
+  .ms-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .ms-ctrl { padding:14px 18px 6px; background:var(--white); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .ms-ctrl label { font-size:0.9rem; color:var(--grey-muted); }
+  .ms-chip { font-family:"Courier New",monospace; font-size:0.85rem; padding:6px 12px; border:2px solid var(--grey-border);
+    border-radius:8px; background:var(--white); color:var(--navy-dark); cursor:pointer; transition:all 0.15s ease; }
+  .ms-chip:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .ms-chip.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .ms-code { background:var(--code-bg); padding:14px 18px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.7; }
+  .ms-line { color:var(--code-text); padding:2px 6px; border-radius:5px; transition:background 0.2s ease; }
+  .ms-line .k { color:var(--code-keyword); } .ms-line .b { color:var(--code-builtin); } .ms-line .s { color:var(--code-string); }
+  .ms-line.active { background:rgba(78,174,66,0.22); }
+  .ms-line.dim { opacity:0.4; }
+  .ms-out { background:#0F1A24; color:#6FCF6A; padding:12px 18px; font-family:"Courier New",monospace; font-size:0.9rem; }
+  .ms-out .lbl { color:var(--slate); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px; display:block; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Lektion 3.1.1</p>
+    <h1>Mehrfachauswahl: match-case</h1>
+    <p>Pythons Antwort auf das „switch“ anderer Sprachen, elegant für viele feste Fälle, und mächtiger als ein klassisches Switch.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.1.1-mehrfachauswahl-match-case.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.1.1-mehrfachauswahl-match-case-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, warum Python kein klassisches <code class="inline">switch</code> hat,</li>
+      <li>die Basis-Syntax von <code class="inline">match</code> und <code class="inline">case</code> anwenden,</li>
+      <li>den Platzhalter <code class="inline">_</code> für den Standardfall nutzen,</li>
+      <li>die wichtigsten Muster verstehen: Oder-Muster, Werte auffangen, eine Zusatzbedingung (Guard) mit <code class="inline">if</code> anhängen und die Struktur von Listen und Dictionaries prüfen,</li>
+      <li>einordnen, wann sich <code class="inline">match</code> gegenüber einer <code class="inline">if</code>-Kette lohnt.</li>
+    </ul>
+  </section>
+
+  <h2>Worum es geht</h2>
+  <p>Manchmal willst du einen Wert gegen viele feste Möglichkeiten prüfen, etwa ein eingegebenes Kommando. Mit <code class="inline">if</code>/<code class="inline">elif</code> wird das schnell zu einer langen Kette. Aus anderen Sprachen (C, Java) kennt man dafür <code class="inline">switch</code>/<code class="inline">case</code>.</p>
+  <div class="funfact">
+    <strong>Versionshinweis:</strong> Lange hatte Python kein direktes Gegenstück. Seit <strong>Python 3.10</strong> (Oktober 2021) gibt es die <code class="inline">match</code>-/<code class="inline">case</code>-Anweisung, das sogenannte <span class="glossar" data-term="Structural Pattern Matching">Structural Pattern Matching</span>. In Python 3.9 oder älter führt sie zu einem Syntaxfehler.
+  </div>
+
+  <h2>Die Basis-Syntax</h2>
+  <p>Nach <code class="inline">match</code> steht der zu prüfende Wert. Darunter folgen <code class="inline">case</code>-Zeilen mit je einem Muster. Python prüft sie von oben nach unten und führt den ersten passenden Block aus:</p>
+  <div class="code">kommando = <span class="s">"uhrzeit"</span>
+
+<span class="k">match</span> kommando:
+    <span class="k">case</span> <span class="s">"uhrzeit"</span>:
+        <span class="b">print</span>(<span class="s">"Es ist 14:00 Uhr"</span>)
+    <span class="k">case</span> <span class="s">"ende"</span>:
+        <span class="b">print</span>(<span class="s">"Programm wird beendet"</span>)
+    <span class="k">case</span> _:
+        <span class="b">print</span>(f<span class="s">"Unbekanntes Kommando: </span>{kommando}<span class="s">"</span>)</div>
+
+  <div class="note">
+    <strong>Der Platzhalter <code class="inline">_</code>:</strong> Der einzelne Unterstrich ist ein „Joker“: Er passt auf jeden Wert, ganz gleich was darin steht. In Python ist <code class="inline">_</code> der übliche Name für etwas, das man zwar braucht, aber nicht weiterverwenden möchte. In einem <code class="inline">match</code> steht er darum ganz unten und fängt alles ab, was keiner der Fälle darüber getroffen hat, genau wie das <code class="inline">default</code> aus klassischen Switch-Anweisungen. So hat dein Programm immer eine Reaktion, auch auf eine unerwartete Eingabe.
+  </div>
+
+  <h2>Selbst ausprobieren</h2>
+  <p>Wähle ein Kommando und sieh, welcher <code class="inline">case</code> greift (grün hervorgehoben) (Abbildung 1):</p>
+
+  <div class="matchsim">
+    <div class="ms-bar">kommando_parser.ipynb</div>
+    <div class="ms-ctrl">
+      <label>kommando =</label>
+      <button class="ms-chip active" data-v="uhrzeit">"uhrzeit"</button>
+      <button class="ms-chip" data-v="ende">"ende"</button>
+      <button class="ms-chip" data-v="hilfe">"hilfe"</button>
+    </div>
+    <div class="ms-code">
+      <div class="ms-line" id="m-match"><span class="k">match</span> kommando:</div>
+      <div class="ms-line" id="m-c1">    <span class="k">case</span> <span class="s">"uhrzeit"</span>:</div>
+      <div class="ms-line" id="m-c1b">        <span class="b">print</span>(<span class="s">"Es ist 14:00 Uhr"</span>)</div>
+      <div class="ms-line" id="m-c2">    <span class="k">case</span> <span class="s">"ende"</span>:</div>
+      <div class="ms-line" id="m-c2b">        <span class="b">print</span>(<span class="s">"Programm wird beendet"</span>)</div>
+      <div class="ms-line" id="m-c3">    <span class="k">case</span> _:</div>
+      <div class="ms-line" id="m-c3b">        <span class="b">print</span>(<span class="s">"Unbekanntes Kommando"</span>)</div>
+    </div>
+    <div class="ms-out"><span class="lbl">Ausgabe</span><span id="m-out">Es ist 14:00 Uhr</span></div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Kommando-Parser mit match-case. Wähle ein Kommando und sieh, welcher case greift.</p>
+
+  <div class="callout">
+    <strong>Kein Durchfallen („Fall-through“):</strong> Anders als in C oder Java führt Python nur den ersten passenden <code class="inline">case</code> aus und verlässt dann den <code class="inline">match</code>-Block. Ein <code class="inline">break</code> wie in anderen Sprachen brauchst du hier nicht.
+  </div>
+
+  <h2>match oder if-elif?</h2>
+  <p>Beides ist möglich. Als Faustregel (siehe Tabelle 1):</p>
+  <table style="border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.93rem;">
+      <caption>Tabelle 1: Entscheidungshilfe, wann match und wann if-elif besser passt.</caption>
+    <thead><tr>
+      <th style="border:1px solid var(--grey-border); padding:8px 12px; background:var(--navy); color:#fff; text-align:left;">Nutze …</th>
+      <th style="border:1px solid var(--grey-border); padding:8px 12px; background:var(--navy); color:#fff; text-align:left;">wenn …</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--grey-border); padding:8px 12px;"><code class="inline">if</code>/<code class="inline">elif</code></td><td style="border:1px solid var(--grey-border); padding:8px 12px;">du Bereiche oder zusammengesetzte Bedingungen prüfst (<code class="inline">alter &gt;= 18 and ...</code>).</td></tr>
+      <tr><td style="border:1px solid var(--grey-border); padding:8px 12px;"><code class="inline">match</code>/<code class="inline">case</code></td><td style="border:1px solid var(--grey-border); padding:8px 12px;">du einen Wert gegen viele feste Einzelfälle abgleichst (Kommandos, Statuscodes).</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Praxis-Hinweis:</strong> Da <code class="inline">match</code> erst ab Python 3.10 funktioniert, bist du mit einer <code class="inline">if</code>-<code class="inline">elif</code>-Kette immer auf der sicheren Seite, falls eine ältere Python-Version im Einsatz ist. Für den Anfang reicht <code class="inline">if</code>/<code class="inline">elif</code> völlig aus.
+  </div>
+
+  <h2>match kann mehr: echte Muster</h2>
+  <p>Bisher haben wir <code class="inline">match</code> nur gegen feste Werte geprüft. Tatsächlich ist es deutlich mächtiger: Es erkennt <span class="glossar" data-term="Muster">Muster</span> und kann dabei Teile eines Werts direkt in Variablen herausziehen. Weil <code class="inline">match</code> im Kurs nicht noch einmal auftaucht, schauen wir uns die wichtigsten Formen hier kompakt an.</p>
+
+  <div class="callout">
+    <strong>Ein Henne-Ei-Problem:</strong> Die spannendsten Muster arbeiten mit Listen und Dictionaries, die du erst in den Lektionen 3.2.2 und 3.2.4 richtig kennenlernst. Hier entsteht ein typisches Henne-Ei-Problem: Um <code class="inline">match</code> ganz zu verstehen, hilft Wissen, das erst etwas später kommt. Lass dich davon nicht bremsen. Verschaffe dir jetzt einen Überblick und wirf nach den Lektionen 3.2.2 (Listen) und 3.2.4 (Dictionaries) noch einmal einen Blick hierher, dann fügt sich der Zusammenhang zusammen.
+  </div>
+
+  <h3>Mehrere Werte in einem case: das Oder-Muster |</h3>
+  <p>Stell dir vor, drei verschiedene Kommandos sollen dasselbe bewirken, nämlich das Programm beenden. Ohne Hilfsmittel müsstest du für jedes einen eigenen <code class="inline">case</code> mit demselben Block schreiben. Kürzer geht es mit dem senkrechten Strich <code class="inline">|</code>, den du hier als „oder“ liest. Damit reagiert ein einziger <code class="inline">case</code> auf mehrere Werte:</p>
+  <div class="code"><span class="k">match</span> kommando:
+    <span class="k">case</span> <span class="s">"ende"</span> | <span class="s">"quit"</span> | <span class="s">"exit"</span>:
+        <span class="b">print</span>(<span class="s">"Programm wird beendet"</span>)</div>
+  <p>Gelesen heißt das: „Wenn <code class="inline">kommando</code> gleich <code class="inline">"ende"</code> oder <code class="inline">"quit"</code> oder <code class="inline">"exit"</code> ist, dann beende das Programm.“ Du sparst dir also drei fast gleiche Fälle.</p>
+
+  <h3>Einen Wert auffangen und benennen</h3>
+  <p>Den Joker <code class="inline">_</code> kennst du schon: Er passt auf alles, wirft den Wert aber weg. Manchmal willst du den nicht getroffenen Wert aber noch verwenden, etwa um ihn anzuzeigen. Dann schreibst du statt des Unterstrichs einen <em>Namen</em>. Dieser Name wirkt wie eine beschriftete Kiste: Python legt den geprüften Wert hinein, und du kommst im Block daran:</p>
+  <div class="code"><span class="k">match</span> kommando:
+    <span class="k">case</span> <span class="s">"hilfe"</span>:
+        <span class="b">print</span>(<span class="s">"Hilfe wird angezeigt"</span>)
+    <span class="k">case</span> anderes:
+        <span class="b">print</span>(f<span class="s">"Unbekannt: </span>{anderes}<span class="s">"</span>)</div>
+  <p>Angenommen, <code class="inline">kommando</code> ist <code class="inline">"xyz"</code>: Der erste Fall <code class="inline">"hilfe"</code> passt nicht, also greift <code class="inline">case anderes:</code>. Dabei bekommt die Variable <code class="inline">anderes</code> den Wert <code class="inline">"xyz"</code>, und die Ausgabe lautet <code class="inline">Unbekannt: xyz</code>.</p>
+  <div class="note">
+    <strong>Wichtig, die Reihenfolge:</strong> Ein einzelner Name passt, genau wie <code class="inline">_</code>, immer auf alles. Deshalb muss er der letzte Fall sein. Python passt hier sogar selbst auf: Stünde er weiter oben, wären die Fälle darunter unerreichbar, und das Programm startet gar nicht erst (<code class="inline">SyntaxError</code>). Kurz gesagt: <code class="inline">_</code> bedeutet „Wert egal“, ein Name bedeutet „Wert auffangen“. (Ausnahme: Mit einem Guard, also <code class="inline">case x if …:</code>, darf ein Name auch weiter oben stehen.)
+  </div>
+
+  <h3>Eine Zusatzbedingung: das Guard mit if</h3>
+  <p>Feste Werte zu vergleichen ist das eine. Oft willst du aber einen <em>Bereich</em> prüfen, etwa „kleiner als 18“. Dafür hängst du an ein <code class="inline">case</code> mit <code class="inline">if</code> eine zusätzliche Bedingung, ein sogenanntes Guard. Der Fall greift dann nur, wenn beides stimmt: Das Muster passt <em>und</em> die Bedingung ist wahr.</p>
+  <div class="code"><span class="k">match</span> alter:
+    <span class="k">case</span> x <span class="k">if</span> x &lt; <span class="n">0</span>:
+        <span class="b">print</span>(<span class="s">"ungültig"</span>)
+    <span class="k">case</span> x <span class="k">if</span> x &lt; <span class="n">18</span>:
+        <span class="b">print</span>(<span class="s">"minderjährig"</span>)
+    <span class="k">case</span> _:
+        <span class="b">print</span>(<span class="s">"volljährig"</span>)</div>
+  <p>Das <code class="inline">x</code> fängt zuerst den Wert auf (wie im Abschnitt davor), danach prüft das <code class="inline">if</code> die Bedingung. Für <code class="inline">alter = 15</code> läuft es so: Der erste Fall fängt die 15 auf, aber <code class="inline">15 &lt; 0</code> ist falsch, also geht es weiter. Der zweite Fall fängt die 15 auf, und <code class="inline">15 &lt; 18</code> ist wahr, also lautet die Ausgabe <code class="inline">minderjährig</code>. Damit wird <code class="inline">match</code> auch für Bereiche brauchbar, etwas, das reine Werte-Muster allein nicht leisten.</p>
+
+  <h3>Die Struktur einer Liste prüfen</h3>
+  <p>Jetzt wird es richtig stark: <code class="inline">match</code> kann die <em>Form</em> einer Liste prüfen und ihre Teile gleich herausziehen. Eine Liste ist, kurz gesagt, eine geordnete Reihe von Werten in eckigen Klammern, zum Beispiel <code class="inline">[0, 5]</code>. Ausführlich lernst du Listen in Lektion 3.2.2 kennen, hier siehst du schon, wozu sie mit <code class="inline">match</code> gut sind. Wir prüfen einen Punkt mit zwei Koordinaten:</p>
+  <div class="code">punkt = [<span class="n">0</span>, <span class="n">5</span>]
+
+<span class="k">match</span> punkt:
+    <span class="k">case</span> [<span class="n">0</span>, <span class="n">0</span>]:
+        <span class="b">print</span>(<span class="s">"Im Ursprung"</span>)
+    <span class="k">case</span> [<span class="n">0</span>, y]:
+        <span class="b">print</span>(f<span class="s">"Auf der y-Achse, y=</span>{y}<span class="s">"</span>)
+    <span class="k">case</span> [x, y]:
+        <span class="b">print</span>(f<span class="s">"Punkt bei x=</span>{x}<span class="s">, y=</span>{y}<span class="s">"</span>)</div>
+  <p>So liest du die drei Muster: <code class="inline">[0, 0]</code> passt genau auf eine Liste mit zwei Nullen. <code class="inline">[0, y]</code> passt auf eine Zweierliste, deren erstes Element <code class="inline">0</code> ist, und fängt das zweite in <code class="inline">y</code> auf. <code class="inline">[x, y]</code> passt auf irgendeine Zweierliste und fängt beide Werte auf.</p>
+  <p>Python probiert die Fälle von oben nach unten. Für <code class="inline">punkt = [0, 5]</code> passt <code class="inline">[0, 0]</code> nicht, denn das zweite Element ist 5 und nicht 0. Dann passt <code class="inline">[0, 5]</code> auf das Muster <code class="inline">[0, y]</code>, also wird <code class="inline">y = 5</code> und die Ausgabe lautet <code class="inline">Auf der y-Achse, y=5</code>. Wichtig ist hier die Reihenfolge: Das speziellste Muster gehört nach oben, das allgemeinste nach unten. So prüfst du Form und Werte in einem einzigen Schritt, wofür du sonst mehrere <code class="inline">if</code>-Zeilen mit Zugriffen auf einzelne Listenplätze bräuchtest.</p>
+
+  <h3>Ein Dictionary nach Schlüsseln prüfen</h3>
+  <p>Genauso kann <code class="inline">match</code> in ein Dictionary hineinschauen. Ein Dictionary (kurz: dict) speichert Paare aus Schlüssel und Wert, hier den Schlüssel <code class="inline">"aktion"</code> mit dem Wert <code class="inline">"bewegen"</code>. Ausführlich kommt das in Lektion 3.2.4, für den Moment genügt diese Vorstellung:</p>
+  <div class="code">befehl = {<span class="s">"aktion"</span>: <span class="s">"bewegen"</span>, <span class="s">"richtung"</span>: <span class="s">"links"</span>}
+
+<span class="k">match</span> befehl:
+    <span class="k">case</span> {<span class="s">"aktion"</span>: <span class="s">"bewegen"</span>, <span class="s">"richtung"</span>: r}:
+        <span class="b">print</span>(f<span class="s">"Bewege nach </span>{r}<span class="s">"</span>)
+    <span class="k">case</span> {<span class="s">"aktion"</span>: <span class="s">"stop"</span>}:
+        <span class="b">print</span>(<span class="s">"Anhalten"</span>)</div>
+  <p>Das erste Muster passt, wenn der Schlüssel <code class="inline">"aktion"</code> den Wert <code class="inline">"bewegen"</code> hat und außerdem ein Schlüssel <code class="inline">"richtung"</code> vorhanden ist. Dessen Wert wird in <code class="inline">r</code> aufgefangen. Für unser <code class="inline">befehl</code> wird also <code class="inline">r = "links"</code>, und die Ausgabe lautet <code class="inline">Bewege nach links</code>. Praktisch dabei: Das Dictionary darf ruhig noch weitere Schlüssel enthalten, das Muster verlangt nur die ausdrücklich genannten.</p>
+
+  <div class="funfact">
+    <strong>Schöner Zusammenhang:</strong> Auch ein Enum-Member (Bonus-Lektion 3.2.7) lässt sich als Muster verwenden, zum Beispiel <code class="inline">case Ampel.ROT:</code>. So bleibt der Code gut lesbar und prüft trotzdem auf genau einen festen Zustand.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Falsche Python-Version:</strong> <code class="inline">match</code> gibt es erst ab 3.10. In älteren Versionen → Syntaxfehler.</li>
+      <li><strong>Doppelpunkt / Einrückung:</strong> Wie bei <code class="inline">if</code> braucht jede <code class="inline">case</code>-Zeile einen Doppelpunkt, und ihr Block muss eingerückt sein.</li>
+      <li><strong>Platzhalter falsch platziert:</strong> Der <code class="inline">case _:</code> gehört ans Ende. Steht er weiter oben, meldet Python einen <code class="inline">SyntaxError</code>, weil die nachfolgenden Muster unerreichbar wären.</li>
+      <li><strong>Name statt fester Wert:</strong> Ein einzelner Name wie <code class="inline">case anderes:</code> ist ein Auffang-Muster und passt auf alles. Einen festen Vergleichswert schreibst du als Literal (<code class="inline">"ende"</code>) oder, bei Konstanten, als punktierten Namen (<code class="inline">Ampel.ROT</code>).</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#match-statements" target="_blank" rel="noopener">Python-Dokumentation: match Statements (Tutorial)</a></p>
+  </section>
+
+  <h3>Alles kombiniert: eine Mini-Befehlssprache (Zusatz)</h3>
+  <p>Zum Abschluss ein Blick auf die volle Stärke, alles Bisherige in einem Beispiel plus zwei neue Bausteine (das <code class="inline">befehl.split()</code> darin zerlegt den Satz an den Leerzeichen in eine Wortliste, im Detail lernst du es in 5.3): <code class="inline">as</code> fängt einen Treffer <em>innerhalb</em> eines Oder-Musters in einer Variablen, und <code class="inline">*rest</code> sammelt den Rest einer Liste ein:</p>
+  <div class="code"><span class="k">def</span> verstehe(befehl):
+    <span class="k">match</span> befehl.split():
+        <span class="k">case</span> [<span class="s">"stopp"</span>]:
+            <span class="k">return</span> <span class="s">"Alles anhalten!"</span>
+        <span class="k">case</span> [<span class="s">"gehe"</span>, (<span class="s">"links"</span> | <span class="s">"rechts"</span>) <span class="k">as</span> richtung]:
+            <span class="k">return</span> <span class="s">f"Gehe nach {richtung}."</span>
+        <span class="k">case</span> [<span class="s">"nimm"</span>, *dinge] <span class="k">if</span> <span class="b">len</span>(dinge) &lt;= <span class="n">2</span>:
+            <span class="k">return</span> <span class="s">f"Nimm mit: {dinge}"</span>
+        <span class="k">case</span> _:
+            <span class="k">return</span> <span class="s">"Das habe ich nicht verstanden."</span>
+
+<span class="b">print</span>(verstehe(<span class="s">"gehe links"</span>))
+<span class="b">print</span>(verstehe(<span class="s">"nimm apfel brot"</span>))
+<span class="b">print</span>(verstehe(<span class="s">"nimm a b c"</span>))
+<span class="out">Gehe nach links.
+Nimm mit: ['apfel', 'brot']
+Das habe ich nicht verstanden.</span></div>
+  <p>Vier Techniken auf einen Streich: Das Oder-Muster erlaubt Alternativen, <code class="inline">as</code> fängt den Treffer, <code class="inline">*dinge</code> sammelt beliebig viele restliche Elemente ein, und das Guard lässt den Fall nur bei erfüllter Bedingung greifen. Und ein Ausblick für später: Sogar gegen Klassen und ihre Attribute kann match prüfen (Kapitel 10), etwa <code class="inline">case Punkt(x=0, y=y):</code> für alle Punkte auf der y-Achse.</p>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Python hat schon immer eine klassische <code>switch</code>-Anweisung wie C oder Java besessen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Erst seit Python 3.10 gibt es <code>match</code>/<code>case</code>; davor nutzte man <code>if</code>/<code>elif</code>. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. <code>match</code>/<code>case</code> kam erst mit Python 3.10.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Python prüft die <code>case</code>-Zeilen von oben nach unten und führt den ersten passenden Block aus.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Beim ersten Treffer wird der Block ausgeführt und <code>match</code> verlassen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Das Muster <code>case _:</code> passt auf jeden Wert und dient als Standardfall.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Unterstrich <code>_</code> ist der Auffang-Fall (wie <code>default</code>). Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Wie in C muss man nach jedem <code>case</code>-Block ein <code>break</code> setzen, damit Python nicht „durchfällt“.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python kennt kein Durchfallen, es braucht kein <code>break</code> im match-Block. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Kein <code>break</code> nötig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>case "a" | "b":</code> kann ein einziger <code>case</code> auf mehrere Werte passen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das Oder-Muster mit <code>|</code> fasst mehrere Werte in einem <code>case</code> zusammen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>match</code> kann die Struktur einer Liste prüfen und einzelne Teile in Variablen herausziehen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist die Stärke des Structural Pattern Matching. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Im Muster <code>case [0, y]:</code> wird der Wert des zweiten Listenelements an <code>y</code> gebunden.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das Muster passt auf eine 2er-Liste mit erster <code>0</code> und bindet das zweite Element an <code>y</code>. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine <code>if</code>/<code>elif</code>-Kette ist eine gültige Alternative, wenn man auf Nummer sicher gehen will (ältere Python-Versionen).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>if</code>/<code>elif</code> funktioniert in jeder Python-Version. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.1-if-anweisungen/lektion-3.1-if-anweisungen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">if-Anweisungen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.2-datenstrukturen/lektion-3.2-datenstrukturen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Datenstrukturen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- match-Simulator ----------
+  var msChips = Array.prototype.slice.call(document.querySelectorAll('.ms-chip'));
+  var msLines = {
+    c1: document.getElementById('m-c1'), c1b: document.getElementById('m-c1b'),
+    c2: document.getElementById('m-c2'), c2b: document.getElementById('m-c2b'),
+    c3: document.getElementById('m-c3'), c3b: document.getElementById('m-c3b')
+  };
+  var msOut = document.getElementById('m-out');
+  function showMatch(v) {
+    msChips.forEach(function (c) { c.classList.toggle('active', c.dataset.v === v); });
+    Object.keys(msLines).forEach(function (k) { msLines[k].classList.remove('active','dim'); });
+    var active, msg;
+    if (v === 'uhrzeit') { active = ['c1','c1b']; msg = 'Es ist 14:00 Uhr'; }
+    else if (v === 'ende') { active = ['c2','c2b']; msg = 'Programm wird beendet'; }
+    else { active = ['c3','c3b']; msg = 'Unbekanntes Kommando'; }
+    Object.keys(msLines).forEach(function (k) {
+      if (active.indexOf(k) >= 0) msLines[k].classList.add('active'); else msLines[k].classList.add('dim');
+    });
+    msOut.textContent = msg;
+  }
+  msChips.forEach(function (c) { c.addEventListener('click', function () { showMatch(c.dataset.v); }); });
+  showMatch('uhrzeit');
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Structural Pattern Matching": "Pythons match-/case-Mechanismus (ab Python 3.10). Vergleicht einen Wert nicht nur gegen feste Werte, sondern kann auch die Struktur von Daten prüfen und Teile davon extrahieren.",
+    "Muster": "In match-case eine Vorlage, gegen die ein Wert geprüft wird. Ein Muster kann ein fester Wert sein, aber auch die Struktur einer Liste oder eines Dictionarys beschreiben und Teile davon in Variablen binden."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

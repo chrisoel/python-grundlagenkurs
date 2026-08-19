@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basiswissen · Wie ein Computer Informationen verarbeitet</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --navy-darker:#12222F;
+    --green:#4EAE42; --green-soft:#EAF6E8; --red:#E06C75; --red-soft:#FBEAEB;
+    --grey-text:#262B2F; --grey-muted:#5B6770; --grey-line:#E4E7E9;
+    --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"0 1 0 1 1 0 0 1\A 0 1 1 0 1 0 1 0\A 1 0 0 1 0 1 1 0";
+    white-space:pre; position:absolute; right:-10px; bottom:-18px;
+    font-family:"Courier New",monospace; font-size:2.2rem; line-height:1.3;
+    color:rgba(255,255,255,0.05); z-index:1; pointer-events:none; letter-spacing:0.15em; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  /* Roadmap der Unterthemen als nummerierte Karten */
+  .roadmap { display:grid; gap:14px; margin:0 0 22px; }
+  .roadmap-item { display:grid; grid-template-columns:auto 1fr; gap:16px;
+    align-items:start; padding:16px 18px; background:var(--white);
+    border:1px solid var(--grey-line); border-radius:12px; }
+  .roadmap-num { width:34px; height:34px; border-radius:8px; background:var(--navy);
+    color:var(--white); display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.95rem; }
+  .roadmap-text strong { display:block; color:var(--navy-dark); margin-bottom:2px; }
+  .roadmap-text span { color:var(--grey-muted); font-size:0.95rem; }
+
+  .footnote { margin-top:32px; padding-top:16px; border-top:1px solid var(--grey-line);
+    color:var(--grey-muted); font-size:0.9rem; font-style:italic; }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { border-left:4px solid var(--green); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:40px 0 22px; }
+  .quellen h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .quellen .quellen-intro { color:var(--grey-muted); font-size:0.9rem; margin:0 0 10px; }
+  .quellen ul { margin:0; padding-left:20px; }
+  .quellen li { margin:8px 0; }
+  .quellen a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green); }
+  .quellen .src { color:var(--grey-muted); font-size:0.86rem; }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 0 · Auftakt</p>
+    <h1>Basiswissen: Wie ein Computer Informationen verarbeitet</h1>
+    <p>Bevor wir programmieren, klären wir die technische Grundlage: wie aus Nullen und Einsen Zahlen, Text, Bilder und Entscheidungen werden, und warum das für Python relevant ist.</p>
+  </div>
+</header>
+
+<main class="lesson">
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0-basiswissen-wie-ein-computer-informationen-verarbeitet.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0-basiswissen-wie-ein-computer-informationen-verarbeitet-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <h2>Worum es in diesem Kapitel geht</h2>
+  <p>Wir starten bei der Frage, wie sich Information überhaupt darstellen lässt. Dazu sehen wir uns Zahlensysteme an und klären, warum Computer mit dem Binärsystem arbeiten. Anschließend geht es darum, wie aus Nullen und Einsen lesbare Zeichen, Farben, Bilder und Audiodaten entstehen.</p>
+
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <div class="roadmap-num">1</div>
+      <div class="roadmap-text"><strong>Zahlensysteme und Binärdarstellung</strong><span>Warum Computer mit zwei Zuständen arbeiten und was ein Bit ist.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2</div>
+      <div class="roadmap-text"><strong>Kodierung von Informationen</strong><span>Wie Standards wie UTF-8 und Farbmodelle dafür sorgen, dass Daten richtig interpretiert werden.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">3</div>
+      <div class="roadmap-text"><strong>Logische Grundlagen</strong><span>Warum UND, ODER und NICHT die Basis für Entscheidungen im Computer sind.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">4</div>
+      <div class="roadmap-text"><strong>Von-Neumann-Architektur</strong><span>Wie Prozessor, Speicher, Ein-/Ausgabe und Bus zusammenarbeiten.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">5</div>
+      <div class="roadmap-text"><strong>Programmiersprachen</strong><span>Wie sich Sprachen entwickelt haben und warum höhere Sprachen wie Python den Einstieg erleichtern.</span></div>
+    </div>
+  </div>
+
+  <h2>Warum das für Python wichtig ist</h2>
+  <p>Python nimmt dir viele technische Details ab. Du verwaltest keine Speicheradressen und schreibst keinen Binärcode. Trotzdem läuft auch Python am Ende auf einem Computer, der Daten speichert, Befehle verarbeitet und Ergebnisse ausgibt. Wer diese Grundidee verstanden hat, dem erschließen sich die späteren Themen schneller.</p>
+
+  <div class="note">
+    <strong>Der rote Faden:</strong> Variablen sind im Kern das Wiederfinden von Werten im Speicher. Bedingungen bauen auf den logischen Grundlagen auf. Und bei Datentypen geht es darum, wie dieselben Nullen und Einsen je nach Kontext unterschiedlich interpretiert werden. Dieses Kapitel verbindet die technische Grundlage mit dem praktischen Programmieren, das danach folgt.
+  </div>
+
+  <p class="footnote">Das Kapitel beginnt bei 0, so wie auch ein Index in Python bei 0 anfängt. 😉</p>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <h2>&#128214; Zum Nachschlagen</h2>
+    <p class="quellen-intro">Diese beiden Nachschlagewerke begleiten dich durch den gesamten Kurs:</p>
+    <ul>
+      <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener">Offizielle Python-Dokumentation</a> <span class="src">(docs.python.org, englisch)</span>: die zentrale Referenz zur Sprache Python und ihrer Standardbibliothek.</li>
+      <li><a href="https://openbook.rheinwerk-verlag.de/python/" target="_blank" rel="noopener">Python 3 – Das umfassende Handbuch (OpenBook)</a> <span class="src">(Rheinwerk Verlag, deutsch, kostenlos)</span>, ein deutschsprachiges Nachschlagewerk, das fast alle Kursthemen abdeckt.</li>
+    </ul>
+    <p class="quellen-intro" style="margin-top:14px;">&#127909; Wer die Grundlagen dieses Kapitels lieber im Videoformat vertiefen möchte:</p>
+    <ul>
+      <li><a href="https://www.youtube.com/@cs50" target="_blank" rel="noopener">CS50: Harvards Einführung in die Informatik</a> <span class="src">(YouTube, englisch)</span>, ein wunderbarer, kostenloser Kurs, der genau die Themen dieses Kapitels ausführlich und unterhaltsam behandelt. Einzige Voraussetzung: Du solltest des Englischen mächtig sein.</li>
+      <li><a href="https://www.youtube.com/@freecodecamp" target="_blank" rel="noopener">freeCodeCamp</a> <span class="src">(YouTube, englisch)</span>: kostenlose, ausführliche Videokurse rund ums Programmieren, ebenfalls sehr zu empfehlen.</li>
+    </ul>
+  </section>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-00/lektion-0.1-von-zahlensystemen-zu-zeichen/lektion-0.1-von-zahlensystemen-zu-zeichen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Von Zahlensystemen zu Zeichen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+</body>
+</html>

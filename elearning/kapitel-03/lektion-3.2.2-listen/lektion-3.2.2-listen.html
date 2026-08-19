@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listen in Python</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"[0,1,2]"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Listen-Explorer */
+  .lex { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .lex-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .lex-body { padding:20px 18px; }
+  .lex-train { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; }
+  .lex-cell { min-width:70px; border:2px solid var(--grey-border); border-radius:8px; overflow:hidden; transition:all 0.2s ease; }
+  .lex-cell .v { background:var(--white); padding:10px 6px; text-align:center; font-family:"Courier New",monospace;
+    font-weight:700; color:var(--navy-dark); font-size:0.92rem; }
+  .lex-cell .idx { background:var(--grey-bg); font-size:0.72rem; text-align:center; padding:3px; color:var(--grey-muted); font-family:"Courier New",monospace; }
+  .lex-cell .idx .neg { color:var(--slate); }
+  .lex-cell.hi { border-color:var(--green); }
+  .lex-cell.hi .v { background:var(--green-soft); color:#2F6E27; }
+  .lex-cell.dim { opacity:0.35; }
+  .lex-tabs { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:16px 0 12px; }
+  .lex-tab { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:7px 13px;
+    font-size:0.82rem; font-weight:600; color:var(--navy); cursor:pointer; font-family:"Courier New",monospace; transition:all 0.15s ease; }
+  .lex-tab:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .lex-tab.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .lex-out { background:var(--code-bg); color:#6FCF6A; border-radius:8px; padding:12px 16px;
+    font-family:"Courier New",monospace; font-size:0.9rem; text-align:center; }
+  .lex-out .expr { color:var(--code-text); }
+
+  /* Methoden-Animation mit Früchten */
+  .fruitsim { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .fs-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .fs-body { padding:22px 18px; }
+  .fs-train { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; align-items:flex-end; min-height:88px; margin-bottom:6px; }
+  .fruit-cell { display:flex; flex-direction:column; align-items:center; border:2px solid var(--grey-border);
+    border-radius:10px; background:var(--white); padding:8px 12px; }
+  .fruit-cell .emoji { font-size:1.9rem; line-height:1.2; }
+  .fruit-cell .ix { font-size:0.7rem; color:var(--grey-muted); font-family:"Courier New",monospace; margin-top:3px; }
+  .fruit-cell.enter { animation:fcEnter 0.45s ease; border-color:var(--green); }
+  .fruit-cell.leave { animation:fcLeave 0.4s ease forwards; border-color:var(--red); }
+  @keyframes fcEnter { 0%{transform:translateY(-14px) scale(0);opacity:0;} 60%{transform:translateY(0) scale(1.15);opacity:1;} 100%{transform:scale(1);opacity:1;} }
+  @keyframes fcLeave { 0%{transform:scale(1);opacity:1;} 100%{transform:translateY(16px) scale(0);opacity:0;} }
+  .fs-tabs { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:16px 0 12px; }
+  .fs-tab { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:7px 13px;
+    font-size:0.82rem; font-weight:600; color:var(--navy); cursor:pointer; font-family:"Courier New",monospace; transition:all 0.15s ease; }
+  .fs-tab:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .fs-tab.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .fs-out { background:var(--code-bg); border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.9rem; }
+  .fs-out .lbl { color:var(--slate); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; display:block; margin-bottom:5px; }
+  .fs-out .expr { color:var(--code-text); display:block; margin-bottom:4px; }
+  .fs-out .res { color:#6FCF6A; font-weight:700; }
+  .fs-out .ret { color:var(--amber); font-weight:400; }
+  @media (prefers-reduced-motion:reduce){ .fruit-cell.enter, .fruit-cell.leave { animation:none; } }
+
+  table.meth { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.91rem; }
+  table.meth th, table.meth td { border:1px solid var(--grey-border); padding:7px 12px; text-align:left; vertical-align:top; }
+  table.meth th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.meth code { font-family:"Courier New",monospace; color:var(--navy-dark); background:var(--grey-bg); padding:1px 5px; border-radius:4px; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Lektion 3.2.2</p>
+    <h1>Listen</h1>
+    <p>Die vielseitigste Datenstruktur in Python: eine geordnete, veränderbare Sammlung von Werten, dein tägliches Werkzeug zum Sammeln von Daten.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.2.2-listen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.2.2-listen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>Listen erstellen und mit verschiedenen Datentypen befüllen,</li>
+      <li>einzelne Elemente über ihren <span class="glossar" data-term="Index">Index</span> lesen (vorwärts und rückwärts),</li>
+      <li>Elemente ändern, hinzufügen und entfernen,</li>
+      <li>Teillisten mit <span class="glossar" data-term="Slicing">Slicing</span> ausschneiden.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Eine Metapher:</strong> Stell dir eine Liste wie einen Güterzug vor. Jeder Waggon hat eine feste Nummer (den Index) und kann beliebige Fracht tragen, Zahlen, Texte, Wahrheitswerte, sogar andere Listen.
+  </div>
+
+  <h2>1. Listen erstellen</h2>
+  <p>Eine Liste (<code class="inline">list</code>) ist eine <strong>geordnete</strong> Sammlung von Werten, die Elemente haben eine feste Reihenfolge. Du schreibst die Werte durch Kommata getrennt in eckige Klammern <code class="inline">[]</code>:</p>
+  <div class="code">zahlen = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]
+staedte = [<span class="s">"Berlin"</span>, <span class="s">"Hamburg"</span>, <span class="s">"Leipzig"</span>]
+gemischt = [<span class="s">"Mia"</span>, <span class="n">18</span>, <span class="k">True</span>, <span class="n">0.5</span>]   <span class="c"># gemischt ist erlaubt</span>
+leere_liste = []                       <span class="c"># auch leer möglich</span></div>
+
+  <h2>2. Elemente lesen: der Index</h2>
+  <p>Über den <span class="glossar" data-term="Index">Index</span> (die Positionsnummer) greifst du auf einzelne Elemente zu. <strong>Wichtig: Python zählt ab 0!</strong> Mit negativen Indizes liest du von hinten, <code class="inline">-1</code> ist immer das letzte Element.</p>
+
+  <h3>Index-Explorer</h3>
+  <p>Klick einen Zugriff an und sieh, welcher Waggon angesprochen wird (Abbildung 1):</p>
+
+  <div class="lex">
+    <div class="lex-bar">listen_explorer.ipynb · farben = ["rot", "blau", "gruen", "gelb"]</div>
+    <div class="lex-body">
+      <div class="lex-train" id="lexTrain"></div>
+      <div class="lex-tabs" id="lexTabs">
+        <button class="lex-tab active" data-mode="i0">farben[0]</button>
+        <button class="lex-tab" data-mode="i2">farben[2]</button>
+        <button class="lex-tab" data-mode="in1">farben[-1]</button>
+        <button class="lex-tab" data-mode="s13">farben[1:3]</button>
+        <button class="lex-tab" data-mode="srev">farben[::-1]</button>
+      </div>
+      <div class="lex-out"><span class="expr" id="lexExpr"></span> → <span id="lexRes"></span></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Index-Explorer. Klick einen Zugriff an und sieh, welcher Waggon (welches Element) angesprochen wird.</p>
+
+  <h2>3. Elemente ändern</h2>
+  <p>Da Listen <span class="glossar" data-term="mutable">veränderbar (mutable)</span> sind (siehe 3.2.1), überschreibst du einen Wert einfach über seinen Index:</p>
+  <div class="code">farben = [<span class="s">"rot"</span>, <span class="s">"blau"</span>, <span class="s">"gruen"</span>]
+farben[<span class="n">1</span>] = <span class="s">"gelb"</span>
+<span class="b">print</span>(farben)  <span class="c"># ['rot', 'gelb', 'gruen']</span></div>
+
+  <h2>4. Hinzufügen und Entfernen</h2>
+  <p>Dafür bringt die Liste eigene <span class="glossar" data-term="Methode">Methoden</span> mit. Eine Methode gehört zu einem Objekt und wird mit einem Punkt dahinter aufgerufen: <code class="inline">liste.append(4)</code>. Das unterscheidet sie von Funktionen wie <code class="inline">len(liste)</code>, die den Wert in Klammern bekommen, <code class="inline">liste.len()</code> gibt es also nicht. Die wichtigsten Methoden zeigt Tabelle 1:</p>
+  <table class="meth">
+      <caption>Tabelle 1: Listen-Methoden zum Hinzufügen und Entfernen von Elementen mit ihrer Wirkung.</caption>
+    <thead><tr><th>Methode</th><th>Wirkung</th></tr></thead>
+    <tbody>
+      <tr><td><code>append(x)</code></td><td>hängt <code>x</code> ans Ende an (sehr häufig genutzt)</td></tr>
+      <tr><td><code>insert(i, x)</code></td><td>fügt <code>x</code> an Position <code>i</code> ein</td></tr>
+      <tr><td><code>extend(liste)</code></td><td>hängt eine ganze Liste hinten an</td></tr>
+      <tr><td><code>remove(x)</code></td><td>löscht das erste Vorkommen von <code>x</code></td></tr>
+      <tr><td><code>pop([i])</code></td><td>entfernt das Element an <code>i</code> (ohne Index: das letzte) und gibt es zurück</td></tr>
+      <tr><td><code>del liste[i]</code></td><td>löscht das Element an Position <code>i</code> (<code>del</code> ist keine Methode, sondern eine eigene Anweisung)</td></tr>
+    </tbody>
+  </table>
+  <div class="code">zahlen = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]
+zahlen.<span class="b">append</span>(<span class="n">4</span>)        <span class="c"># [1, 2, 3, 4]</span>
+
+namen = [<span class="s">"Mia"</span>, <span class="s">"Noah"</span>, <span class="s">"Lea"</span>]
+namen.<span class="b">remove</span>(<span class="s">"Noah"</span>)  <span class="c"># ['Mia', 'Lea']</span></div>
+
+  <h3>Sortieren und Suchen</h3>
+  <p>Zwei Dinge brauchst du bei Listen ständig. Erstens das Sortieren: Die Methode <code class="inline">sort()</code> ordnet die Liste selbst um (in place) und gibt, wie <code class="inline">append()</code>, den Wert <code class="inline">None</code> zurück. Willst du die Original-Liste behalten und eine sortierte Kopie bekommen, nimmst du die Funktion <code class="inline">sorted()</code>:</p>
+  <div class="code">zahlen = [<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>]
+zahlen.<span class="b">sort</span>()               <span class="c"># zahlen ist jetzt [1, 2, 3]</span>
+<span class="b">print</span>(<span class="b">sorted</span>([<span class="s">"b"</span>, <span class="s">"a"</span>]))  <span class="c"># ['a', 'b'] (neue Liste, Original bleibt)</span></div>
+  <p>Zweitens die Frage „ist der Wert drin?“: Der Operator <code class="inline">in</code> liefert <code class="inline">True</code> oder <code class="inline">False</code>, ohne dass du eine Position kennen musst:</p>
+  <div class="code"><span class="b">print</span>(<span class="s">"Mia"</span> <span class="k">in</span> namen)   <span class="c"># True</span>
+<span class="b">print</span>(<span class="s">"Noah"</span> <span class="k">in</span> namen)  <span class="c"># False (wurde oben entfernt)</span></div>
+
+  <h3>Methoden in Aktion</h3>
+  <p>Am schnellsten verstehst du die Methoden, wenn du sie in Bewegung siehst. Klick eine Methode an: Neue Früchte schweben von oben in die Liste, entfernte fallen nach unten heraus. Darunter siehst du den Aufruf und das Ergebnis (Abbildung 2):</p>
+
+  <div class="fruitsim">
+    <div class="fs-bar">fruechte.ipynb · fruechte = ["🍎", "🍌", "🍊"]</div>
+    <div class="fs-body">
+      <div class="fs-train" id="fsTrain"></div>
+      <div class="fs-tabs" id="fsTabs">
+        <button class="fs-tab active" data-mode="append">append("🍓")</button>
+        <button class="fs-tab" data-mode="insert">insert(1, "🍇")</button>
+        <button class="fs-tab" data-mode="extend">extend([...])</button>
+        <button class="fs-tab" data-mode="remove">remove("🍌")</button>
+        <button class="fs-tab" data-mode="pop">pop()</button>
+      </div>
+      <div class="fs-out">
+        <span class="lbl">Aufruf · Liste danach</span>
+        <span class="expr" id="fsExpr"></span>
+        <span class="res" id="fsRes"></span>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 2: Interaktive Methoden-Animation. Wähle eine Listen-Methode und sieh, wie sie die Liste verändert.</p>
+
+  <h2>5. Slicing: Teilstücke ausschneiden</h2>
+  <p>Mit <span class="glossar" data-term="Slicing">Slicing</span> schneidest du Teillisten heraus: <code class="inline">liste[start:ende]</code>. <strong>Das Element am Start-Index ist dabei, das am Ende-Index nicht mehr</strong> (Ende ist exklusiv).</p>
+  <div class="code">zahlen = [<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>, <span class="n">50</span>]
+<span class="b">print</span>(zahlen[<span class="n">1</span>:<span class="n">4</span>])  <span class="c"># [20, 30, 40], Index 4 ist NICHT dabei</span>
+<span class="b">print</span>(zahlen[:<span class="n">3</span>])   <span class="c"># [10, 20, 30], ohne Start: von vorne</span>
+<span class="b">print</span>(zahlen[::-<span class="n">1</span>]) <span class="c"># [50, 40, 30, 20, 10], dreht die Liste um</span></div>
+  <div class="callout">
+    <strong>Nützlich:</strong> Mit <code class="inline">len(zahlen)</code> fragst du jederzeit die Länge (Anzahl der Elemente) ab. Eine optionale Schrittweite gibt es als dritten Wert: <code class="inline">liste[start:ende:schritt]</code>.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Index ab 0:</strong> Das erste Element hat den Index <code class="inline">0</code>, nicht <code class="inline">1</code>.</li>
+      <li><strong>IndexError:</strong> Hat die Liste 3 Elemente, führt <code class="inline">liste[5]</code> zum Absturz mit <code class="inline">IndexError: list index out of range</code>, die Position existiert nicht.</li>
+      <li><strong>Liste vs. String:</strong> Beide unterstützen Index und Slicing, aber Listen sind veränderbar, Strings nicht (siehe 3.2.1).</li>
+      <li><strong>Rückgabe von <code class="inline">append()</code>:</strong> Methoden wie <code class="inline">append()</code> ändern die Liste in place und geben <code class="inline">None</code> zurück. <code class="inline">neu = alt.append(5)</code> macht <code class="inline">neu</code> zu <code class="inline">None</code>!</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/datastructures.html#more-on-lists" target="_blank" rel="noopener">Python-Dokumentation: More on Lists (Tutorial)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/stdtypes.html#lists" target="_blank" rel="noopener">Python-Dokumentation: Lists (Bibliotheksreferenz)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/13_002.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 13.2: Listen – list</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Das erste Element einer Liste hat den Index <code>1</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python zählt ab 0, das erste Element hat den Index <code>0</code>. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Das erste Element hat Index 0.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>farben[-1]</code> liefert das letzte Element der Liste.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Negative Indizes zählen von hinten; <code>-1</code> ist das letzte Element. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Liste kann verschiedene Datentypen gleichzeitig enthalten (z. B. Zahlen und Strings).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Gemischte Listen wie <code>["Mia", 18, True]</code> sind erlaubt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>insert(1, x)</code> fügt <code>x</code> an Index <code>1</code> ein und schiebt die folgenden Elemente eine Position nach hinten.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>insert</code> schiebt vorhandene Elemente nach rechts, um an der Stelle Platz zu machen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>zahlen[1:4]</code> enthält auch das Element am Index <code>4</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Beim Slicing ist der Ende-Index exklusiv, Index 4 ist nicht mehr dabei. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Der Ende-Index ist exklusiv.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>append()</code> verändert die Liste direkt und gibt <code>None</code> zurück.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>append()</code> arbeitet in place; <code>neu = alt.append(5)</code> würde <code>neu</code> auf <code>None</code> setzen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>len(liste)</code> erhält man die Anzahl der Elemente einer Liste.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>len()</code> gibt die Länge (Elementanzahl) zurück. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.2.1-mutable-und-immutable/lektion-3.2.1-mutable-und-immutable.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Mutable und Immutable</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.2.3-tupel/lektion-3.2.3-tupel.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Tupel</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Listen-Explorer ----------
+  var farben = ["rot", "blau", "gruen", "gelb"];
+  var lexTrain = document.getElementById('lexTrain');
+  var lexExpr = document.getElementById('lexExpr'), lexRes = document.getElementById('lexRes');
+  var lexTabs = Array.prototype.slice.call(document.querySelectorAll('.lex-tab'));
+
+  function buildTrain() {
+    lexTrain.innerHTML = farben.map(function (f, i) {
+      var neg = i - farben.length;
+      return '<div class="lex-cell" data-i="' + i + '"><div class="v">"' + f + '"</div><div class="idx">' + i + ' <span class="neg">/ ' + neg + '</span></div></div>';
+    }).join('');
+  }
+  buildTrain();
+
+  function highlight(indices, expr, res) {
+    var cells = lexTrain.querySelectorAll('.lex-cell');
+    cells.forEach(function (c) {
+      var i = +c.dataset.i;
+      c.classList.remove('hi','dim');
+      if (indices.indexOf(i) >= 0) c.classList.add('hi'); else c.classList.add('dim');
+    });
+    lexExpr.textContent = expr; lexRes.textContent = res;
+  }
+  var modes = {
+    i0:  { idx:[0], expr:'farben[0]', res:'"rot"' },
+    i2:  { idx:[2], expr:'farben[2]', res:'"gruen"' },
+    in1: { idx:[3], expr:'farben[-1]', res:'"gelb"' },
+    s13: { idx:[1,2], expr:'farben[1:3]', res:"['blau', 'gruen']" },
+    srev:{ idx:[0,1,2,3], expr:'farben[::-1]', res:"['gelb', 'gruen', 'blau', 'rot']" }
+  };
+  lexTabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      lexTabs.forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      var m = modes[t.dataset.mode];
+      highlight(m.idx, m.expr, m.res);
+    });
+  });
+  highlight(modes.i0.idx, modes.i0.expr, modes.i0.res);
+
+  // ---------- Methoden-Animation (Früchte) ----------
+  var fsBaseFruits = ['🍎', '🍌', '🍊'];
+  var fsTrain = document.getElementById('fsTrain');
+  var fsExpr = document.getElementById('fsExpr');
+  var fsRes = document.getElementById('fsRes');
+  var fsTabs = Array.prototype.slice.call(document.querySelectorAll('.fs-tab'));
+  var fsTimers = [];
+
+  function fsMakeCell(e, withAnim) {
+    var d = document.createElement('div');
+    d.className = 'fruit-cell' + (withAnim ? ' enter' : '');
+    d.innerHTML = '<span class="emoji">' + e + '</span><span class="ix"></span>';
+    return d;
+  }
+  function fsReindex() {
+    var cells = fsTrain.querySelectorAll('.fruit-cell');
+    cells.forEach(function (c, i) { var ix = c.querySelector('.ix'); if (ix) ix.textContent = i; });
+  }
+  function fsAfter(ms, fn) { fsTimers.push(setTimeout(fn, ms)); }
+  function fsReset() {
+    fsTimers.forEach(clearTimeout); fsTimers = [];
+    fsTrain.innerHTML = '';
+    fsBaseFruits.forEach(function (e) { fsTrain.appendChild(fsMakeCell(e, false)); });
+    fsReindex();
+  }
+  var fsDemos = {
+    append: function () {
+      fsExpr.textContent = '>>> fruechte.append("🍓")';
+      fsRes.textContent = '["🍎", "🍌", "🍊", "🍓"]';
+      fsAfter(220, function () { fsTrain.appendChild(fsMakeCell('🍓', true)); fsReindex(); });
+    },
+    insert: function () {
+      fsExpr.textContent = '>>> fruechte.insert(1, "🍇")';
+      fsRes.textContent = '["🍎", "🍇", "🍌", "🍊"]';
+      fsAfter(220, function () {
+        var cells = fsTrain.querySelectorAll('.fruit-cell');
+        fsTrain.insertBefore(fsMakeCell('🍇', true), cells[1]);
+        fsReindex();
+      });
+    },
+    extend: function () {
+      fsExpr.textContent = '>>> fruechte.extend(["🍓", "🍑"])';
+      fsRes.textContent = '["🍎", "🍌", "🍊", "🍓", "🍑"]';
+      ['🍓', '🍑'].forEach(function (e, k) {
+        fsAfter(220 + k * 200, function () { fsTrain.appendChild(fsMakeCell(e, true)); fsReindex(); });
+      });
+    },
+    remove: function () {
+      fsExpr.textContent = '>>> fruechte.remove("🍌")';
+      fsRes.textContent = '["🍎", "🍊"]';
+      fsAfter(220, function () {
+        var cells = fsTrain.querySelectorAll('.fruit-cell');
+        var target = cells[1];
+        if (!target) return;
+        target.classList.add('leave');
+        fsAfter(420, function () { if (target.parentNode) target.parentNode.removeChild(target); fsReindex(); });
+      });
+    },
+    pop: function () {
+      fsExpr.textContent = '>>> fruechte.pop()';
+      fsRes.innerHTML = '["🍎", "🍌"]  <span class="ret">gibt "🍊" zurück</span>';
+      fsAfter(220, function () {
+        var cells = fsTrain.querySelectorAll('.fruit-cell');
+        var target = cells[cells.length - 1];
+        if (!target) return;
+        target.classList.add('leave');
+        fsAfter(420, function () { if (target.parentNode) target.parentNode.removeChild(target); fsReindex(); });
+      });
+    }
+  };
+  function fsRun(mode) {
+    fsTabs.forEach(function (t) { t.classList.toggle('active', t.dataset.mode === mode); });
+    fsReset();
+    fsDemos[mode]();
+  }
+  fsTabs.forEach(function (t) { t.addEventListener('click', function () { fsRun(t.dataset.mode); }); });
+  fsRun('append');
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Index": "Die Positionsnummer eines Elements in einer Liste. Python zählt ab 0; negative Indizes zählen von hinten (-1 = letztes Element).",
+    "Slicing": "Technik, um mit liste[start:ende] ein Teilstück auszuschneiden. Der Ende-Index ist exklusiv. Mit Schrittweite: liste[start:ende:schritt].",
+    "mutable": "Veränderbar: Das Objekt kann nach der Erstellung direkt im Speicher geändert werden (z. B. Liste)."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

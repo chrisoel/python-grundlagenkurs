@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die ersten Schritte in Python</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"print(\"Hallo Welt\")"; position:absolute; right:18px; bottom:-8px;
+    font-family:"Courier New",monospace; font-size:1.7rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.55;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  .roadmap { display:grid; gap:12px; margin:0 0 22px; }
+  .roadmap-item { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start;
+    padding:14px 18px; background:var(--white); border:1px solid var(--grey-line); border-radius:12px; }
+  .roadmap-num { padding:0 10px; height:32px; border-radius:8px; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem;
+    font-family:"Courier New",monospace; white-space:nowrap; }
+  .roadmap-text strong { display:block; color:var(--navy-dark); margin-bottom:2px; }
+  .roadmap-text span { color:var(--grey-muted); font-size:0.95rem; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 2 · Grundlagen</p>
+    <h1>Die ersten Schritte in Python</h1>
+    <p>Jetzt schreibst du selbst Code. In diesem Kapitel lernst du das Handwerkszeug, auf dem alles Weitere aufbaut.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-2.0-die-ersten-schritte-in-python.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-2.0-die-ersten-schritte-in-python-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Worum es in diesem Kapitel geht</h2>
+    <p style="margin:0;">Du lernst die absoluten Grundbausteine jedes Python-Programms kennen: etwas ausgeben, Code kommentieren, Werte in Variablen merken, die wichtigsten Datentypen unterscheiden, mit Operatoren rechnen und vergleichen, Eingaben von Nutzern entgegennehmen und Werte von einem Typ in einen anderen umwandeln.</p>
+  </section>
+
+  <h2>Dein erstes Programm</h2>
+
+  <p>Traditionell beginnt fast jede Programmierreise mit einer einzigen Zeile, die einen Gruß ausgibt. In Python sieht sie so aus:</p>
+
+  <div class="code"><span class="b">print</span>(<span class="s">"Hallo Welt"</span>)</div>
+
+  <p>Das ist bereits ein vollständiges, lauffähiges Programm. Genau damit, der <code class="inline">print()</code>-Funktion, starten wir gleich in der nächsten Lektion.</p>
+
+  <h2>So führst du dein Programm aus</h2>
+  <p>Wie du dieses Programm startest, hängt davon ab, womit du arbeitest. In diesem Kurs nutzt du VS Code mit Notebooks, aber dir begegnet Python auch in anderen Umgebungen. Hier die drei häufigsten Wege:</p>
+
+  <h3>Im Notebook (so machst du es in diesem Kurs)</h3>
+  <p>Schreibe den Code in eine Code-Zelle und drücke <code class="inline">Shift + Enter</code>. Das Ergebnis erscheint sofort unter der Zelle. Du musst nichts abspeichern und keine Datei benennen, um es auszuprobieren.</p>
+
+  <h3>Im Terminal (Kommandozeile)</h3>
+  <p>Außerhalb eines Notebooks schreibst du deinen Code in eine Datei mit der Endung <code class="inline">.py</code>, zum Beispiel <code class="inline">hallo.py</code>. Dann öffnest du die Kommandozeile (unter Windows die <strong>Eingabeaufforderung</strong> oder <strong>PowerShell</strong>, unter macOS und Linux das <strong>Terminal</strong>), wechselst in den Ordner der Datei und startest sie mit:</p>
+  <div class="code">python hallo.py</div>
+  <p>Auf manchen Systemen, vor allem macOS und Linux, heißt der Befehl <code class="inline">python3</code> statt <code class="inline">python</code>. Die Ausgabe <code class="inline">Hallo Welt</code> erscheint danach direkt in der Kommandozeile.</p>
+
+  <h3>Als .py-Datei per Start-Knopf (zum Beispiel in VS Code oder PyCharm)</h3>
+  <p>Eine IDE ist eine Programmierumgebung mit Editor und vielen Hilfen rund ums Programmieren. Dort öffnest du deine <code class="inline">.py</code>-Datei und klickst auf den Start-Knopf (oft ein grünes Dreieck) oder wählst im Menü „Run". Die IDE ruft im Hintergrund denselben Python-Befehl auf wie das Terminal, nimmt dir die Tipparbeit aber ab. Dasselbe VS Code, in dem deine Notebooks liegen, kann also auch <code class="inline">.py</code>-Dateien auf diese Weise starten.</p>
+
+  <div class="note">
+    <strong>Gut zu wissen:</strong> In allen drei Fällen läuft im Hintergrund dasselbe Python. Egal ob Zelle, Terminal oder IDE, der Code wird auf demselben Weg ausgeführt. Eine kleine Komfort-Besonderheit hat das Notebook: Den Wert des letzten Ausdrucks einer Zelle zeigt es auch ohne <code class="inline">print()</code> an. Für diesen Kurs brauchst du nur VS Code und <code class="inline">Shift + Enter</code>.
+  </div>
+
+  <h2>Der Weg durch dieses Kapitel</h2>
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.1</div>
+      <div class="roadmap-text"><strong>Die print()-Funktion</strong><span>Werte und Texte auf dem Bildschirm ausgeben.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.2</div>
+      <div class="roadmap-text"><strong>Kommentare</strong><span>Code mit Notizen versehen, die Python ignoriert.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.3</div>
+      <div class="roadmap-text"><strong>Variablen</strong><span>Werte benennen und merken, um sie wiederzuverwenden.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.4</div>
+      <div class="roadmap-text"><strong>Datentypen</strong><span>Ganzzahlen, Kommazahlen, Wahrheitswerte und Text unterscheiden, inklusive <code class="inline">type()</code>.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.5</div>
+      <div class="roadmap-text"><strong>Operatoren</strong><span>Rechnen, vergleichen, logisch verknüpfen und zuweisen.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.6</div>
+      <div class="roadmap-text"><strong>Benutzereingaben</strong><span>Das Programm auf Eingaben der Nutzer reagieren lassen.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">2.7</div>
+      <div class="roadmap-text"><strong>Typumwandlung</strong><span>Werte gezielt von einem Datentyp in einen anderen überführen.</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Jetzt wird's praktisch:</strong> Am besten tippst du die Beispiele in VS Code selbst ab und probierst sie aus. Nichts festigt das Gelernte so sehr wie das eigene Ausprobieren, ganz im Sinne von „erst selbst, dann nachschlagen“.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/interpreter.html" target="_blank" rel="noopener">Python-Dokumentation: Tutorial: Using the Python Interpreter</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/introduction.html" target="_blank" rel="noopener">Python-Dokumentation: Tutorial: An Informal Introduction to Python</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/03_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 3 – Erste Schritte im interaktiven Modus</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/04_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 4 – Der Weg zum ersten Programm</a></p>
+  </section>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-01/lektion-1.5-kursziele-und-umgang-mit-ki/lektion-1.5-kursziele-und-umgang-mit-ki.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Kursziele &amp; Umgang mit KI</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-02/lektion-2.1-die-print-funktion/lektion-2.1-die-print-funktion.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Die print()-Funktion</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+</body>
+</html>

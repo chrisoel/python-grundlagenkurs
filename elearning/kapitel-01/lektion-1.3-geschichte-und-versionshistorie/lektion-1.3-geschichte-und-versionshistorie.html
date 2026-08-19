@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geschichte & Versionshistorie von Python</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"1991 → 2026"; position:absolute; right:18px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.2rem; color:rgba(255,255,255,0.05); z-index:1; letter-spacing:0.1em; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+
+  /* Interaktive Zeitleiste */
+  .timeline { position:relative; margin:0 0 26px; padding-left:8px; }
+  .tl-line { position:absolute; left:78px; top:6px; bottom:6px; width:2px; background:var(--grey-border); }
+  .tl-item { position:relative; display:grid; grid-template-columns:64px 1fr; gap:24px;
+    align-items:start; margin-bottom:10px; cursor:pointer; }
+  .tl-year { text-align:right; font-family:"Courier New",monospace; font-weight:700;
+    color:var(--navy); font-size:0.95rem; padding-top:10px; }
+  .tl-dot { position:absolute; left:74px; top:14px; width:11px; height:11px; border-radius:50%;
+    background:var(--grey-border); border:2px solid var(--white); z-index:2; transition:all 0.15s ease; }
+  .tl-card { border:1px solid var(--grey-line); border-radius:10px; background:var(--white);
+    padding:12px 16px; margin-left:14px; transition:all 0.15s ease; }
+  .tl-card h3 { margin:0; font-size:1rem; color:var(--navy-dark); }
+  .tl-card .ver { font-family:"Courier New",monospace; font-size:0.78rem; color:var(--green); font-weight:700; }
+  .tl-card .desc { display:none; margin:8px 0 0; font-size:0.92rem; color:var(--grey-muted); }
+  .tl-item.active .tl-dot { background:var(--green); transform:scale(1.3); }
+  .tl-item.active .tl-card { border-color:var(--navy); box-shadow:0 3px 12px rgba(30,58,82,0.12); }
+  .tl-item.active .tl-card .desc { display:block; }
+  .tl-hint { font-size:0.85rem; color:var(--grey-muted); margin:0 0 18px; font-style:italic; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  .lookup { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; font-size:0.95rem; }
+  .lookup strong { color:var(--navy-dark); }
+  .lookup ul { margin:8px 0 0; padding-left:20px; }
+  .lookup li { margin:5px 0; }
+  a.doclink { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-underline-offset:2px; }
+  a.doclink:hover { color:var(--green); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;}
+    .tl-line{left:54px;} .tl-dot{left:50px;} .tl-item{grid-template-columns:44px 1fr; gap:16px;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 1 · Lektion 1.3</p>
+    <h1>Geschichte & Versionshistorie</h1>
+    <p>Von einem Weihnachts-Hobbyprojekt 1989 zu einer der meistgenutzten Sprachen der Welt, ein Überblick über Pythons Entwicklung.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1.3-geschichte-und-versionshistorie.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1.3-geschichte-und-versionshistorie-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>die Ursprünge von Python und seinen Schöpfer benennen,</li>
+      <li>die wichtigsten Versionssprünge (1.0, 2.0, 3.0) zeitlich einordnen,</li>
+      <li>erklären, warum der Wechsel von Python 2 auf 3 besonders war,</li>
+      <li>benennen, wer Python heute weiterentwickelt.</li>
+    </ul>
+  </section>
+
+  <h2>Die Anfänge</h2>
+  <p>Python wurde von <span class="glossar" data-term="Guido van Rossum">Guido van Rossum</span> entwickelt, die Implementierung begann über die Weihnachtstage 1989 am Forschungsinstitut CWI in Amsterdam, zunächst als Hobbyprojekt. Die erste öffentliche Version (0.9.0) veröffentlichte er am 20. Februar 1991. Schon damals hatte Python Klassen, Ausnahmebehandlung und die zentralen Datentypen.</p>
+
+  <div class="funfact">
+    <strong>Schon gewusst?</strong> Wie in Kapitel 0 erwähnt, kommt der Name von der Komikertruppe <em>Monty Python</em>. Die Schlangen-Symbolik kam erst später dazu, als die Sprache populär wurde.
+  </div>
+
+  <h2>Die Zeitleiste der wichtigsten Versionen</h2>
+  <p class="tl-hint">Klick auf einen Meilenstein, um mehr zu erfahren.</p>
+
+  <div class="timeline">
+    <div class="tl-line"></div>
+    <div class="tl-item" data-i="0">
+      <div class="tl-year">1989</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Projektstart am CWI</h3><span class="ver">Beginn</span>
+        <p class="desc">Guido van Rossum beginnt die Arbeit an Python als Nachfolger der Sprache ABC, über die Weihnachtsfeiertage, um die Zeit zu überbrücken.</p></div>
+    </div>
+    <div class="tl-item" data-i="1">
+      <div class="tl-year">1991</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Erste öffentliche Version</h3><span class="ver">0.9.0</span>
+        <p class="desc">Veröffentlichung im Usenet. Bereits enthalten: Klassen mit Vererbung, Ausnahmebehandlung, Funktionen und die Kern-Datentypen (String, Liste, Dictionary).</p></div>
+    </div>
+    <div class="tl-item" data-i="2">
+      <div class="tl-year">1994</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Python 1.0</h3><span class="ver">1.0</span>
+        <p class="desc">Die erste offizielle Vollversion. Brachte funktionale Werkzeuge wie <code class="inline">lambda</code>, <code class="inline">map</code>, <code class="inline">filter</code> und <code class="inline">reduce</code>.</p></div>
+    </div>
+    <div class="tl-item" data-i="3">
+      <div class="tl-year">2000</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Python 2.0</h3><span class="ver">2.0</span>
+        <p class="desc">Wichtige Neuerungen: List Comprehensions, ein zyklenerkennender Garbage Collector und erste Unicode-Unterstützung (als eigener Datentyp neben den normalen Strings; standardmäßig Unicode wurden Strings erst mit Python 3). 2001 wurde die Python Software Foundation gegründet.</p></div>
+    </div>
+    <div class="tl-item" data-i="4">
+      <div class="tl-year">2008</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Python 3.0 („Py3k“)</h3><span class="ver">3.0</span>
+        <p class="desc">Ein großer, bewusst <strong>rückwärtsinkompatibler</strong> Schnitt, um Altlasten zu beseitigen: <code class="inline">print</code> wurde zur Funktion, Strings sind standardmäßig Unicode, die Division <code class="inline">/</code> liefert nun eine Kommazahl.</p></div>
+    </div>
+    <div class="tl-item" data-i="5">
+      <div class="tl-year">2016</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Die 3.x-Ära reift</h3><span class="ver">3.6+</span>
+        <p class="desc">Python 3 wächst in jährlichen Versionen weiter: 3.6 (2016) bringt die f-Strings zum bequemen Formatieren, 3.8 (2019) den Walrus-Operator <code class="inline">:=</code>, 3.10 (2021) das Pattern Matching mit <code class="inline">match</code>. Einige dieser Neuerungen begegnen dir später im Kurs.</p></div>
+    </div>
+    <div class="tl-item" data-i="6">
+      <div class="tl-year">2020</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Ende von Python 2</h3><span class="ver">2.7 EOL</span>
+        <p class="desc">Am 1. Januar 2020 endete der offizielle Support für Python 2 nach einer ungewöhnlich langen Übergangszeit. Seitdem gilt nur noch Python 3.</p></div>
+    </div>
+    <div class="tl-item" data-i="7">
+      <div class="tl-year">2026</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card"><h3>Heute</h3><span class="ver">3.14.x</span>
+        <p class="desc">Python 3 wird kontinuierlich weiterentwickelt. Stand Juni 2026 ist 3.14 die aktuelle stabile Version. Neue Funktionen werden über strukturierte Vorschläge (PEPs) eingebracht.</p></div>
+    </div>
+  </div>
+
+  <h2>Der besondere Bruch: Python 2 zu 3</h2>
+  <p>Der Sprung auf Python 3.0 war ungewöhnlich: Anders als sonst war er <strong>nicht abwärtskompatibel</strong>. Bestehender Python-2-Code lief nicht ohne Anpassung weiter. Deshalb liefen beide Versionen viele Jahre parallel, bis Python 2 endgültig eingestellt wurde. Dieser Übergang gilt bis heute als Lehrstück dafür, wie heikel ein großer Versionsbruch ist.</p>
+
+  <div class="note">
+    <strong>Für diesen Kurs:</strong> Wir arbeiten durchgehend mit Python 3. Wenn du im Internet auf alten Code stößt, der z.&nbsp;B. <code class="inline">print "Hallo"</code> ohne Klammern verwendet, ist das Python-2-Code, in Python 3 schreibt man <code class="inline">print("Hallo")</code>.
+  </div>
+
+  <h2>Wer Python heute leitet</h2>
+  <p>Van Rossum trug lange den augenzwinkernden Titel <span class="glossar" data-term="BDFL">BDFL</span> („Benevolent Dictator for Life“) und hatte das letzte Wort bei Entscheidungen. 2018 trat er von dieser Rolle zurück. Seit Anfang 2019 leitet ein gewähltes Gremium, das <span class="glossar" data-term="Steering Council">Steering Council</span>, die Weiterentwicklung, getragen von der gemeinnützigen Python Software Foundation und einer großen Community.</p>
+
+  <div class="note">
+    <strong>Zusatzwissen, nicht klausurrelevant: das Zen of Python.</strong> Python trägt seine Designphilosophie als kleines Osterei in sich. Tippe in eine Code-Zelle deines Notebooks <code class="inline">import this</code>, führe sie aus, und du bekommst 19 Leitsätze von Tim Peters, darunter „Beautiful is better than ugly“, „Simple is better than complex“ und „Readability counts“. Vieles, was dieser Kurs später über lesbaren Code sagt, steht dort in je einer Zeile. Offiziell festgehalten sind die Leitsätze übrigens in <a class="doclink" href="https://peps.python.org/pep-0020/" target="_blank" rel="noopener">PEP 20</a>, einem ersten Beispiel für die PEPs aus der Zeitleiste.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/02_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 2.1: „Historie, Konzepte, Einsatzgebiete“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/43_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 43: „Von Python 2 nach Python 3“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Python wurde von Guido van Rossum entwickelt, beginnend Ende der 1980er Jahre.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Van Rossum begann die Arbeit an Python Ende 1989 am CWI in Amsterdam. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Python 3.0 war vollständig abwärtskompatibel zu Python 2.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python 3.0 war bewusst NICHT abwärtskompatibel, das ist gerade das Besondere an diesem Versionssprung. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Der Bruch war absichtlich nicht abwärtskompatibel.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Python 2.0 erschien im Jahr 2000, Python 3.0 im Jahr 2008.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">2.0 kam 2000, 3.0 acht Jahre später 2008. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der offizielle Support für Python 2 endete am 1. Januar 2020.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Anfang 2020 wurde Python 2 endgültig eingestellt, seitdem gilt nur Python 3. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">In Python 3 ist print eine Funktion und wird mit Klammern geschrieben: print("Hallo").</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">In Python 3 ist print eine Funktion mit Klammern; die klammerlose Form war Python 2. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Guido van Rossum leitet Python bis heute allein als BDFL mit dem letzten Wort.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Er trat 2018 als BDFL zurück; seit Anfang 2019 leitet ein gewähltes Steering Council die Sprache. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Seit seinem Rücktritt 2018 hat er das letzte Wort nicht mehr; die Leitung übernahm Anfang 2019 das gewählte Steering Council.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-01/lektion-1.2-wie-python-im-hintergrund-funktioniert/lektion-1.2-wie-python-im-hintergrund-funktioniert.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Wie Python im Hintergrund funktioniert</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-01/lektion-1.4-crashkurs-was-dich-erwartet/lektion-1.4-crashkurs-was-dich-erwartet.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Crashkurs: Was dich erwartet</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Zeitleiste ----------
+  var tlItems = Array.prototype.slice.call(document.querySelectorAll('.tl-item'));
+  tlItems.forEach(function (el) {
+    el.addEventListener('click', function () {
+      var wasActive = el.classList.contains('active');
+      tlItems.forEach(function (x) { x.classList.remove('active'); });
+      if (!wasActive) el.classList.add('active');
+    });
+  });
+  if (tlItems[1]) tlItems[1].classList.add('active'); // 1991 als Start offen
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Guido van Rossum": "Der niederländische Programmierer, der Python ab 1989 entwickelte. Lange Jahre der zentrale Entscheider (BDFL); trat 2018 von dieser Rolle zurück.",
+    "BDFL": "„Benevolent Dictator for Life“, ein augenzwinkernder Titel für van Rossums Rolle als letzte Entscheidungsinstanz bei Python. Er gab sie 2018 ab.",
+    "Steering Council": "Das gewählte Gremium, das Python leitet und über die Weiterentwicklung entscheidet. Beschlossen Ende 2018 (PEP 8016), erstmals gewählt Anfang 2019."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

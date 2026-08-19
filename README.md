@@ -1,0 +1,81 @@
+# Python-Grundlagenkurs
+
+Ein vollständiger deutschsprachiger Python-Kurs für Einsteiger — von „Wie rechnet
+ein Computer überhaupt?" bis zu objektorientierter Programmierung. 119 Lektionen in
+zwölf Kapiteln, mit vertonten Hörbeiträgen, Selbsttests und Beispielprojekten.
+Keine Vorkenntnisse nötig.
+
+Entstanden als kostenfreie Arbeit für die **Teutloff Technische Akademie gGmbH**.
+Hier liegen die allgemeinen Python-Kapitel — alles, was ohne den Kursbetrieb der
+Akademie für sich steht.
+
+## Loslegen
+
+Repository herunterladen (*Code* → *Download ZIP*) und **`index.html`** im Browser
+öffnen. Das ist das Inhaltsverzeichnis; am Ende jeder Lektion geht es mit „Weiter"
+zur nächsten. Auf GitHub selbst wird HTML nur als Quelltext angezeigt.
+
+Zum Mitprogrammieren reicht Python 3 — der Kurs kommt mit der Standardbibliothek
+aus. Die Beispielprojekte liegen als `.py` und als Jupyter-Notebook vor.
+
+## Inhalt
+
+| Kapitel | Thema |
+| --- | --- |
+| 00 | Basiswissen: Zahlensysteme, Von-Neumann-Architektur, Programmiersprachen |
+| 01 | Lernumgebung, wie Python im Hintergrund arbeitet |
+| 02 | Ausgabe, Variablen, Datentypen, Operatoren, Eingabe, Casting |
+| 03 | Verzweigungen, Datenstrukturen und Schleifen |
+| 04 | Funktionen |
+| 05 | Arbeiten mit Strings, reguläre Ausdrücke |
+| 06 | Fehlerbehandlung |
+| 07 | Module, Pakete, virtuelle Umgebungen |
+| 08 | Dateien, JSON/CSV, Logging, Nebenläufigkeit |
+| 09 | Datenstrukturen in der Praxis, Comprehensions, Generatoren |
+| 10 | Objektorientierung, Vererbung |
+| 11 | Sauberer Code, Typannotationen, vom Skript zum Projekt |
+
+Nicht enthalten ist, was zur betreuten Fassung an der Akademie gehört:
+Übungsaufgaben, benotete Tests, Kursforum und alles rund um die Prüfung.
+
+## KI-Transparenz
+
+Für **alle Inhalte dieses Repositories** gilt: Sie sind **mit Unterstützung durch
+KI erstellt** — zum Einsatz kam **Claude von Anthropic** — und anschließend von mir
+geprüft, korrigiert und fachlich verifiziert. Die Hörbeiträge sind durchgehend mit
+**synthetisch erzeugten Stimmen** vertont; jeder Player weist gesondert darauf hin.
+
+Die redaktionelle Verantwortung liegt bei mir. Offengelegt im Sinne der
+Transparenzanforderungen des EU AI Act (Art. 50).
+
+## Unterstützen
+
+Der Kurs ist kostenlos und bleibt es. Wenn er dir geholfen hat und du meine Arbeit
+wertschätzen möchtest: **[buymeacoffee.com/choebs](https://buymeacoffee.com/choebs)**
+
+Was zusammenkommt, deckt die Kosten für Erstellung und Pflege des Kurses,
+finanziert Kursmaterial für die Schule oder fließt in soziale Projekte. Damit das
+keine leere Zusage bleibt, trage ich nach Ablauf jedes Jahres hier ein, was
+eingegangen ist und wofür ich es verwendet habe.
+
+| Jahr | Eingegangen | Verwendung |
+| --- | --- | --- |
+| 2026 | _wird Anfang 2027 ergänzt_ | — |
+
+## Lizenz
+
+| Teil | Lizenz | |
+| --- | --- | --- |
+| **Inhalte** — Texte, Hörbeiträge, Grafiken | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de) | [`LICENSE-CONTENT`](LICENSE-CONTENT) |
+| **Code** — Beispielprojekte, Code in den Lektionen | [MIT](https://opensource.org/licenses/MIT) | [`LICENSE`](LICENSE) |
+
+Du darfst den Kurs kopieren, verändern und auch kommerziell einsetzen — im
+Unterricht, in der Umschulung, in deinem eigenen Angebot. Nenne mich als Urheber
+und gib veränderte **Inhalte** unter derselben Lizenz weiter. Der **Code** ist davon
+ausgenommen: Den darfst du frei übernehmen, auch in geschlossene Projekte.
+
+Drei Bilder stammen von Dritten und verlangen eigene Namensnennung — Einzelheiten
+in [`medien/QUELLEN-UND-LIZENZEN.md`](medien/QUELLEN-UND-LIZENZEN.md) und in den
+Bildunterschriften.
+
+© 2026 Christopher Oelschläger

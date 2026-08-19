@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enumerationen (Enums)</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"Enum"; position:absolute; right:30px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:3rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  a { color:var(--navy-dark); text-decoration:underline; text-decoration-color:var(--green); font-weight:600; }
+  a:hover { color:var(--green); }
+
+  .bonus-badge { display:inline-block; background:var(--amber); color:#5A4410; font-size:0.72rem;
+    font-weight:700; letter-spacing:0.08em; text-transform:uppercase; border-radius:5px; padding:3px 9px; margin-left:8px; vertical-align:middle; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Enum-Inspektor mit Ampel */
+  .enuminsp { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .ei-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .ei-body { padding:20px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .ei-light svg { display:block; }
+  .tl-lamp { fill:#3A4750; transition:fill 0.2s ease, filter 0.2s ease; }
+  .tl-lamp.on.rot { fill:#E06C75; filter:drop-shadow(0 0 7px rgba(224,108,117,0.85)); }
+  .tl-lamp.on.gelb { fill:#E5C07B; filter:drop-shadow(0 0 7px rgba(229,192,123,0.85)); }
+  .tl-lamp.on.gruen { fill:#4EAE42; filter:drop-shadow(0 0 7px rgba(78,174,66,0.85)); }
+  .ei-panel { flex:1; min-width:250px; }
+  .ei-hint { font-size:0.88rem; color:var(--grey-muted); margin:0 0 12px; }
+  .ei-btns { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .enum-btn { border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    padding:7px 13px; font-family:"Courier New",monospace; font-size:0.86rem; font-weight:700;
+    color:var(--navy-dark); cursor:pointer; transition:all 0.15s ease; }
+  .enum-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .enum-btn.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .ei-out { background:var(--code-bg); color:var(--code-text); border-radius:8px; padding:14px 16px;
+    font-family:"Courier New",monospace; font-size:0.88rem; line-height:1.7; }
+  .ei-out .line { color:var(--code-comment); } .ei-out .res { color:var(--code-builtin); font-weight:700; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  table.var { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.93rem; }
+  table.var th, table.var td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.var th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.var code { font-family:"Courier New",monospace; color:var(--navy-dark); background:var(--grey-bg); padding:1px 5px; border-radius:4px; }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .ei-body{justify-content:center;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Bonus-Lektion 3.2.7</p>
+    <h1>Enumerationen (Enums)</h1>
+    <p>Ein fester Satz benannter Konstanten unter einem gemeinsamen Namen. Enums machen deinen Code lesbarer und schützen vor ungültigen Werten.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.2.7-enumerationen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.2.7-enumerationen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <div class="note" style="margin-top:0;">
+    <strong>Bonus-Thema <span class="bonus-badge">Überraschung</span></strong> Diese Lektion gehört nicht zum Pflichtstoff. Sie zeigt dir ein elegantes Werkzeug, das viele Einsteiger erst spät kennenlernen. Du brauchst dafür nur, was du bisher über Variablen, Datentypen und Bedingungen gelernt hast.
+  </div>
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was eine <span class="glossar" data-term="Enumeration">Enumeration</span> ist und welches Problem sie löst,</li>
+      <li>eine eigene Enum mit <code class="inline">Enum</code> definieren,</li>
+      <li>auf <span class="glossar" data-term="Member">Member</span> zugreifen und <code class="inline">.name</code> und <code class="inline">.value</code> auslesen,</li>
+      <li>Enum-Werte sicher vergleichen,</li>
+      <li><code class="inline">auto()</code> für automatische Werte nutzen,</li>
+      <li>nachschlagen, welche Enum-Varianten es gibt.</li>
+    </ul>
+  </section>
+
+  <h2>Das Problem: Was bedeutet diese Zahl?</h2>
+  <p>Stell dir eine Ampel vor, deren Zustand du als Zahl speicherst. Schon nach kurzer Zeit weißt du nicht mehr, wofür die Zahl steht:</p>
+  <div class="code">ampel = <span class="n">1</span>            <span class="c"># 1 soll "Rot" heißen, aber das sieht man dem Code nicht an</span>
+<span class="k">if</span> ampel == <span class="n">1</span>:
+    <span class="b">print</span>(<span class="s">"Stehen bleiben"</span>)</div>
+  <p>Diese Schreibweise hat gleich mehrere Schwächen: Die <code class="inline">1</code> ist eine „magische Zahl“ ohne erkennbare Bedeutung. Ein Tippfehler wie <code class="inline">ampel = 11</code> fällt nicht auf. Und nichts hindert dich daran, einen unsinnigen Wert wie <code class="inline">ampel = 99</code> zu setzen, Python beschwert sich nicht.</p>
+
+  <h2>Die Lösung: eine Enumeration</h2>
+  <p>Eine <span class="glossar" data-term="Enumeration">Enumeration</span> (kurz <em>Enum</em>) bündelt einen festen Satz benannter <span class="glossar" data-term="Konstante">Konstanten</span> unter einem gemeinsamen Namen. Du holst dir das Werkzeug <code class="inline">Enum</code> aus Pythons Standardbibliothek und beschreibst damit alle erlaubten Zustände:</p>
+  <div class="code"><span class="k">from</span> enum <span class="k">import</span> Enum
+
+<span class="k">class</span> <span class="b">Ampel</span>(Enum):
+    ROT = <span class="n">1</span>
+    GELB = <span class="n">2</span>
+    GRUEN = <span class="n">3</span></div>
+  <p>Jeder Eintrag wie <code class="inline">Ampel.ROT</code> ist ein <span class="glossar" data-term="Member">Member</span> der Enum. Jetzt ist auf einen Blick klar, welche Zustände es gibt, und nur diese drei sind möglich:</p>
+  <div class="code">zustand = Ampel.ROT
+<span class="k">if</span> zustand == Ampel.ROT:
+    <span class="b">print</span>(<span class="s">"Stehen bleiben"</span>)</div>
+  <div class="callout">
+    <strong>Kurz zur Schreibweise <code class="inline">class</code>:</strong> Das <code class="inline">class</code>-Schlüsselwort und das <code class="inline">from ... import ...</code> begegnen dir hier zum ersten Mal. Für diese Lektion reicht es, das Muster als feste „Bauanleitung“ für eine Enum zu übernehmen. Wie Klassen und Importe genau funktionieren, vertiefst du später in Kapitel 10 (Objektorientierung) und bei den Modulen.
+  </div>
+
+  <h2>Member untersuchen</h2>
+  <p>Klick die Member der <code class="inline">Ampel</code> an und sieh, was Python zu jedem zurückgibt: seinen Namen, seinen Wert und seinen Typ (Abbildung 1):</p>
+
+  <div class="enuminsp">
+    <div class="ei-bar">ampel.ipynb</div>
+    <div class="ei-body">
+      <div class="ei-light">
+        <svg viewBox="0 0 90 172" width="108" role="img" aria-label="Ampel">
+          <title>Ampel</title>
+          <rect x="8" y="6" width="74" height="160" rx="16" fill="#16293B" stroke="#0F1A24" stroke-width="2"/>
+          <circle id="lampRot" class="tl-lamp rot" cx="45" cy="42" r="22"/>
+          <circle id="lampGelb" class="tl-lamp gelb" cx="45" cy="86" r="22"/>
+          <circle id="lampGruen" class="tl-lamp gruen" cx="45" cy="130" r="22"/>
+        </svg>
+      </div>
+      <div class="ei-panel">
+        <p class="ei-hint">Wähle ein Member der Enum <code class="inline" style="font-size:0.85em;">Ampel</code>:</p>
+        <div class="ei-btns" id="enumBtns">
+          <button class="enum-btn active" data-i="0">Ampel.ROT</button>
+          <button class="enum-btn" data-i="1">Ampel.GELB</button>
+          <button class="enum-btn" data-i="2">Ampel.GRUEN</button>
+        </div>
+        <div class="ei-out" id="enumOut"></div>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Enum-Inspektor. Klick ein Member der Ampel an und sieh Name, Wert und Typ.</p>
+
+  <h3>Name und Wert: .name und .value</h3>
+  <p>Jedes Member trägt zwei Informationen mit sich. <code class="inline">.name</code> ist der Name als Text, <code class="inline">.value</code> der hinterlegte Wert. Der Typ eines Members ist die Enum-Klasse selbst:</p>
+  <div class="code"><span class="b">print</span>(Ampel.ROT.name)    <span class="c"># ROT</span>
+<span class="b">print</span>(Ampel.ROT.value)   <span class="c"># 1</span>
+<span class="b">print</span>(<span class="b">type</span>(Ampel.ROT))   <span class="c"># &lt;enum 'Ampel'&gt;</span></div>
+
+  <h2>Member nachschlagen</h2>
+  <p>Du kannst ein Member auch aus seinem Wert oder seinem Namen heraus finden. Das ist praktisch, wenn die Information als Zahl oder Text vorliegt, etwa aus einer Datei oder einer Eingabe:</p>
+  <div class="code"><span class="b">print</span>(Ampel(<span class="n">1</span>))         <span class="c"># Ampel.ROT  (Suche nach dem Wert)</span>
+<span class="b">print</span>(Ampel[<span class="s">"GELB"</span>])    <span class="c"># Ampel.GELB (Suche nach dem Namen)</span>
+<span class="b">print</span>(<span class="b">list</span>(Ampel))      <span class="c"># [&lt;Ampel.ROT: 1&gt;, &lt;Ampel.GELB: 2&gt;, &lt;Ampel.GRUEN: 3&gt;]</span></div>
+  <div class="note">
+    <strong>Alle Member durchlaufen:</strong> Mit <code class="inline">list(Ampel)</code> bekommst du alle Member als Liste. Sie nacheinander einzeln abzuarbeiten, geht mit einer Schleife, die du noch kennenlernst. Eine Enum ist also auch eine geordnete Sammlung ihrer Member.
+  </div>
+
+  <h2>Sicher vergleichen</h2>
+  <p>Enum-Member vergleichst du am besten direkt miteinander, mit <code class="inline">==</code> oder mit <code class="inline">is</code>:</p>
+  <div class="code">zustand = Ampel.GRUEN
+<span class="b">print</span>(zustand == Ampel.GRUEN)   <span class="c"># True</span>
+<span class="b">print</span>(zustand is Ampel.GRUEN)   <span class="c"># True</span></div>
+  <div class="callout">
+    <strong>Warum <code class="inline">is</code> hier sicher ist:</strong> Jedes Member einer Enum gibt es nur ein einziges Mal im Speicher (ein Singleton). Genau wie bei der Identität in Lektion 2.4.5 zeigen darum zwei Namen für dasselbe Member immer auf dasselbe Objekt, <code class="inline">is</code> liefert verlässlich <code class="inline">True</code>.
+  </div>
+
+  <h2>auto(): Werte automatisch vergeben</h2>
+  <p>Oft ist dir der konkrete Wert eines Members egal, du willst nur die Namen unterscheiden. Dann übernimmt <code class="inline">auto()</code> das Durchnummerieren (1, 2, 3, ...) für dich:</p>
+  <div class="code"><span class="k">from</span> enum <span class="k">import</span> Enum, auto
+
+<span class="k">class</span> <span class="b">Wochentag</span>(Enum):
+    MONTAG = auto()
+    DIENSTAG = auto()
+    MITTWOCH = auto()
+
+<span class="b">print</span>(Wochentag.DIENSTAG.value)   <span class="c"># 2</span></div>
+
+  <h2>Warum sich das lohnt</h2>
+  <p>Gegenüber losen Zahlen oder Texten bringt eine Enum gleich mehrere Vorteile:</p>
+  <div class="note">
+    <strong>Lesbar:</strong> <code class="inline">Ampel.ROT</code> sagt sofort, was gemeint ist. &nbsp;·&nbsp;
+    <strong>Sicher:</strong> Es gibt nur die definierten Member, Tippfehler fallen sofort auf. &nbsp;·&nbsp;
+    <strong>Gebündelt:</strong> Zusammengehörige Konstanten stehen an einem Ort unter einem gemeinsamen Namen.
+  </div>
+
+  <h2>Es gibt noch mehr Varianten</h2>
+  <p>Die normale <code class="inline">Enum</code> reicht für die meisten Fälle. Für besondere Zwecke gibt es weitere Spielarten (siehe Tabelle 1):</p>
+  <table class="var">
+      <caption>Tabelle 1: Häufige Enum-Varianten und ihr typischer Einsatz.</caption>
+    <thead><tr><th>Variante</th><th>Besonderheit</th></tr></thead>
+    <tbody>
+      <tr><td><code>Enum</code></td><td>Der Standard. Member sind eigenständige Objekte; ein Vergleich mit rohen Zahlen ergibt immer <code>False</code>.</td></tr>
+      <tr><td><code>IntEnum</code></td><td>Member sind zugleich ganze Zahlen. Damit gilt <code>Level.HOCH == 2</code> und du kannst sie der Größe nach vergleichen.</td></tr>
+      <tr><td><code>StrEnum</code></td><td>Member sind zugleich Texte (ab Python 3.11). Praktisch, wenn die Werte echte Strings sein sollen.</td></tr>
+      <tr><td><code>Flag</code></td><td>Member lassen sich mit <code>|</code> zu Kombinationen verbinden, etwa für ein Set aus Optionen.</td></tr>
+    </tbody>
+  </table>
+  <p>Eine vollständige Übersicht mit allen Varianten und Details findest du in der offiziellen Python-Dokumentation unter <a href="https://docs.python.org/3/library/enum.html" target="_blank" rel="noopener">enum, Support for enumerations</a> (englisch).</p>
+
+  <div class="pitfall">
+    <strong>Typische Stolperfallen:</strong>
+    <ul>
+      <li><strong>Member ist nicht der rohe Wert:</strong> Bei einer normalen <code class="inline">Enum</code> ist <code class="inline">Ampel.ROT == 1</code> gleich <code class="inline">False</code>. Willst du den Wert vergleichen, nimm <code class="inline">Ampel.ROT.value == 1</code> (oder nutze gleich <code class="inline">IntEnum</code>).</li>
+      <li><strong>Member sind fest:</strong> Nach der Definition kannst du einer Enum keine neuen Member mehr hinzufügen. Die Menge der Zustände steht von Anfang an fest.</li>
+      <li><strong>Gleiche Werte werden zu Aliassen:</strong> Gibst du zwei Membern denselben Wert, ist der zweite Name nur ein <em>Alias</em> für das erste Member, kein eigenständiges.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/enum.html" target="_blank" rel="noopener">Python-Dokumentation: enum – Support for enumerations (Bibliotheksreferenz)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/howto/enum.html" target="_blank" rel="noopener">Python-Dokumentation: Enum HOWTO – Praxisanleitung mit vielen Beispielen</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/18_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 18: Aufzählungstypen – Enum</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Enum bündelt einen festen Satz benannter Konstanten unter einem gemeinsamen Namen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist der Zweck einer Enumeration. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Für <code>Ampel.ROT = 1</code> gilt: <code>Ampel.ROT.name</code> ist <code>"ROT"</code> und <code>Ampel.ROT.value</code> ist <code>1</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>.name</code> liefert den Namen als Text, <code>.value</code> den hinterlegten Wert. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>Ampel(1)</code> findet man das Member, das den Wert <code>1</code> hat.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>Ampel(1)</code> sucht das Member zum Wert (hier <code>Ampel.ROT</code>). Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Bei einer normalen <code>Enum</code> ist <code>Ampel.ROT == 1</code> gleich <code>True</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Member ist nicht der rohe Wert. <code>Ampel.ROT == 1</code> ist <code>False</code>; vergleiche mit <code>Ampel.ROT.value</code> oder nutze <code>IntEnum</code>. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Es ist <code>False</code>, das Member ist nicht gleich der Zahl.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>auto()</code> vergibt den Membern automatisch fortlaufende Werte (1, 2, 3, ...).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Mit <code>auto()</code> nummeriert Python die Member selbst durch. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Zwei Namen für dasselbe Enum-Member kann man sicher mit <code>is</code> vergleichen, weil jedes Member nur einmal existiert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Member sind Singletons, daher zeigen beide Namen auf dasselbe Objekt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Man kann zur Laufzeit beliebig neue Member zu einer fertig definierten Enum hinzufügen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Member stehen mit der Definition fest und lassen sich danach nicht erweitern. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Die Menge der Member ist fest.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.2.6-none-und-der-nonetype/lektion-3.2.6-none-und-der-nonetype.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">None und der NoneType</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.3-schleifen/lektion-3.3-schleifen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Schleifen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Enum-Inspektor (Ampel) ----------
+  var enumMembers = [
+    { key:'ROT',   value:1, lamp:'rot' },
+    { key:'GELB',  value:2, lamp:'gelb' },
+    { key:'GRUEN', value:3, lamp:'gruen' }
+  ];
+  var enumBtns = Array.prototype.slice.call(document.querySelectorAll('.enum-btn'));
+  var lamps = {
+    rot: document.getElementById('lampRot'),
+    gelb: document.getElementById('lampGelb'),
+    gruen: document.getElementById('lampGruen')
+  };
+  var enumOut = document.getElementById('enumOut');
+  function showEnum(i) {
+    var m = enumMembers[i];
+    enumBtns.forEach(function (b) { b.classList.toggle('active', +b.dataset.i === i); });
+    Object.keys(lamps).forEach(function (k) { lamps[k].classList.toggle('on', k === m.lamp); });
+    enumOut.innerHTML =
+      '<span class="line">&gt;&gt;&gt; zustand = Ampel.' + m.key + '</span><br>' +
+      '<span class="line">&gt;&gt;&gt; zustand.name</span><br><span class="res">\'' + m.key + '\'</span><br>' +
+      '<span class="line">&gt;&gt;&gt; zustand.value</span><br><span class="res">' + m.value + '</span><br>' +
+      '<span class="line">&gt;&gt;&gt; type(zustand)</span><br><span class="res">&lt;enum \'Ampel\'&gt;</span>';
+  }
+  enumBtns.forEach(function (b) { b.addEventListener('click', function () { showEnum(+b.dataset.i); }); });
+  showEnum(0);
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Enumeration": "Ein fester, benannter Satz zusammengehöriger Konstanten. In Python eine Klasse, die von Enum erbt. Kurzform: Enum.",
+    "Member": "Ein einzelner benannter Eintrag einer Enum, z. B. Ampel.ROT. Jedes Member hat einen Namen (.name) und einen Wert (.value).",
+    "Konstante": "Ein Wert, der sich während des Programms nicht ändern soll. Eine Enum bündelt zusammengehörige Konstanten unter einem gemeinsamen Namen."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

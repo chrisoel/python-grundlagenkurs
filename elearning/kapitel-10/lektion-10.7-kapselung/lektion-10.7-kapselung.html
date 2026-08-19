@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kapselung</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"self._x"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .self { color:var(--amber); }
+
+  /* Kapsel-Demonstrator */
+  .kp { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .kp-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .kp-body { padding:18px; }
+  .kp-stand { text-align:center; font-family:"Courier New",monospace; margin-bottom:16px; padding:14px;
+    border-radius:10px; background:var(--grey-bg); border:2px solid var(--grey-border); transition:all 0.2s ease; }
+  .kp-stand .lbl { font-size:0.74rem; color:var(--grey-muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .kp-stand .val { font-size:1.8rem; font-weight:700; color:var(--navy-dark); display:block; margin-top:2px; }
+  .kp-stand.bad { background:var(--red-soft); border-color:var(--red); }
+  .kp-stand.bad .val { color:#A8333C; }
+  .kp-stand.good { border-color:var(--green); }
+  .kp-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .kp-col { border:2px solid var(--grey-border); border-radius:10px; padding:14px; }
+  .kp-col.safe { border-color:var(--green); }
+  .kp-col.unsafe { border-color:var(--amber); }
+  .kp-col h4 { margin:0 0 4px; font-size:0.92rem; color:var(--navy-dark); }
+  .kp-col .sub { font-size:0.76rem; color:var(--grey-muted); margin:0 0 12px; font-family:"Courier New",monospace; }
+  .kp-row { display:flex; gap:8px; margin-bottom:10px; align-items:stretch; }
+  .kp-row input { flex:1 1 70px; min-width:0; border:2px solid var(--grey-border); border-radius:8px; padding:8px 10px;
+    font-family:"Courier New",monospace; font-size:0.86rem; color:var(--navy-dark); }
+  .kp-row input:focus { outline:none; border-color:var(--slate); }
+  .kp-act { flex:0 0 auto; white-space:nowrap; border:2px solid var(--navy); background:var(--navy); color:var(--white); border-radius:8px;
+    padding:9px 14px; font-family:"Courier New",monospace; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .kp-act:hover { background:var(--navy-dark); border-color:var(--navy-dark); }
+  .kp-fb { margin-top:10px; font-size:0.8rem; border-radius:7px; padding:8px 11px; min-height:38px; line-height:1.4; }
+  .kp-fb.ok { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .kp-fb.no { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .kp-fb.idle { background:var(--grey-bg); color:var(--grey-muted); }
+  .kp-reset { margin-top:14px; border:2px solid var(--grey-border); background:var(--white); color:var(--navy);
+    border-radius:8px; padding:8px 14px; font-family:"Courier New",monospace; font-size:0.78rem; font-weight:700; cursor:pointer; }
+  .kp-reset:hover { background:var(--grey-bg); }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; white-space:nowrap; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .kp-cols{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 10 · Lektion 10.7</p>
+    <h1>Kapselung</h1>
+    <p>Ein Objekt schützt seine eigenen Daten und gibt den Zugriff nur kontrolliert frei, über Methoden, die auf gültige Werte achten.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.7-kapselung.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.7-kapselung-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was <span class="glossar" data-term="Kapselung">Kapselung</span> ist und warum sie nützlich ist,</li>
+      <li>die Unterstrich-Konventionen <code class="inline">_attribut</code> und <code class="inline">__attribut</code> unterscheiden,</li>
+      <li>Daten über <span class="glossar" data-term="Zugriffsmethode">Zugriffsmethoden</span> kontrolliert lesen und ändern,</li>
+      <li>mit <code class="inline">@property</code> geprüften Zugriff hinter normaler Attribut-Schreibweise anbieten (Zusatz),</li>
+      <li>begründen, warum kontrollierter Zugriff ungültige Zustände verhindert,</li>
+      <li>erklären, warum Kapselung kein Sicherheitsmechanismus ist und wie man mit echten Geheimnissen wie Passwörtern umgeht (nur den Hash speichern).</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung an 10.3:</strong> Dort hast du den Kontostand direkt von außen gesetzt: <code class="inline">k1.kontostand = ...</code>. Praktisch, aber nichts hätte dich gehindert, <code class="inline">k1.kontostand = -9999</code> zu schreiben. Ein Bankkonto mit „minus 9999 ohne Grund" ist ein ungültiger Zustand. Kapselung sorgt dafür, dass so etwas nicht aus Versehen passiert.
+  </div>
+
+  <h2>1. Warum Daten schützen?</h2>
+  <p><span class="glossar" data-term="Kapselung">Kapselung</span> bedeutet: Ein Objekt verwaltet seine eigenen Daten selbst und legt fest, wie von außen darauf zugegriffen werden darf. Statt jeden an die Attribute heranzulassen, bietet das Objekt geprüfte Methoden an. So bleibt sein Zustand immer gültig, ein Konto wird zum Beispiel nie heimlich negativ.</p>
+
+  <h2>2. Die Unterstrich-Konvention</h2>
+  <p>Python kennt keine harten „privat"-Schlösser wie manche anderen Sprachen. Stattdessen signalisiert man die Schutzstufe über Unterstriche im Namen (siehe Tabelle 1):</p>
+
+  <table class="cmp">
+      <caption>Tabelle 1: Die Unterstrich-Konvention mit Bedeutung und Signal.</caption>
+    <thead><tr><th>Schreibweise</th><th>Bedeutung</th><th>Signal</th><th>Im UML-Diagramm (Zusatz)</th></tr></thead>
+    <tbody>
+      <tr><td>name</td><td>öffentlich (public)</td><td>Darf von außen frei genutzt werden.</td><td>+name</td></tr>
+      <tr><td>_name</td><td>intern (Konvention)</td><td>„Bitte nicht von außen anfassen." Technisch trotzdem erreichbar.</td><td>#name</td></tr>
+      <tr><td>__name</td><td>privat (Name Mangling)</td><td>Python benennt den Namen intern um, sodass <code>obj.__name</code> von außen nicht mehr direkt klappt.</td><td>-name</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Zusatz:</strong> Die letzte Spalte übersetzt die Konvention ins UML-Klassendiagramm aus 10.2: <code class="inline">+</code> heißt öffentlich, <code class="inline">-</code> privat. UML kennt zusätzlich <code class="inline">#</code> (geschützt) und <code class="inline">~</code> (paketweit), die dir vor allem in Java-lastigen Lehrbüchern begegnen; für Python reichen Plus und Minus.</p>
+
+  <div class="note">
+    <strong>Bitte statt Zaun:</strong> Der einfache Unterstrich <code class="inline">_kontostand</code> ist kein technisches Schloss, sondern eine Vereinbarung unter Programmierern: „Das ist intern, fass es nicht direkt an." Python vertraut darauf, dass alle Beteiligten erwachsen genug sind, sich daran zu halten. So beschreibt es auch die offizielle Python-Dokumentation im Abschnitt <a href="https://docs.python.org/3/tutorial/classes.html#private-variables" target="_blank" rel="noopener">Private Variables</a> (englisch), dort ist auch das Name Mangling mit <code class="inline">__</code> erklärt.
+  </div>
+
+  <h2>3. Kontrollierter Zugriff über Methoden</h2>
+  <p>Das Attribut bleibt intern (<code class="inline">_kontostand</code>), und das Objekt bietet geprüfte Methoden an. <code class="inline">auszahlen()</code> prüft zum Beispiel, ob genug Geld da ist:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Konto</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, start):
+        <span class="self">self</span>._kontostand = start        <span class="c"># intern: bitte nur über Methoden ändern</span>
+
+    <span class="k">def</span> auszahlen(<span class="self">self</span>, betrag):
+        <span class="k">if</span> betrag &lt; <span class="n">0</span>:
+            <span class="b">print</span>(<span class="s">"Abgelehnt: Betrag muss positiv sein."</span>)
+        <span class="k">elif</span> betrag &gt; <span class="self">self</span>._kontostand:
+            <span class="b">print</span>(<span class="s">"Abgelehnt: Deckung reicht nicht."</span>)
+        <span class="k">else</span>:
+            <span class="self">self</span>._kontostand -= betrag
+
+    <span class="k">def</span> stand(<span class="self">self</span>):                  <span class="c"># geprüfter Lesezugriff</span>
+        <span class="k">return</span> <span class="self">self</span>._kontostand</div>
+
+  <p>Vergleich selbst: Der geschützte Weg (links) prüft jede Abhebung. Der ungeschützte Direktzugriff (rechts) umgeht jede Regel, und kann das Konto in einen ungültigen Zustand bringen (Abbildung 1):</p>
+
+  <div class="kp">
+    <div class="kp-bar">kapsel_demonstrator.ipynb</div>
+    <div class="kp-body">
+      <div class="kp-stand" id="kpStand">
+        <span class="lbl">konto._kontostand</span>
+        <span class="val" id="kpVal">100 €</span>
+      </div>
+      <div class="kp-cols">
+        <div class="kp-col safe">
+          <h4>✓ Über Methode (geprüft)</h4>
+          <p class="sub">konto.auszahlen(betrag)</p>
+          <div class="kp-row">
+            <input id="kpBetrag" type="number" value="40" min="0">
+            <button class="kp-act" id="kpAuszahlen">auszahlen()</button>
+          </div>
+          <div class="kp-fb idle" id="kpFbSafe">Die Methode lehnt zu hohe Beträge ab.</div>
+        </div>
+        <div class="kp-col unsafe">
+          <h4>⚠ Direktzugriff (ungeprüft)</h4>
+          <p class="sub">konto._kontostand = wert</p>
+          <div class="kp-row">
+            <input id="kpWert" type="number" value="-9999">
+            <button class="kp-act" id="kpDirekt">direkt setzen</button>
+          </div>
+          <div class="kp-fb idle" id="kpFbUnsafe">Hier wird ohne jede Prüfung überschrieben.</div>
+        </div>
+      </div>
+      <button class="kp-reset" id="kpReset">Zurücksetzen (100 €)</button>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Kapselungs-Demonstrator. Sieh, wie Unterstriche interne von öffentlichen Attributen abgrenzen.</p>
+
+  <div class="funfact">
+    <strong>Was <code class="inline">__</code> wirklich tut (Name Mangling):</strong> Schreibst du <code class="inline">self.__pin</code> in einer Klasse <code class="inline">Konto</code>, benennt Python das Attribut intern in <code class="inline">_Konto__pin</code> um. Von außen führt <code class="inline">obj.__pin</code> dann zu einem Fehler. Echte „Unknackbarkeit" ist das aber nicht, wer <code class="inline">obj._Konto__pin</code> schreibt, käme weiterhin heran. Es ist eine Hürde, kein Tresor.
+  </div>
+
+  <div class="note">
+    <strong>Verbindung zu 6.5:</strong> Eine geprüfte Methode wie <code class="inline">auszahlen()</code> ist defensive Programmierung in Reinform (aus 6.5): Sie fängt ungültige Eingaben ab, bevor Schaden entsteht, statt sich darauf zu verlassen, dass von außen schon niemand etwas Falsches schreibt.
+  </div>
+
+  <h2>4. property: geprüfter Zugriff ohne Klammern (Zusatz)</h2>
+  <p>Die Zugriffsmethoden aus Abschnitt 3 haben einen kleinen Schönheitsfehler: Aus dem bequemen <code class="inline">konto.stand</code> wird <code class="inline">konto.stand()</code> mit Klammern, und fürs Setzen braucht es eine weitere Methode. Der Decorator <code class="inline">@property</code> (die <code class="inline">@</code>-Schreibweise kennst du aus 10.4) verbindet beide Welten: Von außen sieht der Zugriff aus wie ein normales Attribut, im Hintergrund läuft trotzdem dein geprüfter Code:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Konto</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, stand):
+        <span class="self">self</span>._stand = stand             <span class="c"># intern, per Konvention</span>
+
+    <span class="k">@property</span>
+    <span class="k">def</span> stand(<span class="self">self</span>):                   <span class="c"># Lesen: konto.stand (ohne Klammern)</span>
+        <span class="k">return</span> <span class="self">self</span>._stand
+
+    <span class="k">@stand.setter</span>
+    <span class="k">def</span> stand(<span class="self">self</span>, wert):             <span class="c"># Schreiben: konto.stand = wert</span>
+        <span class="k">if</span> wert &lt; <span class="n">0</span>:
+            <span class="k">raise</span> ValueError(<span class="s">"Kontostand darf nicht negativ sein"</span>)
+        <span class="self">self</span>._stand = wert
+
+konto = <span class="b">Konto</span>(<span class="n">100</span>)
+konto.stand = <span class="n">250</span>       <span class="c"># ruft heimlich den Setter, mit Pruefung</span>
+<span class="b">print</span>(konto.stand)      <span class="c"># ruft heimlich den Getter: 250</span></div>
+
+  <p>Der Gewinn: Von außen bleibt der bequeme Attribut-Zugriff, aber du behältst die Kontrolle einer Methode, ganz ohne umständliche <code class="inline">get_stand()</code>/<code class="inline">set_stand()</code>-Aufrufe wie in anderen Sprachen. So machst du aus einem öffentlichen Attribut <em>nachträglich</em> ein geprüftes, ohne den Code zu brechen, der es bereits benutzt. Genau das ist die pythonische Umsetzung der Kapselung.</p>
+
+  <h2>5. Echte Geheimnisse: wie man mit Passwörtern umgeht</h2>
+  <p>Wie das <code class="inline">__pin</code>-Beispiel oben zeigt, ist Kapselung mit Unterstrichen nur eine organisatorische Hürde, <strong>kein Sicherheitsmechanismus</strong>. Für echte Geheimnisse wie Passwörter reicht das bei Weitem nicht. Hier gelten ein paar feste Regeln:</p>
+  <ul>
+    <li><strong>Niemals im Klartext speichern.</strong> Ein Passwort gehört nie unverschlüsselt in eine Variable auf Dauer, eine Datei oder eine Datenbank. Wird die Datei gestohlen, lägen sonst alle Passwörter offen.</li>
+    <li><strong>Stattdessen den Hash speichern.</strong> Ein <span class="glossar" data-term="Hash">Hash</span> ist eine Einbahnstraße: Aus dem Passwort wird ein unkenntlicher Code berechnet, aber aus dem Code lässt sich das Passwort nicht zurückrechnen. Beim Login hasht man die Eingabe erneut und vergleicht nur die beiden Hashes.</li>
+    <li><strong>Den richtigen Algorithmus nehmen.</strong> Nutze bewährte, absichtlich „langsame“ Verfahren wie <code class="inline">bcrypt</code>, <code class="inline">scrypt</code> oder <code class="inline">argon2</code>, nicht das schnelle <code class="inline">md5</code> oder <code class="inline">sha1</code> (die gelten als geknackt).</li>
+    <li><strong>Passwörter nie ausgeben oder loggen.</strong> Kein <code class="inline">print(passwort)</code>, nichts in Log-Dateien, das landet sonst schnell ungeschützt irgendwo.</li>
+    <li><strong>Keine Geheimnisse in den Quellcode.</strong> Zugangsdaten und Schlüssel gehören nicht hart in die <code class="inline">.py</code>-Datei, sondern z. B. in Umgebungsvariablen.</li>
+  </ul>
+  <p>In Python erledigt das eine fertige Bibliothek wie <code class="inline">bcrypt</code> (installieren mit <code class="inline">pip</code>, vgl. 7.5). Die Standardbibliothek bringt mit <a href="https://docs.python.org/3/library/hashlib.html" target="_blank" rel="noopener">hashlib</a> und <a href="https://docs.python.org/3/library/getpass.html" target="_blank" rel="noopener">getpass</a> (englisch) ebenfalls Werkzeuge dafür mit. Die Eingabe selbst liest man am besten verdeckt mit <code class="inline">getpass</code> ein, dann erscheint sie nicht auf dem Bildschirm:</p>
+  <div class="code"><span class="k">import</span> bcrypt
+<span class="k">from</span> getpass <span class="k">import</span> getpass
+
+passwort = getpass(<span class="s">"Passwort: "</span>)              <span class="c"># Eingabe bleibt unsichtbar</span>
+
+<span class="c"># Beim Registrieren: hashen und NUR den Hash speichern</span>
+passwort_hash = bcrypt.hashpw(passwort.encode(), bcrypt.gensalt())
+
+<span class="c"># Beim Login: Eingabe gegen den gespeicherten Hash prüfen</span>
+<span class="k">if</span> bcrypt.checkpw(eingabe.encode(), passwort_hash):
+    <span class="b">print</span>(<span class="s">"Login erfolgreich"</span>)</div>
+  <div class="funfact">
+    <strong>Was ist ein „Salt“?</strong> <code class="inline">bcrypt.gensalt()</code> erzeugt einen zufälligen Zusatz, der vor dem Hashen ans Passwort gehängt wird. Dadurch ergeben zwei Nutzer mit demselben Passwort trotzdem unterschiedliche Hashes, das macht vorberechnete Angriffstabellen wertlos.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong><code class="inline">__</code> für echten Schutz halten:</strong> Name Mangling ist eine Hürde, kein Sicherheitsmechanismus. Geheimnisse wie Passwörter gehören trotzdem nicht im Klartext ins Objekt.</li>
+      <li><strong>Alles kapseln:</strong> Nicht jedes Attribut muss intern sein. Wo direkter Zugriff unproblematisch ist (z. B. <code class="inline">name</code>), darf er auch öffentlich bleiben.</li>
+      <li><strong><code class="inline">_</code> und <code class="inline">__</code> verwechseln:</strong> Ein Unterstrich ist nur eine Bitte, zwei lösen Name Mangling aus. Das sind zwei verschiedene Stufen.</li>
+      <li><strong>Regeln umgehen:</strong> Das interne Attribut von außen direkt zu überschreiben („weil es ja geht") hebelt genau den Schutz aus, für den die Methoden da sind.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/classes.html#private-variables" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, Abschnitt 9.6 „Private Variables“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/21_003.html#u21.3" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 21.3 „Setter, Getter und Property Attributes“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Kapselung bedeutet, dass ein Objekt seine Daten schützt und den Zugriff über geprüfte Methoden steuert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist die Idee: kontrollierter Zugriff statt freier Zugriff auf alles. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Ein einfacher Unterstrich <code>_kontostand</code> verhindert technisch, dass jemand von außen darauf zugreift.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der einfache Unterstrich ist nur eine Konvention („bitte nicht anfassen"), kein technisches Verbot. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Es ist eine Bitte, kein Schloss.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Zwei Unterstriche <code>__pin</code> lösen Name Mangling aus, sodass <code>obj.__pin</code> von außen nicht direkt funktioniert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python benennt das Attribut intern um (z. B. zu <code>_Konto__pin</code>). Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Methode wie <code>auszahlen()</code> kann ungültige Aktionen (z. B. zu hohe Abhebung) ablehnen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau dafür sind Zugriffsmethoden da: prüfen, bevor sie etwas ändern. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Wer das interne Attribut von außen direkt überschreibt, umgeht den Schutz der Methoden.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Direktzugriff ohne Prüfung kann genau die ungültigen Zustände erzeugen, die die Methode verhindern soll. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">In Python sollte man grundsätzlich jedes Attribut privat machen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Nur schützen, was Schutz braucht. Unkritische Attribute wie <code>name</code> dürfen öffentlich bleiben. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Nicht alles muss gekapselt werden.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">(Zusatz) Mit <code>@property</code> kann eine Klasse den Zugriff <code>konto.stand</code> prüfen, obwohl er von außen wie ein normales Attribut aussieht.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das leistet property: Attribut-Schreibweise außen, geprüfter Code innen. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-10/lektion-10.6-polymorphismus/lektion-10.6-polymorphismus.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Polymorphismus</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-10/lektion-10.8-str-und-repr/lektion-10.8-str-und-repr.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">__str__() und __repr__()</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Kapsel-Demonstrator ----------
+  var START = 100;
+  var stand = START;
+  var kpVal = document.getElementById('kpVal');
+  var kpStand = document.getElementById('kpStand');
+  var fbSafe = document.getElementById('kpFbSafe');
+  var fbUnsafe = document.getElementById('kpFbUnsafe');
+
+  function zeige(flash){
+    kpVal.textContent = stand + ' €';
+    kpStand.classList.remove('bad','good');
+    if (stand < 0) kpStand.classList.add('bad');
+    else if (flash) kpStand.classList.add('good');
+    if (flash) setTimeout(function(){ kpStand.classList.remove('good'); }, 700);
+  }
+
+  document.getElementById('kpAuszahlen').addEventListener('click', function(){
+    var b = parseInt(document.getElementById('kpBetrag').value, 10);
+    if (isNaN(b) || b < 0){
+      fbSafe.className = 'kp-fb no'; fbSafe.textContent = 'auszahlen() erwartet einen Betrag ≥ 0.';
+      return;
+    }
+    if (b > stand){
+      fbSafe.className = 'kp-fb no';
+      fbSafe.innerHTML = 'auszahlen(' + b + '): <b>Abgelehnt</b>, nur ' + stand + ' € verfügbar. Der Stand bleibt gültig.';
+    } else {
+      stand -= b;
+      fbSafe.className = 'kp-fb ok';
+      fbSafe.innerHTML = 'auszahlen(' + b + '): ok. Neuer Stand: ' + stand + ' €.';
+      zeige(true);
+    }
+  });
+
+  document.getElementById('kpDirekt').addEventListener('click', function(){
+    var w = parseInt(document.getElementById('kpWert').value, 10);
+    if (isNaN(w)) w = 0;
+    stand = w;
+    zeige(false);
+    if (stand < 0){
+      fbUnsafe.className = 'kp-fb no';
+      fbUnsafe.innerHTML = '_kontostand = ' + w + ': <b>ungültiger Zustand!</b> Der Direktzugriff hat die Regel „nie negativ" umgangen.';
+    } else {
+      fbUnsafe.className = 'kp-fb no';
+      fbUnsafe.innerHTML = '_kontostand = ' + w + ': gesetzt, aber völlig ungeprüft. Niemand hat kontrolliert, ob das erlaubt ist.';
+    }
+  });
+
+  document.getElementById('kpReset').addEventListener('click', function(){
+    stand = START; zeige(false);
+    fbSafe.className = 'kp-fb idle'; fbSafe.textContent = 'Die Methode lehnt zu hohe Beträge ab.';
+    fbUnsafe.className = 'kp-fb idle'; fbUnsafe.textContent = 'Hier wird ohne jede Prüfung überschrieben.';
+  });
+  zeige(false);
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Kapselung": "Ein OOP-Prinzip: Ein Objekt schützt seine internen Daten und erlaubt den Zugriff nur über kontrollierte Methoden. So bleibt sein Zustand immer gültig.",
+    "Zugriffsmethode": "Eine Methode, über die von außen kontrolliert auf die Daten eines Objekts zugegriffen wird, lesend (z. B. stand()) oder verändernd (z. B. auszahlen()), oft mit Prüfung der Eingabe.",
+    "Name Mangling": "Pythons Mechanismus bei zwei führenden Unterstrichen: __pin wird intern zu _Klasse__pin umbenannt, damit es von außen nicht versehentlich überschrieben wird. Eine Hürde, kein echter Schutz.",
+    "Hash": "Ein aus Daten berechneter, fester Code, der sich nicht zurückrechnen lässt (Einbahnstraße). Für Passwörter speichert man nur den Hash; beim Login wird die Eingabe erneut gehasht und mit dem gespeicherten Hash verglichen."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

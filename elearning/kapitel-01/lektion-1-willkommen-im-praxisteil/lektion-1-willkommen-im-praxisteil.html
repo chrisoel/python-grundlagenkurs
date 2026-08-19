@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Einführung: Python-Kurs</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"print(\"Hallo\")"; position:absolute; right:20px; bottom:-8px;
+    font-family:"Courier New",monospace; font-size:1.9rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  .roadmap { display:grid; gap:12px; margin:0 0 22px; }
+  .roadmap-item { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start;
+    padding:14px 18px; background:var(--white); border:1px solid var(--grey-line); border-radius:12px; }
+  .roadmap-num { padding:0 10px; height:32px; border-radius:8px; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem;
+    font-family:"Courier New",monospace; white-space:nowrap; }
+  .roadmap-text strong { display:block; color:var(--navy-dark); margin-bottom:2px; }
+  .roadmap-text span { color:var(--grey-muted); font-size:0.95rem; }
+
+  .lookup { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; font-size:0.95rem; }
+  .lookup strong { color:var(--navy-dark); }
+  .lookup ul { margin:8px 0 0; padding-left:20px; }
+  .lookup li { margin:5px 0; }
+  a.doclink { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-underline-offset:2px; }
+  a.doclink:hover { color:var(--green); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 1 · Einführung</p>
+    <h1>Willkommen im Praxisteil</h1>
+    <p>Die technischen Grundlagen sitzen, jetzt geht es ans Programmieren. Dieses Kapitel klärt, womit und wie wir arbeiten, bevor wir den ersten Code schreiben.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1-willkommen-im-praxisteil.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-1-willkommen-im-praxisteil-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Worum es in diesem Kapitel geht</h2>
+    <p style="margin:0;">Bevor wir mit dem Programmieren starten, schaffen wir eine gemeinsame Ausgangsbasis: Wir richten die Lernumgebung ein, verstehen grob, wie Python im Hintergrund arbeitet, werfen einen Blick auf seine Geschichte, verschaffen uns einen Überblick über den Kursaufbau und klären, wie du den Kurs am besten für dich nutzt, inklusive Prüfungszulassung.</p>
+  </section>
+
+  <h2>Wo wir stehen</h2>
+  <p>In Kapitel 0 ging es um die Grundlagen: wie ein Computer Information als Nullen und Einsen speichert, wie er damit rechnet und warum gerade Python eine gute Wahl ist. Dieses Wissen brauchst du nicht im Detail auswendig, aber es hilft dir, die kommenden praktischen Themen einzuordnen.</p>
+
+  <div class="note">
+    <strong>Ab hier wird es praktisch:</strong> Statt nur zu lesen, wirst du bald selbst Code schreiben und ausführen. Dieses Einführungskapitel sorgt dafür, dass du dafür gut vorbereitet bist und weißt, wie der Kurs funktioniert.
+  </div>
+
+  <h2>Der Weg durch dieses Kapitel</h2>
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <div class="roadmap-num">1.1</div>
+      <div class="roadmap-text"><strong>VS Code als Lernumgebung</strong><span>Womit wir in diesem Kurs arbeiten und wie du Python-Code direkt ausführst.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">1.2</div>
+      <div class="roadmap-text"><strong>Wie Python im Hintergrund funktioniert</strong><span>Vom geschriebenen Code bis zur Ausführung, was zwischen „Enter“ und Ergebnis passiert.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">1.3</div>
+      <div class="roadmap-text"><strong>Geschichte & Versionshistorie</strong><span>Woher Python kommt, wie es sich entwickelt hat und wo es heute steht.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">1.4</div>
+      <div class="roadmap-text"><strong>Crashkurs: Was dich erwartet</strong><span>Ein kompakter Vorausblick auf alle kommenden Kapitel, damit du das große Bild hast.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">1.5</div>
+      <div class="roadmap-text"><strong>Kursziele & Umgang mit KI</strong><span>Für wen der Kurs ist und wie du KI sinnvoll als Werkzeug einsetzt, ohne den Lerneffekt zu verlieren.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">1.6</div>
+      <div class="roadmap-text"><strong>Forum & Prüfungszulassung</strong><span>Wie du Feedback gibst und Fehler meldest, und welche Voraussetzungen für die Prüfung gelten.</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Tipp:</strong> Nimm dir für dieses Kapitel kurz Zeit, auch wenn du es kaum erwarten kannst loszulegen. Wer von Anfang an weiß, wie Umgebung, Kurs und Prüfung funktionieren, kommt danach deutlich entspannter durch die praktischen Lektionen.
+  </div>
+
+  <h2>Zwei Nachschlagewerke für den ganzen Kurs</h2>
+  <div class="lookup">
+    <strong>📖 Zum Nachschlagen und Vertiefen</strong> begleiten dich zwei kostenlose, verlässliche Quellen durch alle Kapitel:
+    <ul>
+      <li><a class="doclink" href="https://docs.python.org/3/" target="_blank" rel="noopener">Offizielle Python-Dokumentation</a>: die maßgebliche Referenz der Python Software Foundation (englisch). Hier ist jede Funktion und jedes Sprachdetail verbindlich beschrieben.</li>
+      <li><a class="doclink" href="https://openbook.rheinwerk-verlag.de/python/" target="_blank" rel="noopener">OpenBook „Python 3 – Das umfassende Handbuch“</a> (Ernesti &amp; Kaiser, Rheinwerk Verlag): ein komplettes deutschsprachiges Lehrbuch, frei online lesbar.</li>
+    </ul>
+    In den Lektionen findest du an passenden Stellen direkte Links in beide Werke. Du musst also nichts davon jetzt lesen, aber du weißt, wo du nachschlagen kannst.
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-00/lektion-0.3.6-das-ziel-python/lektion-0.3.6-das-ziel-python.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Das Ziel: Python</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-01/lektion-1.1-vscode-als-lernumgebung/lektion-1.1-vscode-als-lernumgebung.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">VS Code als Lernumgebung</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+</body>
+</html>

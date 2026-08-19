@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEP 8 Grundlagen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"PEP 8"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .bad { color:var(--red); } .code .good { color:var(--code-builtin); }
+
+  /* PEP-8-Linter */
+  .lt { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .lt-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; display:flex; justify-content:space-between; }
+  .lt-tag { font-size:0.74rem; }
+  .lt-tag.ko { color:var(--red); } .lt-tag.ok { color:#6FCF6A; }
+  .lt-body { padding:18px; }
+  .lt-code { background:var(--code-bg); border-radius:10px; padding:14px 16px; font-family:"Courier New",monospace;
+    font-size:0.85rem; line-height:1.75; color:var(--code-text); white-space:pre; overflow-x:auto; margin-bottom:14px; }
+  .lt-code .k { color:var(--code-keyword); } .lt-code .b { color:var(--code-builtin); }
+  .lt-code .s { color:var(--code-string); } .lt-code .n { color:var(--code-number); } .lt-code .c { color:var(--code-comment); font-style:italic; }
+  .lt-code .bad { color:var(--red); text-decoration:underline wavy var(--red); }
+  .lt-code .fix { color:#6FCF6A; }
+  .lt-code .self { color:var(--amber); }
+  .lt-findings { margin-bottom:14px; }
+  .lt-finding { display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border-radius:8px;
+    background:var(--grey-bg); margin-bottom:8px; font-size:0.84rem; }
+  .lt-finding .ic { flex:0 0 auto; width:20px; height:20px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-size:0.72rem; font-weight:700; color:var(--white); margin-top:1px; }
+  .lt-finding.ko { background:var(--red-soft); } .lt-finding.ko .ic { background:var(--red); }
+  .lt-finding.ok { background:var(--green-soft); } .lt-finding.ok .ic { background:var(--green); }
+  .lt-finding .txt b { color:var(--navy-dark); }
+  .lt-finding code { font-family:"Courier New",monospace; background:rgba(22,41,59,0.07); padding:0 4px; border-radius:4px; font-size:0.9em; }
+  .lt-controls { display:flex; gap:10px; flex-wrap:wrap; }
+  .lt-btn { border:2px solid var(--navy); background:var(--navy); color:var(--white); border-radius:8px;
+    padding:9px 14px; font-family:"Courier New",monospace; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .lt-btn:hover { background:var(--navy-dark); border-color:var(--navy-dark); }
+  .lt-btn:disabled { opacity:0.5; cursor:default; }
+  .lt-btn.ghost { background:var(--white); color:var(--navy); }
+  .lt-btn.ghost:hover { background:var(--grey-bg); }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; }
+  table.cmp code { font-family:"Courier New",monospace; font-size:0.92em; }
+  table.cmp .x { color:#A8333C; } table.cmp .ok { color:#2F6E27; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 11 · Lektion 11.2</p>
+    <h1>PEP 8 Grundlagen</h1>
+    <p>PEP 8 ist der „Knigge" für Python-Code: eine freundliche Empfehlung, wie du sauber und einheitlich schreibst, damit andere und dein Zukunfts-Ich den Code gerne lesen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.2-pep-8-grundlagen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.2-pep-8-grundlagen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was <span class="glossar" data-term="PEP 8">PEP 8</span> ist und warum ein einheitlicher Stil die Zusammenarbeit erleichtert,</li>
+      <li>Leerzeichen rund um Operatoren und nach Kommas richtig setzen,</li>
+      <li>die Zeilenlänge sinnvoll begrenzen und konsequent vier Leerzeichen einrücken,</li>
+      <li>die Benennungskonventionen <span class="glossar" data-term="snake_case">snake_case</span> und <span class="glossar" data-term="PascalCase">PascalCase</span> korrekt anwenden.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung an 11.1:</strong> Dort hast du gelernt, <em>dass</em> Lesbarkeit zählt. PEP 8 ist die konkrete Antwort auf das <em>Wie</em>: ein offizieller Styleguide, an den sich Python-Entwickler weltweit halten. Er ist kein starres Gesetz, sondern eine Empfehlung, damit Code überall gleich vertraut aussieht.
+  </div>
+
+  <h2>1. Luft zum Atmen: Leerzeichen und Zeilenlänge</h2>
+  <p>Code braucht Platz, um zu wirken. Ist alles zusammengequetscht, übersieht man leicht Fehler. PEP 8 empfiehlt Leerzeichen rund um Operatoren und nach Kommas, und Zeilen, die nicht endlos lang werden (Richtwert 79 Zeichen, nach Teamabsprache bis 99, damit zwei Dateien nebeneinander passen):</p>
+
+  <div class="code"><span class="c"># Gequetscht, schwer zu lesen</span>
+<span class="bad">ergebnis=preis*anzahl+steuer-rabatt</span>
+
+<span class="c"># Mit „Luft" um die Operatoren, klar lesbar</span>
+<span class="good">ergebnis = preis * anzahl + steuer - rabatt</span></div>
+
+  <div class="note">
+    <strong>Die 4-Leerzeichen-Regel:</strong> Python nutzt Einrückung, um Blöcke zu definieren (aus 11.1). PEP 8 sagt klar: immer vier Leerzeichen pro Ebene, und niemals Tabulatoren und Leerzeichen mischen, das führt zu fiesen, kaum sichtbaren <code class="inline">IndentationError</code>n.
+  </div>
+
+  <h2>2. Namen mit System: snake_case und PascalCase</h2>
+  <p>Schon an der Schreibweise eines Namens erkennt man in Python, worum es geht. Es gibt zwei zentrale Konventionen:</p>
+  <ul>
+    <li><strong>Variablen und Funktionen:</strong> alles klein, Wörter mit Unterstrichen, <span class="glossar" data-term="snake_case">snake_case</span>, z. B. <code class="inline">berechne_gesamtpreis</code>.</li>
+    <li><strong>Klassen:</strong> jedes Wort groß beginnen, keine Unterstriche, <span class="glossar" data-term="PascalCase">PascalCase</span>, z. B. <code class="inline">BankKonto</code>.</li>
+  </ul>
+
+  <div class="code"><span class="c"># Variable (snake_case)</span>
+benutzer_name = <span class="s">"Mila"</span>
+
+<span class="c"># Funktion (snake_case)</span>
+<span class="k">def</span> <span class="b">sende_nachricht</span>():
+    <span class="k">pass</span>
+
+<span class="c"># Klasse (PascalCase)</span>
+<span class="k">class</span> <span class="b">EmailManager</span>:
+    <span class="k">pass</span></div>
+
+  <div class="note">
+    <strong>Jetzt ergibt es Sinn:</strong> Genau deshalb hießen die Klassen in Kapitel 10 <code class="inline">Hund</code>, <code class="inline">Konto</code> oder <code class="inline">Person</code>, großgeschrieben (PascalCase), während Variablen wie <code class="inline">mein_hund</code> und Methoden wie <code class="inline">einzahlen</code> klein blieben (snake_case).
+  </div>
+
+  <h2>3. Der Style-Prüfer</h2>
+  <p>Hier ist ein Schnipsel mit mehreren PEP-8-Verstößen. Lass den Linter prüfen, was nicht passt, und räum dann auf einen Schlag auf (Abbildung 1):</p>
+
+  <div class="lt">
+    <div class="lt-bar"><span>pep8_linter.ipynb</span><span class="lt-tag" id="ltTag"></span></div>
+    <div class="lt-body">
+      <div class="lt-code" id="ltCode"></div>
+      <div class="lt-findings" id="ltFindings"></div>
+      <div class="lt-controls">
+        <button class="lt-btn" id="ltCheck">Code prüfen ▸</button>
+        <button class="lt-btn ghost" id="ltReset">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver PEP-8-Linter. Sieh, welche Stilverstöße ein Linter im Code findet.</p>
+
+  <h2>4. Die Lesbarkeitstabelle</h2>
+  <table class="cmp">
+      <caption>Tabelle 1: Häufige Lesbarkeitsprobleme mit ungünstiger und PEP-8-konformer Schreibweise.</caption>
+    <thead><tr><th>Problem</th><th>Ungünstig</th><th>Besser (PEP 8)</th></tr></thead>
+    <tbody>
+      <tr><td>Operatoren</td><td><code class="x">a+b*c</code></td><td><code class="ok">a + b * c</code></td></tr>
+      <tr><td>Listen</td><td><code class="x">[1,2,3]</code></td><td><code class="ok">[1, 2, 3]</code></td></tr>
+      <tr><td>Funktionen</td><td><code class="x">def MachWas():</code></td><td><code class="ok">def mach_was():</code></td></tr>
+      <tr><td>Klassen</td><td><code class="x">class email_manager:</code></td><td><code class="ok">class EmailManager:</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="funfact">
+    <strong>Woher der Name?</strong> <code class="inline">PEP</code> steht für „Python Enhancement Proposal", ein nummerierter Vorschlag zur Weiterentwicklung von Python. Die <code class="inline">8</code> ist schlicht die Nummer dieses Vorschlags, der sich dem Stil von Python-Code widmet.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong>Tabulatoren mischen:</strong> Viele Editoren zeigen Tabs und Leerzeichen gleich an. Mischst du sie, gibt es Fehler. Stell den Editor auf „Tabs in Leerzeichen umwandeln".</li>
+      <li><strong>Zu pedantisch sein:</strong> PEP 8 ist eine Hilfe, kein Selbstzweck. Hat eine Zeile mal 82 statt 79 Zeichen, bricht die Welt nicht zusammen, Lesbarkeit steht über der blinden Befolgung von Zahlen.</li>
+      <li><strong>Kryptische Kürzel:</strong> <code class="inline">def f(x, y):</code> ist zwar PEP-8-konform formatiert, sagt aber nichts. <code class="inline">def berechne_flaeche(laenge, breite):</code> ist konform <em>und</em> selbsterklärend.</li>
+      <li><strong>Konvention verwechseln:</strong> snake_case für Variablen/Funktionen, PascalCase für Klassen, nicht durcheinanderbringen.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener">PEP 8, „Style Guide for Python Code“ (das Original in voller Länge)</a></p>
+    <p>&#128214; <a href="https://peps.python.org/pep-0008/#naming-conventions" target="_blank" rel="noopener">PEP 8, Abschnitt „Naming Conventions“ (snake_case, PascalCase & Co.)</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">PEP 8 ist ein offizieller Styleguide, der einheitlichen, lesbaren Python-Code fördert, als Empfehlung, nicht als starres Gesetz.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein gemeinsamer Stil macht Code überall vertraut und erleichtert die Zusammenarbeit. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>ergebnis=preis*anzahl</code> ist nach PEP 8 gut formatiert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">PEP 8 will Leerzeichen um Operatoren: <code>ergebnis = preis * anzahl</code>. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Operatoren brauchen Leerzeichen.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Variablen und Funktionen schreibt man in <code>snake_case</code>, Klassen in <code>PascalCase</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>berechne_preis</code> (Funktion) und <code>BankKonto</code> (Klasse), so unterscheidet PEP 8 die beiden. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Tabulatoren und Leerzeichen darf man beim Einrücken beliebig mischen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das führt zu schwer auffindbaren Fehlern. Bleib konsequent bei vier Leerzeichen. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Nicht mischen.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Wenn eine Zeile statt 79 nun 82 Zeichen hat, ist der Code automatisch schlecht und muss zwingend geändert werden.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">PEP 8 ist eine Hilfe mit Augenmaß, Lesbarkeit steht über der starren Zeichenzahl. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Mit Augenmaß anwenden.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Nach einem Komma in einer Liste gehört ein Leerzeichen: <code>[1, 2, 3]</code> statt <code>[1,2,3]</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Leerzeichen nach dem Komma macht Listen besser lesbar. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-11/lektion-11.1-lesbarer-code/lektion-11.1-lesbarer-code.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Lesbarer Code</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-11/lektion-11.3-typische-anfaengerfehler-vermeiden/lektion-11.3-typische-anfaengerfehler-vermeiden.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Typische Anfängerfehler vermeiden</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- PEP-8-Linter ----------
+  var codeMessy =
+'<span class="k">class</span> <span class="bad">email_manager</span>:\n' +
+'    <span class="k">def</span> <span class="bad">SendeNachricht</span>(<span class="self">self</span><span class="bad">,</span>x<span class="bad">,</span>y):\n' +
+'        <span class="bad">ergebnis=x*y</span>\n' +
+'        <span class="k">return</span> ergebnis';
+  var codeClean =
+'<span class="k">class</span> <span class="fix">EmailManager</span>:\n' +
+'    <span class="k">def</span> <span class="fix">sende_nachricht</span>(<span class="self">self</span><span class="fix">,</span> x<span class="fix">,</span> y):\n' +
+'        <span class="fix">ergebnis = x * y</span>\n' +
+'        <span class="k">return</span> ergebnis';
+
+  var findings = [
+    { t: 'Klassenname <code>email_manager</code> → Klassen gehören in <b>PascalCase</b>: <code>EmailManager</code>.' },
+    { t: 'Funktionsname <code>SendeNachricht</code> → Funktionen in <b>snake_case</b>: <code>sende_nachricht</code>.' },
+    { t: 'Fehlendes Leerzeichen nach den Kommas: <code>(self,x,y)</code> → <code>(self, x, y)</code>.' },
+    { t: 'Keine Leerzeichen um Operatoren: <code>ergebnis=x*y</code> → <code>ergebnis = x * y</code>.' }
+  ];
+
+  var ltCode = document.getElementById('ltCode');
+  var ltFindings = document.getElementById('ltFindings');
+  var ltCheck = document.getElementById('ltCheck');
+  var ltTag = document.getElementById('ltTag');
+  var phase = 0; // 0 messy, 1 geprüft, 2 bereinigt
+
+  function render(){
+    if (phase === 0){
+      ltCode.innerHTML = codeMessy;
+      ltFindings.innerHTML = '';
+      ltTag.textContent = ''; ltTag.className = 'lt-tag';
+      ltCheck.textContent = 'Code prüfen ▸'; ltCheck.disabled = false;
+    } else if (phase === 1){
+      ltCode.innerHTML = codeMessy;
+      ltTag.textContent = findings.length + ' Verstöße'; ltTag.className = 'lt-tag ko';
+      ltFindings.innerHTML = findings.map(function(f){
+        return '<div class="lt-finding ko"><span class="ic">✗</span><span class="txt">'+f.t+'</span></div>';
+      }).join('');
+      ltCheck.textContent = 'Bereinigen ▸'; ltCheck.disabled = false;
+    } else {
+      ltCode.innerHTML = codeClean;
+      ltTag.textContent = 'PEP 8 konform'; ltTag.className = 'lt-tag ok';
+      ltFindings.innerHTML = findings.map(function(f){
+        return '<div class="lt-finding ok"><span class="ic">✓</span><span class="txt">'+f.t+'</span></div>';
+      }).join('');
+      ltCheck.textContent = 'Sauber ✓'; ltCheck.disabled = true;
+    }
+  }
+  ltCheck.addEventListener('click', function(){ if (phase < 2){ phase++; render(); } });
+  document.getElementById('ltReset').addEventListener('click', function(){ phase = 0; render(); });
+  render();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "PEP 8": "Der offizielle Styleguide für Python-Code (PEP = Python Enhancement Proposal, Nr. 8). Empfiehlt einheitliche Formatierung und Benennung, damit Code überall gut lesbar ist. Eine Empfehlung, kein Zwang.",
+    "snake_case": "Schreibweise für Variablen und Funktionen: nur Kleinbuchstaben, Wörter mit Unterstrichen getrennt, z. B. benutzer_name, berechne_gesamtpreis.",
+    "PascalCase": "Schreibweise für Klassennamen: jedes Wort groß beginnen, keine Unterstriche, z. B. BankKonto, EmailManager. Auch UpperCamelCase genannt."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

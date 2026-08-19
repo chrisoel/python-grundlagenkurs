@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polymorphismus</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:".geraeusch()"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .self { color:var(--amber); }
+
+  /* Polymorphie-Schleife */
+  .pl { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .pl-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .pl-body { padding:18px; }
+  .pl-code { background:var(--code-bg); border-radius:10px; padding:13px 16px; font-family:"Courier New",monospace;
+    font-size:0.82rem; line-height:1.7; color:var(--code-text); white-space:pre; margin-bottom:14px; }
+  .pl-code .k { color:var(--code-keyword); } .pl-code .b { color:var(--code-builtin); } .pl-code .c { color:var(--code-comment); font-style:italic; }
+  .pl-code .hl { background:rgba(229,192,123,0.22); border-radius:3px; padding:0 2px; }
+  .pl-list { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  .pl-chip { border:2px solid var(--grey-border); border-radius:8px; padding:6px 12px; font-family:"Courier New",monospace;
+    font-size:0.8rem; font-weight:700; color:var(--navy); background:var(--white); transition:all 0.2s ease; }
+  .pl-chip.active { border-color:var(--green); background:var(--green-soft); color:#2F6E27; box-shadow:0 0 0 3px rgba(78,174,66,0.16); }
+  .pl-chip.done { opacity:0.55; }
+  .pl-chip.err { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .pl-controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  .pl-btn { border:2px solid var(--navy); background:var(--navy); color:var(--white); border-radius:8px;
+    padding:9px 14px; font-family:"Courier New",monospace; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .pl-btn:hover { background:var(--navy-dark); border-color:var(--navy-dark); }
+  .pl-btn.ghost { background:var(--white); color:var(--navy); }
+  .pl-btn.ghost:hover { background:var(--grey-bg); }
+  .pl-toggle { display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--navy-dark); margin-left:auto; cursor:pointer; }
+  .pl-call { font-family:"Courier New",monospace; font-size:0.84rem; color:var(--navy-dark); background:var(--grey-bg);
+    border-radius:8px; padding:9px 12px; margin-bottom:12px; min-height:40px; }
+  .pl-call .var { color:var(--green); font-weight:700; }
+  .pl-console { background:#0F1A24; border-radius:8px; padding:11px 14px; font-family:"Courier New",monospace;
+    font-size:0.82rem; line-height:1.75; color:#6FCF6A; min-height:60px; white-space:pre-wrap; }
+  .pl-console .who { color:var(--slate); }
+  .pl-console .err { color:var(--red); }
+  .pl-console .muted { color:var(--code-comment); }
+  .pl-take { margin-top:12px; padding:10px 14px; border-radius:8px; background:var(--green-soft);
+    border:1px solid var(--green); color:#2F6E27; font-size:0.84rem; display:none; }
+  .pl-take.show { display:block; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 10 · Lektion 10.6</p>
+    <h1>Polymorphismus</h1>
+    <p>Derselbe Befehl, viele Reaktionen: Du rufst bei jedem Objekt dieselbe Methode auf, und jedes weiß selbst am besten, wie es sie ausführt.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.6-polymorphismus.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.6-polymorphismus-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>die Grundidee des <span class="glossar" data-term="Polymorphismus">Polymorphismus</span> in eigenen Worten erklären,</li>
+      <li>begründen, warum eine gemeinsame <span class="glossar" data-term="Schnittstelle">Schnittstelle</span> (gleiche Methodennamen) den Code vereinfacht,</li>
+      <li>erkennen, wie Python über <span class="glossar" data-term="Duck-Typing">Duck-Typing</span> entscheidet, ob ein Objekt eine Aufgabe erfüllen kann,</li>
+      <li>Vererbung und Polymorphismus im Zusammenspiel anwenden.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung an 10.5:</strong> Dort hat <code class="inline">Katze</code> die Methode <code class="inline">vorstellen()</code> überschrieben. Wenn nun <em>mehrere</em> Klassen eine Methode mit demselben Namen haben und du sie alle gleich aufrufst, jedes Objekt aber anders reagiert, genau das ist Polymorphismus.
+  </div>
+
+  <h2>1. Ein Befehl, viele Reaktionen</h2>
+  <p>Gibst du das Kommando „Sprich!", bellt ein Hund, miaut eine Katze, muht eine Kuh. Derselbe Befehl, jeweils typische Reaktion. In Code: Wenn verschiedene Klassen eine Methode mit exakt demselben Namen besitzen, kannst du sie in einer Schleife völlig gleich behandeln, das Objekt kümmert sich um die richtige Umsetzung.</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Hund</span>:
+    <span class="k">def</span> geraeusch(<span class="self">self</span>):
+        <span class="b">print</span>(<span class="s">"Wuff!"</span>)
+
+<span class="k">class</span> <span class="b">Katze</span>:
+    <span class="k">def</span> geraeusch(<span class="self">self</span>):
+        <span class="b">print</span>(<span class="s">"Miau!"</span>)
+
+tiere = [<span class="b">Hund</span>(), <span class="b">Katze</span>()]
+<span class="k">for</span> tier <span class="k">in</span> tiere:
+    tier.geraeusch()    <span class="c"># gleicher Aufruf, je Objekt andere Ausgabe</span></div>
+
+  <p>Spiel die Schleife durch. Bei jedem Schritt ist <code class="inline">tier.geraeusch()</code> exakt derselbe Aufruf, nur das Objekt dahinter wechselt (Abbildung 1):</p>
+
+  <div class="pl">
+    <div class="pl-bar">polymorphie_schleife.ipynb</div>
+    <div class="pl-body">
+      <div class="pl-code"><span class="k">for</span> tier <span class="k">in</span> tiere:
+    <span class="hl">tier.geraeusch()</span></div>
+
+      <div class="pl-list" id="plList"></div>
+
+      <div class="pl-controls">
+        <button class="pl-btn" id="plStep">Schleife starten ▸</button>
+        <button class="pl-btn ghost" id="plReset">Zurücksetzen</button>
+        <label class="pl-toggle"><input type="checkbox" id="plStone"> Stein ins Array legen (kann kein Geräusch)</label>
+      </div>
+
+      <div class="pl-call" id="plCall"><span class="muted">Noch nicht gestartet.</span></div>
+      <div class="pl-console" id="plConsole"><span class="muted"># Ausgabe der Schleife</span></div>
+      <div class="pl-take" id="plTake"></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktive Polymorphie-Schleife. Ruf dieselbe Methode bei verschiedenen Objekten auf und sieh die unterschiedlichen Reaktionen.</p>
+
+  <div class="note">
+    <strong>Duck-Typing:</strong> Python folgt dem Prinzip „Wenn etwas wie eine Ente läuft und quakt, ist es eine Ente." Für Python zählt nicht, von welcher Klasse ein Objekt abstammt, sondern nur, ob es die gebrauchte Methode (<code class="inline">geraeusch()</code>) besitzt. Deshalb mussten <code class="inline">Hund</code> und <code class="inline">Katze</code> oben gar nicht von einer gemeinsamen Basisklasse erben.
+  </div>
+
+  <h2>2. Polymorphismus, den du längst nutzt: das <code style="font-size:0.85em">+</code></h2>
+  <p>Du nutzt Polymorphismus wahrscheinlich schon die ganze Zeit. Das beste Beispiel ist der <code class="inline">+</code>-Operator: Dieselbe Schnittstelle verhält sich je nach Objekt völlig anders.</p>
+
+  <div class="code"><span class="b">print</span>(<span class="n">1</span> + <span class="n">2</span>)              <span class="c"># 3           , Addition (aus 2.5.1)</span>
+<span class="b">print</span>(<span class="s">"Hallo "</span> + <span class="s">"Welt"</span>)   <span class="c"># Hallo Welt  , Verkettung (aus 2.4.4)</span></div>
+
+  <p>Das Pluszeichen bleibt gleich, aber die Reaktion passt sich dem Datentyp an: bei Zahlen rechnen, bei Strings aneinanderhängen. Genau diese „Vielgestaltigkeit" steckt hinter dem Begriff.</p>
+
+  <h2>3. Praxis: ein Hauptprogramm, viele Kontotypen</h2>
+  <p>Ein Bankprogramm kennt Girokonten und anonyme Nummernkonten. Beide haben eine Methode <code class="inline">zeige()</code>. Das Hauptprogramm muss gar nicht wissen, welches Konto es vor sich hat, es ruft einfach <code class="inline">zeige()</code> auf, und jedes Konto präsentiert sich nach seiner eigenen Regel:</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Girokonto</span>:
+    <span class="k">def</span> zeige(<span class="self">self</span>):
+        <span class="b">print</span>(<span class="s">"Inhaber: Max Mustermann | Stand: 500€"</span>)
+
+<span class="k">class</span> <span class="b">Nummernkonto</span>:
+    <span class="k">def</span> zeige(<span class="self">self</span>):
+        <span class="b">print</span>(<span class="s">"ID: 8827-X | Stand: 10.000€"</span>)
+
+konten = [<span class="b">Girokonto</span>(), <span class="b">Nummernkonto</span>()]
+<span class="k">for</span> k <span class="k">in</span> konten:
+    k.zeige()           <span class="c"># jedes Konto zeigt sich auf seine Art</span></div>
+
+  <div class="funfact">
+    <strong>In Python reicht oft die Methode allein:</strong> In manchen Sprachen brauchst du zwingend Vererbung für Polymorphismus. Python ist dank Duck-Typing lockerer, es genügt, dass die gleiche Methode existiert. Die Kombination mit Vererbung (10.5) ist trotzdem oft sauberer, weil sie die gemeinsame Schnittstelle an einer Stelle festschreibt.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong>„Gleicher Name = gleiche Aktion":</strong> Genau das Gegenteil. Beim Polymorphismus ist nur der <em>Methodenname</em> gleich, die Aktion darf (und soll) sich unterscheiden.</li>
+      <li><strong>Namen raten:</strong> Die einheitliche Schleife funktioniert nur, wenn alle Klassen die Methode exakt gleich nennen. Heißt die eine <code class="inline">geraeusch()</code> und die andere <code class="inline">mache_sound()</code>, klappt es nicht.</li>
+      <li><strong>Objekte überfordern:</strong> Erwarte nur, was die gemeinsame Schnittstelle verspricht. Rufst du in der Tierschleife plötzlich <code class="inline">tier.fliegen()</code> auf, bricht der Hund mit einem Fehler ab.</li>
+      <li><strong>Vererbung für Pflicht halten:</strong> In Python ist sie für Polymorphismus nicht zwingend, die Methode muss nur da sein (Duck-Typing).</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/classes.html#inheritance" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, Abschnitt 9.5 „Inheritance“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/21_006.html#u21.6" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 21.6 „Objektphilosophie“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Polymorphismus bedeutet: derselbe Methodenname, aber je nach Objekt unterschiedliches Verhalten.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">„Vielgestaltigkeit": gleicher Aufruf, passende Reaktion je Objekt. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Weil <code>Hund</code> und <code>Katze</code> beide <code>geraeusch()</code> haben, kann eine Schleife sie einheitlich mit <code>tier.geraeusch()</code> behandeln.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die gemeinsame Schnittstelle (gleicher Methodenname) macht genau das möglich. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Damit Polymorphismus in Python funktioniert, müssen die Klassen zwingend von einer gemeinsamen Basisklasse erben.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Dank Duck-Typing genügt es, dass die gleiche Methode existiert, Vererbung ist nicht Pflicht. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Duck-Typing prüft nur, ob die Methode da ist.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der <code>+</code>-Operator ist polymorph: bei Zahlen addiert er, bei Strings verkettet er.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>1 + 2</code> ergibt 3, <code>"Hallo " + "Welt"</code> ergibt „Hallo Welt", gleiche Schnittstelle, andere Wirkung. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Es spielt keine Rolle, ob die Methode in einer Klasse <code>geraeusch()</code> und in der anderen <code>mache_sound()</code> heißt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die einheitliche Behandlung verlangt exakt gleiche Methodennamen. Verschiedene Namen brechen die Schleife. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Die Namen müssen übereinstimmen.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Du darfst von jedem Objekt in der Schleife jede beliebige Methode erwarten, auch wenn sie die Klasse gar nicht hat.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Nur was die gemeinsame Schnittstelle verspricht. <code>tier.fliegen()</code> auf einem Hund führt zu einem Fehler. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Sonst gibt es einen AttributeError.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-10/lektion-10.5-vererbung/lektion-10.5-vererbung.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Vererbung</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-10/lektion-10.7-kapselung/lektion-10.7-kapselung.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Kapselung</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Polymorphie-Schleife ----------
+  var tiere = [
+    { name:'Hund',  sound:'Wuff!' },
+    { name:'Katze', sound:'Miau!' },
+    { name:'Kuh',   sound:'Muh!'  },
+    { name:'Ente',  sound:'Quak!' }
+  ];
+  var stein = { name:'Stein', sound:null };
+
+  var plList = document.getElementById('plList');
+  var plStep = document.getElementById('plStep');
+  var plReset = document.getElementById('plReset');
+  var plStone = document.getElementById('plStone');
+  var plCall = document.getElementById('plCall');
+  var plConsole = document.getElementById('plConsole');
+  var plTake = document.getElementById('plTake');
+
+  var liste = [], idx = -1, crashed = false;
+
+  function baueListe(){
+    liste = tiere.slice();
+    if (plStone.checked) liste.push(stein);
+  }
+  function renderChips(){
+    plList.innerHTML = 'tiere = [ ' + liste.map(function(t, i){
+      var cls = 'pl-chip';
+      if (crashed && i === idx) cls += ' err';
+      else if (i === idx) cls += ' active';
+      else if (i < idx) cls += ' done';
+      return '<span class="'+cls+'">'+t.name+'()</span>';
+    }).join(' ') + ' ]';
+  }
+  function reset(){
+    baueListe(); idx = -1; crashed = false;
+    renderChips();
+    plStep.textContent = 'Schleife starten ▸';
+    plStep.disabled = false;
+    plStone.disabled = false;
+    plCall.innerHTML = '<span class="muted">Noch nicht gestartet.</span>';
+    plConsole.innerHTML = '<span class="muted"># Ausgabe der Schleife</span>';
+    plTake.classList.remove('show');
+  }
+  function appendConsole(html){
+    if (plConsole.querySelector('.muted') && plConsole.children.length <= 1 && plConsole.textContent.indexOf('#') === 0) {
+      plConsole.innerHTML = '';
+    }
+    plConsole.innerHTML += (plConsole.innerHTML ? '\n' : '') + html;
+  }
+
+  plStep.addEventListener('click', function(){
+    if (idx === -1) { plConsole.innerHTML = ''; plStone.disabled = true; }
+    idx++;
+    if (idx >= liste.length){
+      renderChips();
+      plCall.innerHTML = '<span class="muted">Schleife beendet.</span>';
+      plStep.textContent = 'Fertig ✓'; plStep.disabled = true;
+      plTake.classList.add('show');
+      plTake.textContent = 'Ein einziger Aufruf tier.geraeusch(), aber so viele Reaktionen, wie es Objekte gibt. Jedes Objekt entscheidet selbst.';
+      return;
+    }
+    var t = liste[idx];
+    renderChips();
+    plCall.innerHTML = 'tier = <span class="var">'+t.name+'()</span>   →   tier.geraeusch()';
+    plStep.textContent = 'Nächster Schritt ▸';
+    if (t.sound === null){
+      crashed = true;
+      renderChips();
+      appendConsole('<span class="err">AttributeError: \''+t.name+'\' object has no attribute \'geraeusch\'</span>\n<span class="muted"># die Schleife bricht hier ab</span>');
+      plCall.innerHTML = 'tier = <span class="var">'+t.name+'()</span>   →   tier.geraeusch()  ✗';
+      plStep.textContent = 'Fertig ✗'; plStep.disabled = true;
+      plTake.classList.add('show');
+      plTake.style.background = '#FBEAEB'; plTake.style.borderColor = '#E06C75'; plTake.style.color = '#A8333C';
+      plTake.textContent = 'Der Stein hat keine geraeusch()-Methode. Polymorphismus trägt nur so weit, wie die gemeinsame Schnittstelle reicht (Duck-Typing).';
+      return;
+    }
+    appendConsole('<span class="who"># '+t.name+':</span> '+t.sound);
+  });
+  plReset.addEventListener('click', function(){
+    plTake.style.background = ''; plTake.style.borderColor = ''; plTake.style.color = '';
+    reset();
+  });
+  plStone.addEventListener('change', reset);
+  reset();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Polymorphismus": "Griechisch für 'Vielgestaltigkeit'. Verschiedene Objekte reagieren auf denselben Methodenaufruf jeweils auf ihre eigene Weise. Gleicher Name, passendes Verhalten je Objekt.",
+    "Schnittstelle": "Die Menge der Methoden(namen), die ein Objekt nach außen anbietet. Teilen mehrere Klassen dieselbe Schnittstelle (z. B. alle ein geraeusch()), lassen sie sich einheitlich behandeln.",
+    "Duck-Typing": "Pythons Grundsatz: Nicht die Klasse eines Objekts zählt, sondern ob es die benötigte Methode besitzt. 'Quakt es wie eine Ente, ist es eine Ente.' Deshalb ist für Polymorphismus keine Vererbung nötig."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

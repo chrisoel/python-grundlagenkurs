@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>enumerate() in Python</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"enumerate()"; position:absolute; right:14px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .out { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* enumerate-Visualisierer */
+  .enu { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .enu-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .enu-body { padding:18px; }
+  .enu-toggle { display:flex; gap:8px; justify-content:center; align-items:center; margin-bottom:14px; }
+  .enu-toggle span { font-size:0.85rem; color:var(--grey-muted); font-family:"Courier New",monospace; }
+  .enu-toggle button { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:6px 13px;
+    font-family:"Courier New",monospace; font-size:0.82rem; font-weight:700; color:var(--navy); cursor:pointer; }
+  .enu-toggle button.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .enu-list { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .enu-cell { min-width:84px; padding:10px 6px; border:2px solid var(--grey-border); border-radius:8px; text-align:center;
+    font-family:"Courier New",monospace; background:var(--white); transition:all 0.2s ease; }
+  .enu-cell .pos { font-size:0.7rem; color:var(--grey-muted); }
+  .enu-cell .w { font-weight:700; color:var(--navy-dark); font-size:0.9rem; }
+  .enu-cell.done { opacity:0.4; }
+  .enu-cell.current { border-color:var(--green); background:var(--green-soft); transform:translateY(-3px); }
+  .enu-cell.current .w { color:#2F6E27; }
+  .enu-tuple { text-align:center; font-family:"Courier New",monospace; font-size:0.95rem; margin-bottom:10px; min-height:24px; }
+  .enu-tuple .pkg { background:#FBF3E0; color:#8A6D2F; padding:3px 10px; border-radius:6px; font-weight:700; }
+  .enu-tuple .arrow { color:var(--slate); margin:0 8px; }
+  .enu-tuple .unpack b { background:var(--grey-bg); padding:2px 8px; border-radius:5px; color:var(--navy-dark); }
+  .enu-ctrl { display:flex; gap:10px; justify-content:center; margin-bottom:14px; }
+  .enu-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
+  .enu-ctrl .next { background:var(--green); color:var(--white); } .enu-ctrl .next:hover { background:#429537; }
+  .enu-ctrl .next:disabled { opacity:0.4; cursor:default; }
+  .enu-ctrl .reset { background:var(--grey-bg); color:var(--navy); }
+  .enu-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.88rem; min-height:48px; }
+  .enu-out .lbl { color:var(--slate); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; display:block; }
+  .enu-out pre { margin:0; white-space:pre-wrap; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* Zum Nachschlagen (Quellen-Box) */
+  .resources { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:18px 22px; margin:44px 0 22px; }
+  .resources h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy-dark); }
+  .resources > p { margin:0 0 12px; font-size:0.92rem; color:var(--grey-muted); }
+  .resources ul { margin:0; padding-left:20px; }
+  .resources li { margin:7px 0; font-size:0.95rem; }
+  .resources a { color:var(--navy); font-weight:600; }
+  .resources a:hover { color:var(--green); }
+  .resources .res-note { margin:12px 0 0; font-size:0.85rem; color:var(--grey-muted); font-style:italic; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 3 · Lektion 3.3.1.2</p>
+    <h1>enumerate(), Index und Wert zugleich</h1>
+    <p>Beim Durchlaufen einer Liste gleichzeitig wissen, an welcher Position du bist, ohne selbst mitzuzählen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.3.1.2-enumerate-index-und-wert-zugleich.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-3.3.1.2-enumerate-index-und-wert-zugleich-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, warum <code class="inline">enumerate()</code> die manuelle Zählvariable ersetzt,</li>
+      <li>mit <span class="glossar" data-term="Unpacking">Unpacking</span> Index und Wert gleichzeitig auslesen,</li>
+      <li>mit dem <code class="inline">start</code>-Parameter menschenfreundlich ab 1 nummerieren,</li>
+      <li>typische Index-Fehler durch <code class="inline">enumerate()</code> vermeiden,</li>
+      <li>verstehen, dass <code class="inline">enumerate()</code> mit jedem <span class="glossar" data-term="Iterable">Iterable</span> arbeitet (Liste, String, Tupel …).</li>
+    </ul>
+  </section>
+
+  <h2>Das Problem: Wo bin ich gerade?</h2>
+  <p>Eine for-Schleife liefert dir die Werte, aber nicht die Position. Ohne <code class="inline">enumerate()</code> müsstest du eine eigene Zählvariable mitschleppen und selbst hochzählen:</p>
+  <div class="code">aufgaben = [<span class="s">"Einkaufen"</span>, <span class="s">"Lernen"</span>, <span class="s">"Sport"</span>]
+nummer = <span class="n">0</span>                <span class="c"># selbst anfangen zu zählen</span>
+<span class="k">for</span> aufgabe <span class="k">in</span> aufgaben:
+    <span class="b">print</span>(nummer, aufgabe)
+    nummer += <span class="n">1</span>          <span class="c"># bloß nicht das Hochzählen vergessen!</span></div>
+  <p>Das ist fehleranfällig. Eleganter und sicherer geht es so:</p>
+  <div class="code"><span class="k">for</span> index, aufgabe <span class="k">in</span> <span class="b">enumerate</span>(aufgaben):
+    <span class="b">print</span>(f<span class="s">"Position </span>{index}<span class="s">: </span>{aufgabe}<span class="s">"</span>)</div>
+  <div class="callout">
+    <strong>Im Vergleich zu range(len()):</strong> In 3.3.1.1 hast du <code class="inline">range(len(liste))</code> gesehen, um über Indizes zu laufen. <code class="inline">enumerate()</code> ist dafür die schönere Lösung, weil du Index <em>und</em> Wert in einem Schritt bekommst, ohne <code class="inline">liste[i]</code>.
+  </div>
+
+  <h2>Wie funktioniert das? Tupel + Unpacking</h2>
+  <p><code class="inline">enumerate()</code> verpackt jedes Element in ein kleines <span class="glossar" data-term="Tupel">Tupel</span> aus Position und Wert: <code class="inline">(0, "Einkaufen")</code>. In der Schleife teilst du dieses Paket per <span class="glossar" data-term="Unpacking">Unpacking</span> (kennst du aus 3.2.3) direkt in zwei Variablen auf. Klick dich durch (Abbildung 1):</p>
+
+  <div class="enu">
+    <div class="enu-bar">enumerate_demo.ipynb</div>
+    <div class="enu-body">
+      <div class="enu-toggle">
+        <span>start =</span>
+        <button class="active" data-start="0">0 (Standard)</button>
+        <button data-start="1">1 (für Menschen)</button>
+      </div>
+      <div class="enu-list" id="enuList"></div>
+      <div class="enu-tuple" id="enuTuple"></div>
+      <div class="enu-ctrl">
+        <button class="next" id="enuNext">Nächster Durchlauf →</button>
+        <button class="reset" id="enuReset">Zurücksetzen</button>
+      </div>
+      <div class="enu-out"><span class="lbl">Ausgabe</span><pre id="enuOut"></pre></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktive enumerate()-Demo. Sieh, wie du Index und Wert gleichzeitig aus einer Sequenz erhältst.</p>
+
+  <h2>Nummerierung für Menschen: der start-Parameter</h2>
+  <p>Computer zählen ab 0, Menschen lesen Listen lieber ab 1. Statt umständlich <code class="inline">index + 1</code> zu rechnen, gibst du <code class="inline">enumerate()</code> einfach einen Startwert mit:</p>
+  <div class="code">gerichte = [<span class="s">"Pizza"</span>, <span class="s">"Pasta"</span>, <span class="s">"Salat"</span>]
+<span class="k">for</span> nummer, gericht <span class="k">in</span> <span class="b">enumerate</span>(gerichte, start=<span class="n">1</span>):
+    <span class="b">print</span>(f<span class="s">"</span>{nummer}<span class="s">. </span>{gericht}<span class="s">"</span>)
+<span class="c"># 1. Pizza / 2. Pasta / 3. Salat</span></div>
+  <div class="note">
+    <strong>Sicherheits-Vorteil:</strong> Anders als beim manuellen <code class="inline">liste[i]</code> kann <code class="inline">enumerate()</code> keinen <code class="inline">IndexError</code> auslösen. Es orientiert sich exakt am Umfang der Sammlung und endet automatisch nach dem letzten Element.
+  </div>
+
+  <h2>Funktioniert mit jedem Iterable</h2>
+  <p><code class="inline">enumerate()</code> ist nicht auf Listen beschränkt. Es nimmt jedes <span class="glossar" data-term="Iterable">Iterable</span> entgegen, also alles, was sich Element für Element durchlaufen lässt. Ein String wird so zum Beispiel Zeichen für Zeichen nummeriert:</p>
+  <div class="code">wort = <span class="s">"Hi"</span>
+<span class="k">for</span> index, zeichen <span class="k">in</span> <span class="b">enumerate</span>(wort, start=<span class="n">1</span>):
+    <span class="b">print</span>(index, zeichen)   <span class="c"># 1 H, 2 i</span></div>
+  <div class="callout">
+    <strong>Was ist ein Iterable?</strong> Das ist jedes Objekt, das eine for-Schleife Element für Element durchlaufen kann: Listen, Strings, Tupel, Sets, Dictionaries und auch <code class="inline">range()</code>. Auf Deutsch sagt man auch „iterierbares Objekt". <code class="inline">enumerate()</code> verträgt sie alle und hängt an jedes Element seinen Zähler.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Reihenfolge vertauscht:</strong> Es ist immer <code class="inline">(index, wert)</code>. Schreibst du <code class="inline">for wert, index in ...</code>, wird dein „wert“ plötzlich die Zahl 0.</li>
+      <li><strong>Start 0 vergessen:</strong> Ohne <code class="inline">start=1</code> beginnt die Nummerierung bei 0. Für Menüs <code class="inline">start=1</code> setzen.</li>
+      <li><strong>Klammern vergessen:</strong> <code class="inline">enumerate</code> ist eine Funktion, die Liste gehört in runde Klammern: <code class="inline">enumerate(liste)</code>.</li>
+    </ul>
+  </div>
+
+  <h2>zip: mehrere Listen im Gleichschritt</h2>
+  <p><code class="inline">enumerate</code> liefert dir Index und Wert aus einer Liste. Ganz ähnlich hilft die eingebaute Funktion <code class="inline">zip</code>, wenn du zwei Listen gleichzeitig durchlaufen willst, deren Einträge zusammengehören:</p>
+
+  <div class="code">namen = [<span class="s">"Anna"</span>, <span class="s">"Ben"</span>, <span class="s">"Cem"</span>]
+punkte = [<span class="n">72</span>, <span class="n">45</span>, <span class="n">88</span>]
+
+<span class="k">for</span> name, punktzahl <span class="k">in</span> <span class="b">zip</span>(namen, punkte):
+    <span class="b">print</span>(name, <span class="s">"hat"</span>, punktzahl, <span class="s">"Punkte"</span>)
+<span class="out">Anna hat 72 Punkte
+Ben hat 45 Punkte
+Cem hat 88 Punkte</span></div>
+
+  <p><code class="inline">zip</code> nimmt aus jeder Liste das jeweils nächste Element und packt sie paarweise zusammen, wie die Zähne eines Reißverschlusses (daher der Name). Genau wie bei <code class="inline">enumerate</code> entpackst du die Paare direkt im Schleifenkopf in zwei Variablen.</p>
+
+  <div class="note">
+    <strong>Merke:</strong> Sind die Listen unterschiedlich lang, stoppt <code class="inline">zip</code> am Ende der kürzesten Liste. Überzählige Einträge der längeren Liste werden stillschweigend ignoriert. Praktisch zu wissen ist auch die verwandte Funktion <code class="inline">reversed(liste)</code>, mit der du eine Liste rückwärts durchläufst.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/functions.html#enumerate" target="_blank" rel="noopener">Python-Dokumentation: enumerate() (Built-in Functions)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/datastructures.html#looping-techniques" target="_blank" rel="noopener">Python-Dokumentation: Looping Techniques (Tutorial)</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>enumerate()</code> liefert bei jedem Durchlauf gleichzeitig die Position (Index) und den Wert.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist der Sinn von <code>enumerate()</code>. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Die Reihenfolge beim Auslesen ist <code>(index, wert)</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Erst der Index, dann der Wert. Vertauscht man sie, gibt es verwirrende Ergebnisse. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Standardmäßig beginnt <code>enumerate()</code> die Zählung bei 1.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Standardstart ist 0; für 1 nutzt man <code>start=1</code>. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Der Standard ist 0.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>enumerate(liste, start=1)</code> beginnt die Nummerierung bei 1.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der <code>start</code>-Parameter legt den ersten Zählwert fest. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>enumerate()</code> verpackt jedes Element als Tupel aus Index und Wert, das per Unpacking in zwei Variablen aufgeteilt wird.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das Paket <code>(index, wert)</code> wird per Unpacking aufgeteilt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Auch über einen String kann man mit <code>enumerate()</code> laufen, weil ein String ein Iterable ist.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Strings, Tupel, Sets und Dictionaries sind ebenfalls Iterables. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Wenn die übergebenen Listen unterschiedlich lang sind, stoppt <code class="inline">zip</code> am Ende der kürzesten Liste.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        <code class="inline">zip</code> bildet nur so viele Paare, wie die kürzeste Liste Elemente hat. Überzählige Einträge der längeren Liste fallen weg. Die richtige Antwort ist „Wahr“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. <code class="inline">zip</code> richtet sich nach der kürzesten Liste.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-03/lektion-3.3.1.1-range-der-zahlen-generator/lektion-3.3.1.1-range-der-zahlen-generator.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">range(), der Zahlen-Generator</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-03/lektion-3.3.2-die-while-schleife/lektion-3.3.2-die-while-schleife.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Die while-Schleife</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- enumerate-Visualisierer ----------
+  var werte = ["Einkaufen", "Lernen", "Sport"];
+  var startVal = 0, step = -1;
+  var enuList = document.getElementById('enuList'), enuTuple = document.getElementById('enuTuple');
+  var enuOut = document.getElementById('enuOut'), enuNext = document.getElementById('enuNext');
+
+  function buildCells() {
+    enuList.innerHTML = werte.map(function (w, i) {
+      return '<div class="enu-cell" data-i="' + i + '"><div class="pos">index ' + (startVal + i) + '</div><div class="w">"' + w + '"</div></div>';
+    }).join('');
+  }
+  function render() {
+    var cells = enuList.querySelectorAll('.enu-cell');
+    cells.forEach(function (c) {
+      var i = +c.dataset.i;
+      c.classList.remove('current','done');
+      if (i < step) c.classList.add('done');
+      else if (i === step) c.classList.add('current');
+    });
+    if (step === -1) {
+      enuTuple.innerHTML = '';
+      enuOut.textContent = '';
+      enuNext.disabled = false;
+    } else if (step < werte.length) {
+      var idx = startVal + step;
+      enuTuple.innerHTML = '<span class="pkg">(' + idx + ', "' + werte[step] + '")</span><span class="arrow">→ Unpacking →</span><span class="unpack">index=<b>' + idx + '</b> , wert=<b>"' + werte[step] + '"</b></span>';
+      var lines = werte.slice(0, step + 1).map(function (w, i) { return 'Position ' + (startVal + i) + ': ' + w; });
+      enuOut.textContent = lines.join('\n');
+      enuNext.disabled = false;
+    } else {
+      enuTuple.innerHTML = '<span style="color:var(--grey-muted); font-size:0.85rem;">Liste zu Ende, Schleife beendet.</span>';
+      enuNext.disabled = true;
+    }
+  }
+  enuNext.addEventListener('click', function () { if (step < werte.length) { step++; render(); } });
+  document.getElementById('enuReset').addEventListener('click', function () { step = -1; render(); });
+  document.querySelectorAll('.enu-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.enu-toggle button').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active'); startVal = +b.dataset.start; step = -1; buildCells(); render();
+    });
+  });
+  buildCells(); render();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Unpacking": "Das Aufteilen eines Tupels (oder einer Liste) auf mehrere Variablen, z. B. index, wert = (0, \"Einkaufen\"). Kennst du aus 3.2.3.",
+    "Tupel": "Eine geordnete, unveränderbare Sammlung. enumerate() liefert pro Durchlauf ein Tupel aus (Index, Wert).",
+    "Iterable": "Ein iterierbares Objekt: alles, was sich Element für Element durchlaufen lässt, z. B. Listen, Strings, Tupel, Sets, Dictionaries und range(). for-Schleifen und enumerate() arbeiten mit jedem Iterable."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

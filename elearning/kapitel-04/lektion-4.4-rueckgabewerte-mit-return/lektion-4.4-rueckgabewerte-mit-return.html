@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rückgabewerte mit return</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"return"; position:absolute; right:30px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.8rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* print-vs-return Vergleicher */
+  .pr { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .pr-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .pr-grid { display:grid; grid-template-columns:1fr 1fr; }
+  .pr-col { padding:0; }
+  .pr-col.l { border-right:1px solid var(--grey-line); }
+  .pr-col .head { font-size:0.82rem; font-weight:700; padding:8px 12px; color:var(--white); text-align:center; font-family:"Courier New",monospace; }
+  .pr-col.l .head { background:var(--slate); } .pr-col.r .head { background:var(--green); }
+  .pr-col .body { background:var(--code-bg); color:var(--code-text); font-family:"Courier New",monospace;
+    font-size:0.8rem; padding:12px; line-height:1.6; white-space:pre; min-height:110px; }
+  .pr-col .body .k { color:var(--code-keyword); } .pr-col .body .b { color:var(--code-builtin); } .pr-col .body .c { color:var(--code-comment); font-style:italic; }
+  .pr-step { padding:12px 16px; }
+  .pr-step button { width:100%; border:none; border-radius:8px; padding:9px; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; background:var(--navy); color:var(--white); }
+  .pr-step button:hover { background:var(--navy-dark); }
+  .pr-out { display:grid; grid-template-columns:1fr 1fr; }
+  .pr-out .cell { padding:12px 14px; font-family:"Courier New",monospace; font-size:0.82rem; min-height:80px; border-top:1px solid var(--grey-line); }
+  .pr-out .cell.l { border-right:1px solid var(--grey-line); }
+  .pr-out .cell .lbl { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--grey-muted); display:block; margin-bottom:6px; }
+  .pr-out .ok { color:#2F6E27; } .pr-out .none { color:var(--slate); } .pr-out .err { color:#A8333C; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 4 · Lektion 4.4</p>
+    <h1>Rückgabewerte mit return</h1>
+    <p>Eine Funktion soll nicht nur etwas tun, sondern ein Ergebnis zurückliefern, damit du damit weiterrechnen, es einer Variablen zuweisen oder weitergeben kannst.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.4-rueckgabewerte-mit-return.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.4-rueckgabewerte-mit-return-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, wie <code class="inline">return</code> ein Ergebnis nach außen liefert,</li>
+      <li>den fundamentalen Unterschied zwischen <code class="inline">print()</code> und <code class="inline">return</code> beschreiben,</li>
+      <li>begründen, warum eine Funktion ohne <code class="inline">return</code> <code class="inline">None</code> zurückgibt,</li>
+      <li>mehrere Werte zurückgeben und per <span class="glossar" data-term="Unpacking">Unpacking</span> aufteilen.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Eine Metapher:</strong> Schickst du einen Boten Pizza holen, reicht es nicht, wenn er zurückkommt und sagt „Die Pizza ist fertig!“. Du willst die Pizza in der Hand haben. <code class="inline">print()</code> ist die Ansage, <code class="inline">return</code> die Übergabe.
+  </div>
+
+  <h2>1. Wie return funktioniert</h2>
+  <p>Eine Funktion mit <code class="inline">return</code> berechnet etwas und schickt das Resultat nach draußen, an die Stelle, an der sie aufgerufen wurde. Du kannst dir vorstellen, dass der Aufruf danach <em>durch den Rückgabewert ersetzt</em> wird:</p>
+  <div class="code"><span class="k">def</span> <span class="b">addiere</span>(a, b):
+    <span class="k">return</span> a + b
+
+ergebnis = addiere(<span class="n">4</span>, <span class="n">5</span>)   <span class="c"># addiere(4, 5) wird zu 9</span>
+<span class="b">print</span>(ergebnis)            <span class="c"># 9, damit kann man weiterarbeiten</span></div>
+  <div class="note">
+    <strong>return beendet die Funktion sofort:</strong> Sobald Python auf <code class="inline">return</code> trifft, ist die Funktion zu Ende. Jede Zeile danach im Funktionskörper wird nie ausgeführt (das kennst du vom Verhalten her schon von <code class="inline">break</code> in 3.4). Übrigens darf <code class="inline">return</code> auch allein stehen, ganz ohne Wert: Das beendet die Funktion vorzeitig, etwa in einem if-Zweig, und liefert <code class="inline">None</code>.
+  </div>
+
+  <h2>2. print() vs. return: die wichtigste Stolperfalle</h2>
+  <p>Das ist <em>der</em> Klassiker für Einsteiger. Beide zeigen scheinbar dasselbe, aber nur <code class="inline">return</code> liefert einen Wert, mit dem das Programm weiterarbeiten kann:</p>
+  <ul>
+    <li><strong><code class="inline">print()</code> ist für den Menschen:</strong> zeigt Text am Bildschirm, das Programm kann damit nicht weiterrechnen.</li>
+    <li><strong><code class="inline">return</code> ist für das Programm:</strong> übergibt Daten, die du Variablen zuweisen und in Funktionen weiterverwenden kannst.</li>
+  </ul>
+
+  <h3>Selbst vergleichen</h3>
+  <p>Zwei fast identische Funktionen. Führe sie aus und versuche dann, das Ergebnis zu verdoppeln (Abbildung 1):</p>
+
+  <div class="pr">
+    <div class="pr-bar">print_vs_return.ipynb</div>
+    <div class="pr-grid">
+      <div class="pr-col l">
+        <div class="head">nur_print()</div>
+        <div class="body"><span class="k">def</span> <span class="b">nur_print</span>(a, b):
+    <span class="b">print</span>(a + b)
+
+w1 = nur_print(<span class="n">2</span>, <span class="n">3</span>)</div>
+      </div>
+      <div class="pr-col r">
+        <div class="head">mit_return()</div>
+        <div class="body"><span class="k">def</span> <span class="b">mit_return</span>(a, b):
+    <span class="k">return</span> a + b
+
+w2 = mit_return(<span class="n">2</span>, <span class="n">3</span>)</div>
+      </div>
+    </div>
+    <div class="pr-step">
+      <button id="prStep">▶ Ausführen und w * 2 versuchen</button>
+    </div>
+    <div class="pr-out">
+      <div class="cell l"><span class="lbl">links: w1</span><pre id="prOutL"></pre></div>
+      <div class="cell r"><span class="lbl">rechts: w2</span><pre id="prOutR"></pre></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Vergleich von print() und return. Sieh den Unterschied zwischen Ausgeben und Zurückgeben.</p>
+  <div class="funfact">
+    <strong>Warum w1 = None ist:</strong> <code class="inline">nur_print</code> hat kein <code class="inline">return</code>, also gibt die Funktion automatisch <code class="inline">None</code> zurück (genau der Punkt aus Lektion 3.2.6). <code class="inline">None * 2</code> ergibt dann einen Fehler.
+  </div>
+
+  <h2>3. Mehrere Rückgabewerte</h2>
+  <p>Eine Funktion kann mehr als einen Wert zurückgeben, einfach durch Kommata getrennt. Python fasst sie automatisch zu einem <span class="glossar" data-term="Tupel">Tupel</span> zusammen (aus 3.2.3), das du per <span class="glossar" data-term="Unpacking">Unpacking</span> wieder aufteilst:</p>
+  <div class="code"><span class="k">import</span> math
+
+<span class="k">def</span> <span class="b">berechne_kreis</span>(radius):
+    umfang = <span class="n">2</span> * math.pi * radius
+    flaeche = math.pi * radius**<span class="n">2</span>
+    <span class="k">return</span> <span class="b">round</span>(umfang, <span class="n">2</span>), <span class="b">round</span>(flaeche, <span class="n">2</span>)   <span class="c"># zwei Werte auf einmal</span>
+
+u, f = berechne_kreis(<span class="n">5</span>)   <span class="c"># Unpacking in zwei Variablen</span>
+<span class="b">print</span>(<span class="s">"Umfang:"</span>, u)   <span class="c"># 31.42</span>
+<span class="b">print</span>(<span class="s">"Fläche:"</span>, f)   <span class="c"># 78.54</span></div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Ergebnis nicht zugewiesen:</strong> Schreibst du nur <code class="inline">addiere(5, 5)</code> ohne Zuweisung, wird der Wert berechnet, aber sofort verworfen.</li>
+      <li><strong>Code nach return:</strong> <code class="inline">return</code> ist wie ein Exit-Schild, <code class="inline">print()</code>-Zeilen danach werden nie erreicht.</li>
+      <li><strong>None statt Ergebnis:</strong> Behauptet dein Programm, ein Ergebnis sei <code class="inline">None</code>, fehlt der Funktion meist das <code class="inline">return</code>.</li>
+      <li><strong>Unpacking-Fehler:</strong> Gibt eine Funktion zwei Werte zurück, muss beim Aufteilen die Anzahl exakt stimmen: Drei Variablen ergeben einen <code class="inline">ValueError</code>. Eine einzelne Variable ist dagegen erlaubt, sie erhält dann das komplette Tupel.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, „Defining Functions“ (mit return-Beispielen)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/19_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 19.1 „Schreiben einer Funktion“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>return</code> liefert ein Ergebnis an die aufrufende Stelle zurück, sodass man damit weiterarbeiten kann.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Aufruf wird gewissermaßen durch den Rückgabewert ersetzt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>print()</code> und <code>return</code> machen im Grunde dasselbe.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>print()</code> zeigt nur an, <code>return</code> gibt einen verwertbaren Wert zurück. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Sie sind grundverschieden.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Funktion ohne <code>return</code> gibt automatisch <code>None</code> zurück.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Fehlt <code>return</code>, ist die Rückgabe <code>None</code>. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Sobald <code>return</code> erreicht wird, ist die Funktion sofort beendet.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Code nach <code>return</code> im Funktionskörper wird nicht mehr ausgeführt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Gibt eine Funktion mehrere Werte zurück, fasst Python sie zu einem Tupel zusammen, das man per Unpacking aufteilen kann.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>return a, b</code> ergibt ein Tupel; <code>x, y = ...</code> teilt es auf. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-04/lektion-4.3-parameter-und-argumente/lektion-4.3-parameter-und-argumente.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Parameter und Argumente</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-04/lektion-4.5-standardparameter/lektion-4.5-standardparameter.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Standardparameter</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- print-vs-return Vergleicher ----------
+  var prStep = document.getElementById('prStep'), prOutL = document.getElementById('prOutL'), prOutR = document.getElementById('prOutR');
+  var prPhase = 0;
+  prStep.addEventListener('click', function () {
+    prPhase++;
+    if (prPhase === 1) {
+      prOutL.innerHTML = '<span class="ok">5</span>  <span class="none">(am Bildschirm)</span>\nw1 = <span class="none">None</span>';
+      prOutR.innerHTML = '<span class="none">(keine Anzeige)</span>\nw2 = <span class="ok">5</span>';
+      prStep.textContent = '▶ Jetzt w1 * 2 und w2 * 2 versuchen';
+    } else {
+      prOutL.innerHTML = 'w1 * 2 →\n<span class="err">TypeError: unsupported operand type(s)\nfor *: \'NoneType\' and \'int\'</span>\n<span class="none">geht nicht!</span>';
+      prOutR.innerHTML = 'w2 * 2 →\n<span class="ok">10</span>\n<span class="ok">funktioniert!</span>';
+      prStep.disabled = true;
+    }
+  });
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Unpacking": "Das Aufteilen eines Tupels (oder einer Liste) auf mehrere Variablen, z. B. u, f = berechne_kreis(5). Kennst du aus 3.2.3.",
+    "Tupel": "Eine geordnete, unveränderbare Sammlung. Gibt eine Funktion mehrere Werte zurück, werden sie automatisch zu einem Tupel."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

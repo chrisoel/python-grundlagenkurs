@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comprehensions</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"[ for ]"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Comprehension-Übersetzer */
+  .ct { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .ct-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .ct-body { padding:18px; }
+  .ct-tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .ct-tab { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:7px 14px; font-family:"Courier New",monospace; font-size:0.8rem; font-weight:700; color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .ct-tab:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .ct-tab.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .ct-toggle { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .ct-switch { position:relative; width:48px; height:26px; background:var(--grey-border); border-radius:99px; cursor:pointer; transition:background 0.2s ease; flex-shrink:0; }
+  .ct-switch.on { background:var(--green); }
+  .ct-switch::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:transform 0.2s ease; }
+  .ct-switch.on::after { transform:translateX(22px); }
+  .ct-toggle-label { font-size:0.86rem; color:var(--navy-dark); font-family:"Courier New",monospace; }
+  .ct-cols { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .ct-col { border:1px solid var(--grey-line); border-radius:10px; overflow:hidden; }
+  .ct-col .ctitle { padding:6px 12px; font-size:0.74rem; font-weight:700; text-align:center; }
+  .ct-old .ctitle { background:var(--grey-bg); color:var(--grey-muted); }
+  .ct-new .ctitle { background:var(--green-soft); color:#2F6E27; }
+  .ct-code { background:var(--code-bg); color:var(--code-text); padding:12px 13px; font-family:"Courier New",monospace; font-size:0.78rem; line-height:1.6; white-space:pre; min-height:118px; }
+  .ct-code .k { color:var(--code-keyword); } .ct-code .b { color:var(--code-builtin); } .ct-code .s { color:var(--code-string); } .ct-code .n { color:var(--code-number); } .ct-code .c { color:var(--code-comment); font-style:italic; }
+  .ct-code .hl { background:rgba(229,192,123,0.25); border-radius:3px; }
+  .ct-out { background:#0F1A24; border-radius:8px; padding:10px 14px; font-family:"Courier New",monospace; font-size:0.84rem; color:#6FCF6A; }
+  .ct-out .lbl { color:var(--slate); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; margin-right:8px; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  /* Kapitel-Abschluss */
+  .chapter-done { background:linear-gradient(135deg, var(--navy-dark), var(--navy)); color:var(--white);
+    border-radius:14px; padding:28px 26px; margin:40px 0 0; text-align:center; }
+  .chapter-done h2 { color:var(--white); margin:0 0 10px; border:none; }
+  .chapter-done p { margin:0 auto; max-width:56ch; color:var(--grey-bg); }
+  .chapter-done .check { font-size:2rem; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .ct-cols{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 9 · Lektion 9.4</p>
+    <h1>Comprehensions</h1>
+    <p>Die elegante Abkürzung: Durchgehen, Prüfen und Einsammeln, die ganze Logik einer Schleife in einer einzigen, lesbaren Zeile.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-9.4-comprehensions.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-9.4-comprehensions-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>einfache <span class="glossar" data-term="Comprehension">List Comprehensions</span> lesen und schreiben,</li>
+      <li>Dictionary- und Set-Comprehensions zur schnellen Erzeugung nutzen,</li>
+      <li>mit Set Comprehensions Duplikate entfernen,</li>
+      <li>einschätzen, wann eine normale Schleife die bessere Wahl ist.</li>
+    </ul>
+  </section>
+
+  <h2>1. Schleife oder Einzeiler? Vergleichen</h2>
+  <p>Eine Comprehension erzeugt dasselbe Ergebnis wie eine for-Schleife mit <code class="inline">.append()</code> (aus 9.1), nur kompakter. Wähle einen Typ und schalte den Filter zu, um beide Versionen zu vergleichen (Abbildung 1):</p>
+
+  <div class="ct">
+    <div class="ct-bar">comprehension_übersetzer.ipynb</div>
+    <div class="ct-body">
+      <div class="ct-tabs" id="ctTabs">
+        <button class="ct-tab active" data-m="list">List</button>
+        <button class="ct-tab" data-m="dict">Dictionary</button>
+        <button class="ct-tab" data-m="set">Set</button>
+      </div>
+      <div class="ct-toggle">
+        <div class="ct-switch" id="ctSwitch"></div>
+        <span class="ct-toggle-label" id="ctSwitchLabel">Filter (if-Bedingung): aus</span>
+      </div>
+      <div class="ct-cols">
+        <div class="ct-col ct-old">
+          <div class="ctitle">✗ Klassische Schleife</div>
+          <div class="ct-code" id="ctOld"></div>
+        </div>
+        <div class="ct-col ct-new">
+          <div class="ctitle">✓ Comprehension</div>
+          <div class="ct-code" id="ctNew"></div>
+        </div>
+      </div>
+      <div class="ct-out"><span class="lbl">Ergebnis</span><span id="ctOut"></span></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Comprehension-Übersetzer. Sieh, wie eine Schleife zur Comprehension wird.</p>
+
+  <div class="note">
+    <strong>Wie ein Satz lesen:</strong> <code class="inline">[z*z for z in zahlen if z % 2 == 0]</code> heißt: „Bilde das Quadrat <em>für jede</em> Zahl <em>in</em> zahlen, <em>sofern</em> sie gerade ist“ (Modulo <code class="inline">%</code> aus 2.5.1).
+  </div>
+
+  <h2>2. Die Klammern entscheiden den Typ</h2>
+  <table class="cmp">
+      <caption>Tabelle 1: Wie die Klammern den Ergebnistyp einer Comprehension bestimmen.</caption>
+    <thead><tr><th>Klammern</th><th>Ergebnis</th><th>Beispiel</th></tr></thead>
+    <tbody>
+      <tr><td>[ ]</td><td>Liste</td><td><code>[x for x in werte]</code></td></tr>
+      <tr><td>{ : }</td><td>Dictionary (mit Doppelpunkt)</td><td><code>{n: len(n) for n in namen}</code></td></tr>
+      <tr><td>{ }</td><td>Set (ohne Doppelpunkt)</td><td><code>{o for o in orte}</code>, entfernt Duplikate</td></tr>
+      <tr><td>( )</td><td>Generator (kein Tuple!)</td><td><code>(x for x in werte)</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="funfact">
+    <strong>Generatoren für Riesenmengen:</strong> Eine List Comprehension baut die ganze Liste sofort im Arbeitsspeicher auf. Bei Millionen Werten kann das den RAM sprengen. Mit runden Klammern <code class="inline">( )</code> entsteht ein <em>Generator</em>, der Werte erst „auf Abruf“ berechnet, sparsam wie die for-Schleife über Dateien (aus 8.3).
+  </div>
+
+  <h2>3. Wann ist weniger mehr?</h2>
+  <p>Comprehensions sind kein Allheilmittel. Greif zur normalen Schleife, wenn:</p>
+  <ul>
+    <li>die Logik <strong>mehrstufig oder komplex</strong> wird,</li>
+    <li>du <strong><span class="glossar" data-term="Seiteneffekt">Seiteneffekte</span></strong> hast (z. B. <code class="inline">print</code> oder in Dateien schreiben),</li>
+    <li>du pro Element eine <strong>Fehlerbehandlung</strong> (<code class="inline">try/except</code> aus 6.3) brauchst.</li>
+  </ul>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Klammer-Verwechslung:</strong> In der Comprehension-Form macht <code class="inline">[]</code> eine Liste, <code class="inline">{}</code> ein Set oder (mit <code class="inline">:</code>) ein Dictionary, <code class="inline">()</code> einen Generator, keine „Tuple Comprehension“. (Ein <em>leeres</em> <code class="inline">{}</code> ist dagegen immer ein Dictionary, ein leeres Set gibt es nur mit <code class="inline">set()</code>.)</li>
+      <li><strong>Das Original bleibt:</strong> Eine Comprehension erzeugt eine <em>neue</em> Sammlung, die Quellliste verändert sie nie.</li>
+      <li><strong>Zu viel in einer Zeile:</strong> Drei <code class="inline">for</code> und zwei <code class="inline">if</code> in einer Comprehension versteht in zwei Wochen niemand mehr. Kürzer ist nicht immer besser (Lesbarkeit aus 4.8).</li>
+      <li><strong>Speicherplatz:</strong> Bei sehr großen Datenmengen lieber einen Generator <code class="inline">()</code> nutzen.</li>
+      <li><strong>Zweckentfremdung:</strong> Comprehensions sind zum <em>Erstellen</em> von Sammlungen da. Wenn du nur Funktionen aufrufen willst, ist eine normale Schleife sauberer.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions" target="_blank" rel="noopener">Python-Dokumentation: List Comprehensions</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/23_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 23.1 „Comprehensions“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>[z*z for z in zahlen]</code> erzeugt dasselbe wie eine for-Schleife mit <code>.append()</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Comprehension ist die kompakte Form derselben Logik. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">In einer Comprehension kann man mit <code>if</code> Elemente herausfiltern.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>[x for x in werte if bedingung]</code> filtert. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Set Comprehension <code>{o for o in orte}</code> entfernt automatisch Duplikate.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Set enthält jeden Wert nur einmal. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Runde Klammern <code>()</code> erzeugen eine „Tuple Comprehension“.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Runde Klammern erzeugen einen Generator, kein Tuple. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. () macht einen Generator.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Bei sehr komplexer Logik oder Seiteneffekten ist eine normale Schleife oft besser lesbar.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Comprehensions sind für einfache Transformationen gedacht. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <div class="chapter-done">
+    <div class="check">✓</div>
+    <h2>Kapitel 9 abgeschlossen</h2>
+    <p>Du beherrschst jetzt Datenstrukturen in der Praxis: Listen sammeln, sortieren und filtern, Dictionaries als benannte Datenmodelle nutzen, Listen und Dictionaries zu realistischen Strukturen kombinieren und mit Comprehensions elegant neue Sammlungen erzeugen. Im nächsten Kapitel bündelst du Daten und Verhalten zu echten Objekten, die Objektorientierung.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-09/lektion-9.3-kombination-mehrerer-datentypen/lektion-9.3-kombination-mehrerer-datentypen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Kombination mehrerer Datentypen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-09/lektion-9.5-generatoren-und-iteratoren/lektion-9.5-generatoren-und-iteratoren.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Generatoren und Iteratoren: Werte auf Abruf</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Comprehension-Übersetzer ----------
+  var filterOn = false, curType = 'list';
+  var ctOld = document.getElementById('ctOld'), ctNew = document.getElementById('ctNew'), ctOut = document.getElementById('ctOut');
+  var ctSwitch = document.getElementById('ctSwitch'), ctSwitchLabel = document.getElementById('ctSwitchLabel');
+
+  var data = {
+    list: {
+      oldNo: 'zahlen = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]\nquadrate = []\n<span class="k">for</span> z <span class="k">in</span> zahlen:\n    quadrate.append(z*z)',
+      newNo: 'quadrate = [z*z <span class="k">for</span> z <span class="k">in</span> zahlen]',
+      outNo: '[1, 4, 9, 16]',
+      oldYes: 'zahlen = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]\nquadrate = []\n<span class="k">for</span> z <span class="k">in</span> zahlen:\n    <span class="k">if</span> z % <span class="n">2</span> == <span class="n">0</span>:\n        quadrate.append(z*z)',
+      newYes: 'quadrate = [z*z <span class="k">for</span> z <span class="k">in</span> zahlen <span class="hl"><span class="k">if</span> z % <span class="n">2</span> == <span class="n">0</span></span>]',
+      outYes: '[4, 16]  (nur gerade)'
+    },
+    dict: {
+      oldNo: 'namen = [<span class="s">"Lea"</span>, <span class="s">"Ben"</span>, <span class="s">"Mila"</span>]\nlaengen = {}\n<span class="k">for</span> n <span class="k">in</span> namen:\n    laengen[n] = <span class="b">len</span>(n)',
+      newNo: 'laengen = {n: <span class="b">len</span>(n) <span class="k">for</span> n <span class="k">in</span> namen}',
+      outNo: "{'Lea': 3, 'Ben': 3, 'Mila': 4}",
+      oldYes: 'namen = [<span class="s">"Lea"</span>, <span class="s">"Ben"</span>, <span class="s">"Mila"</span>]\nlaengen = {}\n<span class="k">for</span> n <span class="k">in</span> namen:\n    <span class="k">if</span> <span class="b">len</span>(n) > <span class="n">3</span>:\n        laengen[n] = <span class="b">len</span>(n)',
+      newYes: 'laengen = {n: <span class="b">len</span>(n) <span class="k">for</span> n <span class="k">in</span> namen <span class="hl"><span class="k">if</span> <span class="b">len</span>(n) > <span class="n">3</span></span>}',
+      outYes: "{'Mila': 4}  (nur > 3)"
+    },
+    set: {
+      oldNo: 'orte = [<span class="s">"Berlin"</span>, <span class="s">"Köln"</span>, <span class="s">"Berlin"</span>]\neinmalig = <span class="b">set</span>()\n<span class="k">for</span> o <span class="k">in</span> orte:\n    einmalig.add(o)',
+      newNo: 'einmalig = {o <span class="k">for</span> o <span class="k">in</span> orte}',
+      outNo: "{'Berlin', 'Köln'}  (ohne Duplikat)",
+      oldYes: 'orte = [<span class="s">"Berlin"</span>, <span class="s">"Köln"</span>, <span class="s">"Berlin"</span>]\neinmalig = <span class="b">set</span>()\n<span class="k">for</span> o <span class="k">in</span> orte:\n    <span class="k">if</span> <span class="b">len</span>(o) > <span class="n">4</span>:\n        einmalig.add(o)',
+      newYes: 'einmalig = {o <span class="k">for</span> o <span class="k">in</span> orte <span class="hl"><span class="k">if</span> <span class="b">len</span>(o) > <span class="n">4</span></span>}',
+      outYes: "{'Berlin'}  (nur > 4 Zeichen)"
+    }
+  };
+  function render() {
+    var d = data[curType];
+    ctOld.innerHTML = filterOn ? d.oldYes : d.oldNo;
+    ctNew.innerHTML = filterOn ? d.newYes : d.newNo;
+    ctOut.textContent = filterOn ? d.outYes : d.outNo;
+    ctSwitch.classList.toggle('on', filterOn);
+    ctSwitchLabel.textContent = 'Filter (if-Bedingung): ' + (filterOn ? 'an' : 'aus');
+  }
+  document.querySelectorAll('#ctTabs .ct-tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      curType = t.dataset.m;
+      document.querySelectorAll('#ctTabs .ct-tab').forEach(function (x) { x.classList.toggle('active', x === t); });
+      render();
+    });
+  });
+  ctSwitch.addEventListener('click', function () { filterOn = !filterOn; render(); });
+  render();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Comprehension": "Eine kompakte Kurzschreibweise, um eine neue Sammlung (Liste, Dictionary, Set) in einer Zeile zu erzeugen, statt einer for-Schleife mit append(). Form: [ausdruck for element in quelle if bedingung].",
+    "Seiteneffekt": "Alles, was eine Code-Zeile zusätzlich zur Berechnung ihres Werts bewirkt, also eine sichtbare Wirkung nach außen: etwas auf den Bildschirm ausgeben (print), in eine Datei schreiben, eine globale Variable ändern. Eine Comprehension soll nur eine Sammlung erzeugen und möglichst frei von solchen Seiteneffekten bleiben; für sie nimmst du besser eine normale Schleife."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

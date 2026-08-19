@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parameter und Argumente</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"f(arg)"; position:absolute; right:28px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .out { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Parameter/Argument Begriffs-Karten */
+  .pa { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 22px; }
+  .pa-card { border-radius:12px; padding:16px 18px; }
+  .pa-param { background:var(--grey-bg); border:1px solid var(--grey-border); }
+  .pa-arg { background:var(--green-soft); border:1px solid var(--green); }
+  .pa-card h3 { margin:0 0 6px; font-size:1rem; color:var(--navy-dark); }
+  .pa-card p { margin:0; font-size:0.9rem; color:var(--grey-muted); }
+  .pa-card .ex { font-family:"Courier New",monospace; font-size:0.82rem; color:var(--navy-dark); margin-top:8px; font-weight:700; }
+
+  /* Argument-Zuordnungs-Demonstrator */
+  .arg { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .arg-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .arg-def { background:var(--code-bg); color:var(--code-text); padding:12px 18px; font-family:"Courier New",monospace; font-size:0.88rem; white-space:pre; overflow-x:auto; }
+  .arg-def .k { color:var(--code-keyword); } .arg-def .b { color:var(--code-builtin); } .arg-def .s { color:var(--code-string); }
+  .arg-def .pname { color:var(--amber); font-weight:700; }
+  .arg-body { padding:18px; }
+  .arg-mode { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
+  .arg-mbtn { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:7px 13px;
+    font-family:"Courier New",monospace; font-size:0.8rem; font-weight:600; color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .arg-mbtn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .arg-mbtn.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .arg-inputs { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .arg-field { text-align:center; }
+  .arg-field label { font-size:0.76rem; color:var(--grey-muted); font-family:"Courier New",monospace; display:block; margin-bottom:3px; }
+  .arg-field input { width:120px; padding:8px 10px; border:2px solid var(--grey-border); border-radius:8px; font-family:"Courier New",monospace; font-size:0.9rem; text-align:center; }
+  .arg-call { text-align:center; font-family:"Courier New",monospace; font-size:1rem; color:var(--navy-dark); background:var(--grey-bg); border-radius:8px; padding:10px; margin-bottom:12px; }
+  .arg-map { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  .arg-pair { display:flex; align-items:center; gap:6px; font-family:"Courier New",monospace; font-size:0.85rem; background:var(--green-soft); border:1px solid var(--green); border-radius:8px; padding:5px 10px; color:#2F6E27; }
+  .arg-pair .ar { color:var(--slate); }
+  .arg-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.9rem; text-align:center; }
+  .arg-out .warn { color:var(--amber); font-size:0.78rem; display:block; margin-top:6px; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .pa{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 4 · Lektion 4.3</p>
+    <h1>Parameter und Argumente</h1>
+    <p>Wie du Werte in eine Funktion hineingibst, und warum die Reihenfolge entscheidet, ob das Ergebnis Sinn ergibt.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.3-parameter-und-argumente.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.3-parameter-und-argumente-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>den Unterschied zwischen <span class="glossar" data-term="Parameter">Parameter</span> und <span class="glossar" data-term="Argument">Argument</span> erklären,</li>
+      <li>Funktionen mit Pflichtparametern definieren und aufrufen,</li>
+      <li>positionsbezogene und Schlüsselwort-Argumente unterscheiden,</li>
+      <li>die Bedeutung der Reihenfolge bei der Übergabe verstehen.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Eine Metapher:</strong> Ein Formular hat leere Felder wie „Vorname“ oder „Geburtsdatum“, das sind die <em>Parameter</em>. Wenn du sie mit deinen echten Daten ausfüllst, sind das die <em>Argumente</em>.
+  </div>
+
+  <h2>1. Parameter vs. Argument</h2>
+  <p>Beide Begriffe werden oft synonym verwendet, aber es gibt eine klare Grenze:</p>
+  <div class="pa">
+    <div class="pa-card pa-param">
+      <h3>Parameter</h3>
+      <p>Der Platzhaltername in der <strong>Definition</strong> (das leere Feld im Rezept).</p>
+      <p class="ex">def begruesse(name):</p>
+    </div>
+    <div class="pa-card pa-arg">
+      <h3>Argument</h3>
+      <p>Der echte Wert beim <strong>Aufruf</strong> (die Zutat, die du hineingibst).</p>
+      <p class="ex">begruesse("Mia")</p>
+    </div>
+  </div>
+
+  <h2>2. Pflichtparameter: die Muss-Felder</h2>
+  <p>Standardmäßig sind Parameter <strong>Pflicht</strong>: Schreibst du sie in die Klammern, musst du beim Aufruf auch einen Wert liefern. Es gibt zwei Wege, wie Python die Werte zuordnet:</p>
+  <ul>
+    <li><strong>Positionsbezogen:</strong> Python geht strikt von links nach rechts, erstes Argument in den ersten Parameter usw.</li>
+    <li><strong>Per Schlüsselwort:</strong> Du sagst ausdrücklich, was wohin gehört (<code class="inline">alter=21</code>), dann ist die Reihenfolge egal.</li>
+  </ul>
+
+  <h2>3. Zuordnung selbst ausprobieren</h2>
+  <p>Die Funktion <code class="inline">stelle_vor(name, alter)</code> erwartet zwei Werte. Wähle die Übergabeart, fülle die Felder und sieh, welcher Wert in welchem Parameter landet (Abbildung 1):</p>
+
+  <div class="arg">
+    <div class="arg-bar">argumente.ipynb</div>
+    <div class="arg-def"><span class="k">def</span> <span class="b">stelle_vor</span>(<span class="pname">name</span>, <span class="pname">alter</span>):
+    <span class="b">print</span>(<span class="pname">name</span>, <span class="s">"ist"</span>, <span class="pname">alter</span>, <span class="s">"Jahre alt."</span>)</div>
+    <div class="arg-body">
+      <div class="arg-mode" id="argMode">
+        <button class="arg-mbtn active" data-m="pos">Positionsbezogen</button>
+        <button class="arg-mbtn" data-m="posrev">Position vertauscht</button>
+        <button class="arg-mbtn" data-m="kw">Per Schlüsselwort</button>
+      </div>
+      <div class="arg-inputs">
+        <div class="arg-field"><label>Wert 1</label><input type="text" id="argV1" value="Ben"></div>
+        <div class="arg-field"><label>Wert 2</label><input type="text" id="argV2" value="21"></div>
+      </div>
+      <div class="arg-call" id="argCall"></div>
+      <div class="arg-map" id="argMap"></div>
+      <div class="arg-out"><span id="argOut"></span></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktive Argument-Übergabe. Sieh, wie Argumente beim Aufruf an die Parameter gebunden werden.</p>
+
+  <div class="funfact">
+    <strong>Mischen erlaubt, mit einer Regel:</strong> Du darfst Positions- und Schlüsselwort-Argumente kombinieren, aber alle Positionsargumente müssen <em>vor</em> den Schlüsselwortargumenten stehen. <code class="inline">stelle_vor(name="Ben", 21)</code> lehnt Python sofort ab, noch vor dem Start, mit <code class="inline">SyntaxError: positional argument follows keyword argument</code>.
+  </div>
+
+  <h2>4. Die Gefahr der falschen Reihenfolge</h2>
+  <p>Verlässt du dich auf die Position, musst du aufpassen: Python prüft <strong>nicht</strong>, ob deine Daten Sinn ergeben, nur, ob sie an der richtigen Stelle stehen. <code class="inline">stelle_vor(21, "Ben")</code> ergibt brav „21 ist Ben Jahre alt.“, technisch korrekt, inhaltlich Unsinn. Lies den Funktionskopf wie einen Vertrag: erst der Name, dann das Alter.</p>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Zu wenige oder zu viele Argumente:</strong> Erwartet die Funktion zwei Werte, du lieferst aber einen oder drei → <code class="inline">TypeError</code>.</li>
+      <li><strong>Mehrfache Zuweisung:</strong> Denselben Parameter erst per Position und dann per Schlüsselwort zu setzen (<code class="inline">stelle_vor("Ben", name="Ben")</code>) ist ein Fehler.</li>
+      <li><strong>Reihenfolge verlassen:</strong> Bei Positionsargumenten zählt nur die Stelle, nicht der Inhalt.</li>
+      <li><strong>Lokale Gültigkeit:</strong> Ein Parameter existiert nur innerhalb der Funktion (mehr dazu in 4.7).</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, „More on Defining Functions“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/faq/programming.html#faq-argument-vs-parameter" target="_blank" rel="noopener">Python-Dokumentation: FAQ, „What is the difference between arguments and parameters?“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/19_003.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 19.3 „Funktionsparameter“</a></p>
+  </section>
+
+  <h2>5. Wie Python Argumente wirklich übergibt (Zusatz)</h2>
+  <p>Eine Frage, die in Vorstellungsgesprächen gern gestellt wird: Ist Python call-by-value oder call-by-reference? Die Antwort: keins von beiden, sondern <strong>call-by-object</strong> (in der Literatur auch „call by object reference“ oder „call by sharing“ genannt). Die Funktion bekommt eine Referenz auf <em>dasselbe</em> Objekt, und was passiert, hängt davon ab, ob das Objekt veränderlich ist (Lektion 3.2.1!):</p>
+  <div class="code"><span class="k">def</span> veraendere(liste, zahl):
+    liste.append(<span class="n">4</span>)      <span class="c"># verändert DAS übergebene Objekt</span>
+    zahl = zahl + <span class="n">1</span>      <span class="c"># bindet den Namen nur neu, lokal</span>
+
+werte = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]
+n = <span class="n">7</span>
+veraendere(werte, n)
+<span class="b">print</span>(werte, n)
+<span class="out">[1, 2, 3, 4] 7</span></div>
+  <p>Merksatz: Wer ein übergebenes veränderliches Objekt <em>bearbeitet</em> (append, Zuweisung an ein Element), wirkt nach außen. Wer dem Parameternamen etwas Neues <em>zuweist</em>, wirkt nur lokal. Genau daher kommt auch die Falle mit veränderlichen Standardwerten, die dir in 4.5 begegnet.</p>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der Parameter ist der Platzhaltername in der Definition, das Argument der echte Wert beim Aufruf.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau so ist die Abgrenzung definiert. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Bei positionsbezogener Übergabe ordnet Python die Argumente von links nach rechts den Parametern zu.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das erste Argument geht in den ersten Parameter usw. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit Schlüsselwort-Argumenten (<code>alter=21</code>) spielt die Reihenfolge keine Rolle mehr.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Da der Name die Zuordnung festlegt, ist die Reihenfolge egal. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Python erkennt automatisch, wenn man bei Positionsargumenten Name und Alter vertauscht, und korrigiert das.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python prüft nur die Position, nicht den Sinn, Vertauschtes bleibt vertauscht. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Python merkt den inhaltlichen Fehler nicht.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Liefert man zu wenige oder zu viele Argumente, gibt Python einen <code>TypeError</code> aus.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Anzahl muss zu den Pflichtparametern passen, sonst TypeError. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-04/lektion-4.2-funktionen-definieren/lektion-4.2-funktionen-definieren.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Funktionen definieren</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-04/lektion-4.4-rueckgabewerte-mit-return/lektion-4.4-rueckgabewerte-mit-return.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Rückgabewerte mit return</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Argument-Zuordnungs-Demonstrator ----------
+  var argV1 = document.getElementById('argV1'), argV2 = document.getElementById('argV2');
+  var argCall = document.getElementById('argCall'), argMap = document.getElementById('argMap'), argOut = document.getElementById('argOut');
+  var argMode = 'pos';
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  // Nicht-numerische Werte als String-Literal anzeigen, damit der gezeigte Aufruf gueltiges Python bleibt
+  function lit(s){ return (s === '?' || s.trim() === '' || isNaN(Number(s))) ? '"' + esc(s) + '"' : esc(s); }
+  function renderArg() {
+    var v1 = argV1.value || '?', v2 = argV2.value || '?';
+    var name, alter, callStr;
+    if (argMode === 'pos') {
+      name = v1; alter = v2;
+      callStr = 'stelle_vor("' + esc(v1) + '", ' + lit(v2) + ')';
+    } else if (argMode === 'posrev') {
+      // Werte in umgekehrter Reihenfolge übergeben: erstes->name, zweites->alter
+      name = v2; alter = v1;
+      callStr = 'stelle_vor(' + lit(v2) + ', "' + esc(v1) + '")';
+    } else { // kw
+      name = v1; alter = v2;
+      callStr = 'stelle_vor(alter=' + lit(v2) + ', name="' + esc(v1) + '")';
+    }
+    argCall.textContent = callStr;
+    argMap.innerHTML =
+      '<span class="arg-pair">name <span class="ar">←</span> "' + esc(name) + '"</span>' +
+      '<span class="arg-pair">alter <span class="ar">←</span> ' + lit(alter) + '</span>';
+    var sense = (isNaN(Number(alter)) || alter === '?') ? true : false; // alter sollte Zahl sein
+    var warn = '';
+    if (argMode === 'posrev') warn = '<span class="warn">⚠ Position vertauscht, technisch ok, inhaltlich Unsinn!</span>';
+    argOut.innerHTML = esc(name) + ' ist ' + esc(alter) + ' Jahre alt.' + warn;
+  }
+  document.querySelectorAll('#argMode .arg-mbtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#argMode .arg-mbtn').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active'); argMode = b.dataset.m; renderArg();
+    });
+  });
+  argV1.addEventListener('input', renderArg); argV2.addEventListener('input', renderArg);
+  renderArg();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Parameter": "Der Platzhaltername in der Funktionsdefinition (z. B. name in def begruesse(name):). Er nimmt beim Aufruf einen Wert entgegen.",
+    "Argument": "Der konkrete Wert, den man beim Aufruf übergibt (z. B. \"Mia\" in begruesse(\"Mia\")). Er füllt den Parameter."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

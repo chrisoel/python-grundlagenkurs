@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zahlensysteme zu Zeichen · Python-Grundlagen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"| 0 1 A"; position:absolute; right:24px; bottom:-8px;
+    font-family:"Courier New",monospace; font-size:3rem; color:rgba(255,255,255,0.05);
+    z-index:1; letter-spacing:0.15em; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  /* Roadmap der Unterlektionen */
+  .roadmap { display:grid; gap:12px; margin:0 0 22px; }
+  .roadmap-item { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start;
+    padding:14px 18px; background:var(--white); border:1px solid var(--grey-line); border-radius:12px; }
+  .roadmap-num { padding:0 10px; height:32px; border-radius:8px; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem;
+    font-family:"Courier New",monospace; white-space:nowrap; }
+  .roadmap-text strong { display:block; color:var(--navy-dark); margin-bottom:2px; }
+  .roadmap-text span { color:var(--grey-muted); font-size:0.95rem; }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 0 · Abschnitt 0.1</p>
+    <h1>Von Zahlensystemen zu Zeichen</h1>
+    <p>Wie wird aus reiner Information ein Wert, ein Buchstabe, eine Farbe, und wie rechnet ein Computer damit? Dieser Abschnitt baut das Schritt für Schritt auf.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.1-von-zahlensystemen-zu-zeichen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.1-von-zahlensystemen-zu-zeichen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <section class="goals">
+    <h2>Worum es in diesem Abschnitt geht</h2>
+    <p style="margin:0;">Wir klären die Grundfrage, wie sich Information überhaupt darstellen und verarbeiten lässt: von der einfachsten Zähldarstellung über das Binärsystem und seine elektrotechnische Begründung bis zur Kodierung von Text, Bild und Ton, und der Logik, mit der ein Computer rechnet.</p>
+  </section>
+
+  <h2>Der rote Faden</h2>
+  <p>Die fünf Lektionen bauen aufeinander auf. Jede beantwortet eine Frage, die sich aus der vorigen ergibt:</p>
+
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <div class="roadmap-num">0.1.1</div>
+      <div class="roadmap-text"><strong>Das Unärsystem</strong><span>Das einfachste Zahlensystem mit nur einem Zeichen, und warum es bei großen Zahlen an seine Grenze stößt.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">0.1.2</div>
+      <div class="roadmap-text"><strong>Das Binärsystem</strong><span>Wie sich mit nur zwei Zeichen (0 und 1) und Stellenwerten beliebig große Zahlen darstellen lassen.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">0.1.3</div>
+      <div class="roadmap-text"><strong>Warum Computer binär arbeiten</strong><span>Die elektrotechnische Antwort: Zwei Zustände lassen sich robust und fehlerarm unterscheiden.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">0.1.4</div>
+      <div class="roadmap-text"><strong>Von 0/1 zu Text, Bild und Ton</strong><span>Wie Standards und Kodierungen aus Bitfolgen lesbare Zeichen, Farben und Medien machen.</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">0.1.5</div>
+      <div class="roadmap-text"><strong>Wie ein Computer rechnet</strong><span>Wie ein Computer mit UND, ODER und NICHT aus Nullen und Einsen tatsächlich rechnet.</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Warum das wichtig ist:</strong> Python nimmt dir diese Details später ab, du schreibst keinen Binärcode und verwaltest keine Nullen und Einsen von Hand. Wer aber versteht, was unter der Oberfläche passiert, dem fallen Datentypen, Zahlbereiche und logische Bedingungen im weiteren Kurs deutlich leichter.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/12_004.html#u12.4.1" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 12.4.1 „Zahlensysteme“</a></p>
+  </section>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-00/lektion-0-basiswissen-wie-ein-computer-informationen-verarbeitet/lektion-0-basiswissen-wie-ein-computer-informationen-verarbeitet.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Basiswissen: Wie ein Computer Informationen verarbeitet</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-00/lektion-0.1.1-das-unaersystem/lektion-0.1.1-das-unaersystem.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Das Unärsystem</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+</body>
+</html>

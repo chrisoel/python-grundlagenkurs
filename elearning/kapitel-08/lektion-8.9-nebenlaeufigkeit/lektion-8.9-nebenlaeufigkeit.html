@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebenläufigkeit: Threads und Prozesse</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"json.load(f)"; position:absolute; right:18px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .out { color:var(--code-comment); font-style:italic; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .docref { font-size:0.84rem; color:var(--grey-muted); margin:-10px 0 24px; }
+  .docref a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .docref a:hover { color:var(--green); border-bottom-color:var(--green); }
+  .lookup { border:1px solid var(--grey-border); background:var(--grey-bg); border-radius:12px; padding:20px 24px; margin:40px 0 0; }
+  .lookup h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .lookup > p { margin:0 0 12px; font-size:0.9rem; color:var(--grey-muted); }
+  .lookup ul { margin:0; padding-left:20px; }
+  .lookup li { margin:6px 0; font-size:0.92rem; }
+  .lookup a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .lookup a:hover { color:var(--green); border-bottom-color:var(--green); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 8 · Lektion 8.9 · Zusatz</p>
+    <h1>Nebenläufigkeit: mehrere Dinge gleichzeitig</h1>
+    <p>Dateien lesen, Webseiten laden: Dein Programm wartet die meiste Zeit. Mit Threads warten die Wartezeiten nebeneinander, und mit Prozessen rechnet Python wirklich parallel.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.9-nebenlaeufigkeit.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.9-nebenlaeufigkeit-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <div class="callout">
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code und im Berufsalltag ständig sehen.
+  </div>
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, wann Threads helfen (Warten) und wann Prozesse (Rechnen),</li>
+      <li>den Unterschied zwischen Multithreading und Multiprocessing samt GIL benennen,</li>
+      <li>Threads starten, mit <code class="inline">join()</code> einsammeln und den ThreadPoolExecutor einsetzen,</li>
+      <li>den <code class="inline">__main__</code>-Wächter bei Prozessen begründen,</li>
+      <li>Race Conditions erkennen und die wichtigsten Fallstricke umgehen.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung:</strong> Dieses Kapitel drehte sich ums Lesen und Schreiben, und genau dabei verbringt ein Programm die meiste Zeit mit Warten, auf die Festplatte, aufs Netzwerk. Diese Bonus-Lektion zeigt, wie du Wartezeiten überlappen lässt, mit dem with-Statement (8.5) und Logging (8.7) als vertrauten Helfern.
+  </div>
+
+  <h2>1. Das Problem: Warten blockiert</h2>
+  <p>Alle deine bisherigen Programme tun eines nach dem anderen. Meistens ist das gut so. Aber stell dir ein Programm vor, das zehn Webseiten herunterlädt: Es wartet neun Zehntel der Zeit nur auf das Netzwerk. Mit Threads laufen die Wartezeiten nebeneinander:</p>
+  <div class="code">
+<span class="k">import</span> threading
+<span class="k">import</span> time
+
+<span class="k">def</span> aufgabe(name, dauer):
+    time.sleep(dauer)   <span class="c"># simuliert einen Download</span>
+    <span class="b">print</span>(name, <span class="s">"fertig"</span>)
+
+threading.Thread(target=aufgabe, args=(<span class="s">"Download"</span>, <span class="n">2</span>)).start()
+threading.Thread(target=aufgabe, args=(<span class="s">"Berechnung"</span>, <span class="n">1</span>)).start()
+<span class="b">print</span>(<span class="s">"Beide laufen gleichzeitig!"</span>)
+<span class="out">Beide laufen gleichzeitig!
+Berechnung fertig
+Download fertig</span>
+  </div>
+  <p>Schau auf die Reihenfolge der Ausgabe: Das Hauptprogramm ist sofort fertig, die beiden Aufgaben melden sich, wenn sie so weit sind. Zusammen dauert alles zwei Sekunden statt drei.</p>
+
+  <h2>2. Die drei Werkzeuge</h2>
+  <ul>
+    <li><strong>threading:</strong> perfekt, wenn dein Programm viel wartet (Netzwerk, Dateien, Nutzereingaben).</li>
+    <li><strong>multiprocessing:</strong> perfekt, wenn dein Programm viel rechnet. Echte Parallelität auf mehreren Prozessorkernen.</li>
+    <li><strong>asyncio:</strong> der moderne dritte Weg mit <code class="inline">async</code> und <code class="inline">await</code>, auf dem viele aktuelle Web-Frameworks aufbauen.</li>
+  </ul>
+
+  <h2>3. Threads oder Prozesse? Der entscheidende Unterschied</h2>
+  <p>Multithreading und Multiprocessing klingen ähnlich, funktionieren aber grundverschieden. Ein <span class="glossar" data-term="Thread"><strong>Thread</strong></span> lebt <em>im</em> Prozess deines Programms und teilt sich mit allen anderen Threads denselben Speicher: Alle sehen dieselben Variablen. Ein <span class="glossar" data-term="Prozess"><strong>Prozess</strong></span> ist eine komplett eigene Python-Instanz mit eigenem Speicher, Daten müssen ausdrücklich hinüberkopiert werden.</p>
+  <table class="cmp">
+    <thead><tr><th></th><th>Threads (threading)</th><th>Prozesse (multiprocessing)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Speicher</strong></td><td>geteilt, alle sehen dieselben Variablen</td><td>getrennt, Daten werden kopiert (gepickelt)</td></tr>
+      <tr><td><strong>Echte Parallelität beim Rechnen</strong></td><td>nein, der GIL lässt pro Prozess nur einen Thread Python-Code ausführen</td><td>ja, jeder Prozess hat seinen eigenen GIL und läuft auf einem eigenen Kern</td></tr>
+      <tr><td><strong>Startkosten</strong></td><td>winzig</td><td>spürbar (neue Python-Instanz)</td></tr>
+      <tr><td><strong>Perfekt für</strong></td><td>Warten: Netzwerk, Dateien, Nutzereingaben (I/O-lastig)</td><td>Rechnen: Simulation, Bildverarbeitung, Zahlenschieben (CPU-lastig)</td></tr>
+      <tr><td><strong>Typische Falle</strong></td><td>Race Conditions auf geteilten Variablen</td><td>vergessener <code class="inline">if __name__ == "__main__"</code>-Wächter</td></tr>
+    </tbody>
+  </table>
+  <p>Der erwähnte <span class="glossar" data-term="GIL"><strong>GIL</strong></span> (Global Interpreter Lock) ist Pythons interne Sperre: Pro Prozess führt immer nur <em>ein</em> Thread Python-Code aus. Beim Warten auf Netzwerk oder Dateien gibt ein Thread die Sperre ab, deshalb beschleunigen Threads das Warten wunderbar, das Rechnen aber gar nicht. Daraus folgt die Faustregel: <strong>Programm wartet viel &rarr; Threads. Programm rechnet viel &rarr; Prozesse.</strong></p>
+
+  <h2>4. Auf Threads warten: join</h2>
+  <p>Im Beispiel oben endete das Hauptprogramm vor den Threads. Meist will man aber auf alle warten, bevor es weitergeht. Dafür sammelt man die Threads und ruft <code class="inline">join()</code> auf:</p>
+  <div class="code">
+<span class="k">import</span> threading
+<span class="k">import</span> time
+
+<span class="k">def</span> lade(name):
+    time.sleep(<span class="n">1</span>)
+    <span class="b">print</span>(name, <span class="s">"geladen"</span>)
+
+threads = []
+<span class="k">for</span> seite <span class="k">in</span> [<span class="s">"A"</span>, <span class="s">"B"</span>, <span class="s">"C"</span>]:
+    t = threading.Thread(target=lade, args=(seite,))
+    threads.append(t)
+    t.start()
+
+<span class="k">for</span> t <span class="k">in</span> threads:
+    t.join()                <span class="c"># blockiert, bis dieser Thread fertig ist</span>
+<span class="b">print</span>(<span class="s">"Alle fertig, Gesamtdauer: etwa 1 Sekunde statt 3"</span>)
+  </div>
+  <p>Zwei Details mit Stolperpotenzial: <code class="inline">args=(seite,)</code> braucht das Komma, weil ein Tupel mit einem Element sonst keins wäre (Lektion 3.2.3). Und mit <code class="inline">t.is_alive()</code> fragst du zwischendurch ab, ob ein Thread noch läuft.</p>
+
+  <h2>5. Bequemer: der ThreadPoolExecutor</h2>
+  <p>Wer viele gleichartige Aufgaben hat, verwaltet Threads nicht von Hand, sondern nimmt einen Pool aus <code class="inline">concurrent.futures</code>. Er verteilt die Arbeit, sammelt die Ergebnisse in der richtigen Reihenfolge ein und räumt hinter sich auf:</p>
+  <div class="code">
+<span class="k">import</span> concurrent.futures <span class="k">as</span> cf
+
+<span class="k">def</span> quadrat(n):
+    <span class="k">return</span> n * n
+
+<span class="k">with</span> cf.ThreadPoolExecutor(max_workers=<span class="n">3</span>) <span class="k">as</span> pool:
+    ergebnisse = <span class="b">list</span>(pool.map(quadrat, [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]))
+
+<span class="b">print</span>(ergebnisse)
+<span class="out">[1, 4, 9, 16]</span>
+  </div>
+  <p>Das with-Statement aus 8.5, hier sorgt es für das saubere Beenden der Threads. Neben <code class="inline">map</code> gibt es <code class="inline">submit</code>, das ein Future zurückgibt: einen Platzhalter für ein Ergebnis, das erst noch entsteht. Threads sind hier ideal, weil das Herunterladen vor allem Warten ist. Fürs reine Rechnen bremst dagegen der GIL, der Global Interpreter Lock, der Python-Threads nicht wirklich parallel rechnen lässt (siehe Vergleichstabelle oben). Genau dafür gibt es den nächsten Abschnitt.</p>
+
+  <h2>6. multiprocessing: echte Parallelität</h2>
+  <p>Für rechenintensive Arbeit tauschst du den Pool aus, gleiche Schnittstelle, echte Parallelität auf allen Kernen. Nur eine neue Regel kommt hinzu:</p>
+  <div class="code">
+<span class="k">from</span> concurrent.futures <span class="k">import</span> ProcessPoolExecutor
+
+<span class="k">def</span> schwere_rechnung(n):
+    <span class="k">return</span> <span class="b">sum</span>(i * i <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(n))
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:                <span class="c"># bei Prozessen PFLICHT!</span>
+    <span class="k">with</span> ProcessPoolExecutor() <span class="k">as</span> pool:
+        ergebnisse = <span class="b">list</span>(pool.map(schwere_rechnung, [<span class="n">10_000_000</span>] * <span class="n">4</span>))
+    <span class="b">print</span>(<span class="b">len</span>(ergebnisse), <span class="s">"Rechnungen, alle Kerne ausgelastet"</span>)
+  </div>
+  <p>Der <code class="inline">__main__</code>-Wächter ist bei Prozessen keine Stilfrage, sondern Pflicht: Jeder neue Prozess importiert dein Skript noch einmal. Ohne den Wächter würde jeder Kindprozess selbst wieder Prozesse starten, eine Prozess-Bombe, unter Windows und macOS schlägt das sofort fehl. Außerdem wandern Argumente und Ergebnisse per Pickle zwischen den Prozessen (Pythons eingebautem Format, um Objekte in Bytes einzufrieren): Das kostet Zeit und funktioniert nur mit Objekten, die sich so einfrieren lassen. Für viele kleine Häppchen lohnen sich Prozesse deshalb nicht, der Kopieraufwand frisst den Gewinn.</p>
+
+  <h2>7. Die Fallstricke: warum Nebenläufigkeit gemein ist</h2>
+  <p>Der Klassiker unter den Fehlern ist die <span class="glossar" data-term="Race Condition"><strong>Race Condition</strong></span>: Zwei Threads schrauben gleichzeitig an derselben Variablen, und je nach zufälligem Timing geht ein Update verloren:</p>
+  <div class="code">
+<span class="k">import</span> threading
+
+zaehler = <span class="n">0</span>
+
+<span class="k">def</span> erhoehe():
+    <span class="k">global</span> zaehler
+    <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">100_000</span>):
+        zaehler = zaehler + <span class="n">1</span>    <span class="c"># NICHT atomar: lesen, rechnen, schreiben</span>
+
+threads = [threading.Thread(target=erhoehe) <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">2</span>)]
+<span class="k">for</span> t <span class="k">in</span> threads: t.start()
+<span class="k">for</span> t <span class="k">in</span> threads: t.join()
+<span class="b">print</span>(zaehler)                  <span class="c"># erwartet 200000, auf manchen Systemen weniger</span>
+  </div>
+  <p>Das Heimtückische: Der Fehler tritt nur <em>manchmal</em> auf, je nach Timing und Python-Version. Auf neueren Python-Versionen bleibt er bei diesem einfachen Zähler oft ganz unsichtbar, das Problem selbst bleibt aber grundsätzlich real, sobald mehrere Threads dieselben Daten verändern. Abhilfe schafft ein <code class="inline">threading.Lock</code>, das den kritischen Abschnitt exklusiv macht (<code class="inline">with lock: zaehler += 1</code>), oder, noch besser, gar keine geteilten Variablen: Jeder Thread liefert sein Teilergebnis zurück (wie beim pool.map oben), und das Hauptprogramm setzt zusammen.</p>
+  <ul>
+    <li><strong>Race Conditions:</strong> geteilte Variablen nur mit Lock anfassen, oder Architektur so bauen, dass nichts geteilt wird.</li>
+    <li><span class="glossar" data-term="Deadlock"><strong>Deadlock:</strong></span> Zwei Threads warten überkreuz auf die Locks des jeweils anderen, und nichts geht mehr. Regel: Locks immer in derselben Reihenfolge nehmen, und so wenige wie möglich.</li>
+    <li><strong>GIL-Missverständnis:</strong> Threads machen Rechnen nicht schneller, nur Warten. Wer das verwechselt, wundert sich über null Beschleunigung.</li>
+    <li><strong>Vergessener __main__-Wächter:</strong> bei Prozessen die Prozess-Bombe schlechthin.</li>
+    <li><strong>Zu kleine Aufgaben:</strong> Thread- und vor allem Prozess-Start kosten. Nebenläufigkeit lohnt erst, wenn die Aufgaben größer sind als der Verwaltungsaufwand.</li>
+    <li><strong>Debugging:</strong> Fehler, die nur manchmal auftreten, findet man nicht mit Raten, sondern mit Logging (8.7) und gezielt kleinen, nachvollziehbaren Beispielen.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Ausblick:</strong> Der GIL ist übrigens kein Naturgesetz: Seit Python 3.13 gibt es einen experimentellen „free-threaded“ Modus ohne GIL (PEP 703). Bis der Alltag ist, gilt die Faustregel dieser Lektion, und wer tiefer will, schaut sich asyncio an, den dritten Weg für sehr viele gleichzeitige Warte-Aufgaben.
+  </div>
+
+  <div class="note">
+    <strong>Probier es aus:</strong> Standardbibliothek, nichts zu installieren. Tippe das Thread-Beispiel ab und spiele mit den Zeiten. Danach lass den Race-Condition-Zähler laufen und repariere ihn mit einem Lock. Nachlesen: <a href="https://docs.python.org/3/library/concurrent.futures.html">docs.python.org/3/library/concurrent.futures.html</a>.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/concurrency.html" target="_blank" rel="noopener">Python-Dokumentation: Concurrent Execution</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/asyncio.html" target="_blank" rel="noopener">Python-Dokumentation: asyncio</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/32_001.html#u32" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 32 „Parallele Programmierung“</a></p>
+  </section>
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Threads beschleunigen in Python vor allem das Warten (Netzwerk, Dateien), nicht das Rechnen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der GIL lässt pro Prozess nur einen Thread Python-Code ausführen, beim Warten wird er abgegeben. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Prozesse teilen sich denselben Speicher wie Threads.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Jeder Prozess ist eine eigene Python-Instanz mit eigenem Speicher, Daten wandern per Pickle. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Threads teilen, Prozesse kopieren.</div>
+    </div>
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Bei multiprocessing ist der <code>if __name__ == "__main__"</code>-Wächter Pflicht.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ohne ihn startet jeder Kindprozess wieder Prozesse, die Prozess-Bombe. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Eine Race Condition erkennt man daran, dass der Fehler zuverlässig bei jedem Lauf auftritt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Gerade das Gegenteil macht sie so gemein: Der Fehler hängt vom zufälligen Timing ab. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Mal klappt es, mal nicht, das ist das Warnsignal.</div>
+    </div>
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>t.join()</code> blockiert, bis der Thread t fertig ist.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau dafür ist join da: erst weitermachen, wenn die Arbeit getan ist. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-08/lektion-8.8-json-und-csv/lektion-8.8-json-und-csv.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Strukturierte Dateiformate: JSON und CSV</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-09/lektion-9.1-listen-in-der-praxis/lektion-9.1-listen-in-der-praxis.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Listen in der Praxis</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Thread": "Ein leichtgewichtiger Ausführungsstrang innerhalb eines Prozesses. Alle Threads eines Programms teilen sich denselben Speicher und sehen dieselben Variablen.",
+    "Prozess": "Eine eigenständige laufende Programm-Instanz mit eigenem Speicher. Mehrere Python-Prozesse rechnen echt parallel, müssen Daten aber ausdrücklich austauschen.",
+    "GIL": "Global Interpreter Lock: Pythons interne Sperre, die pro Prozess immer nur einen Thread Python-Code ausführen lässt. Beim Warten (I/O) wird sie abgegeben, beim Rechnen bremst sie Threads aus.",
+    "Race Condition": "Ein Fehler, bei dem das Ergebnis vom zufälligen Timing mehrerer Threads abhängt, etwa wenn zwei gleichzeitig dieselbe Variable verändern. Tritt nur manchmal auf und ist deshalb schwer zu finden.",
+    "Deadlock": "Eine Verklemmung: Zwei Threads warten überkreuz auf Sperren, die der jeweils andere hält, und keiner kommt je weiter."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+
+</script>
+
+</body>
+</html>

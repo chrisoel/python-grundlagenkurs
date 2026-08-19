@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python-Grundlagenkurs — Übersicht</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --grey-text:#262B2F; --grey-muted:#5B6770; --grey-line:#E4E7E9; --grey-bg:#E8EEF1;
+    --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF; --maxw:860px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .kurs-header { background:var(--navy-dark); color:var(--white); margin:0 0 44px;
+    padding:0 0 34px; }
+  .kurs-header-inner { max-width:var(--maxw); margin:0 auto; padding:0 24px; }
+  .kursbild { display:block; width:calc(100% + 48px); margin:0 -24px 26px;
+    height:auto; }
+  .kurs-header p { margin:0; color:var(--grey-bg); font-size:1.04rem; max-width:62ch; }
+  .kurs { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+  .hinweis { background:var(--green-soft); border-left:4px solid var(--green);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 40px; font-size:0.95rem; }
+  .kapitel { margin:0 0 34px; border:1px solid var(--grey-line); border-radius:12px;
+    overflow:hidden; }
+  .kapitel-banner { display:block; width:100%; height:auto;
+    border-bottom:1px solid var(--grey-line); }
+  .kapitel ol { list-style:none; margin:0; padding:6px 0; }
+  .kapitel li { border-bottom:1px solid var(--grey-line); }
+  .kapitel li:last-child { border-bottom:none; }
+  .kapitel a { display:flex; gap:14px; align-items:baseline; padding:11px 22px;
+    text-decoration:none; color:var(--navy); transition:background 0.12s ease; }
+  .kapitel a:hover { background:var(--grey-bg); }
+  .lnr { flex:none; font-size:0.82rem; font-weight:700; color:var(--slate);
+    min-width:3.4em; font-variant-numeric:tabular-nums; }
+  .ltitel { font-size:0.97rem; }
+  footer { max-width:var(--maxw); margin:0 auto; padding:26px 24px 60px;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.87rem; }
+  footer a { color:var(--navy); }
+</style>
+</head>
+<body>
+
+<header class="kurs-header">
+  <div class="kurs-header-inner">
+    <img class="kursbild" src="medien/banner/kursbild.png"
+         alt="Python-Kurs — Programmieren lernen, Schritt für Schritt">
+    <p>Von „Wie rechnet ein Computer überhaupt?" bis zu objektorientierter
+       Programmierung — 119 Lektionen in zwölf Kapiteln, mit Hörbeiträgen
+       und Selbsttests. Keine Vorkenntnisse nötig.</p>
+  </div>
+</header>
+
+<main class="kurs">
+
+  <div class="hinweis">
+    <strong>So gehst du vor:</strong> Fang oben an und arbeite dich der Reihe nach
+    durch — am Ende jeder Lektion kommst du mit „Weiter" zur nächsten. Die
+    Hörbeiträge und Selbsttests gehören dazu.
+  </div>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-00/medien/kapitel-00-banner.png" alt="Kapitel 0 · Basiswissen — Wie ein Computer arbeitet: Zahlensysteme, Architektur, Sprachen">
+    <ol>
+      <li><a href="elearning/kapitel-00/lektion-0-basiswissen-wie-ein-computer-informationen-verarbeitet/lektion-0-basiswissen-wie-ein-computer-informationen-verarbeitet.html"><span class="lnr">0</span><span class="ltitel">Basiswissen: Wie ein Computer Informationen verarbeitet</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.1-von-zahlensystemen-zu-zeichen/lektion-0.1-von-zahlensystemen-zu-zeichen.html"><span class="lnr">0.1</span><span class="ltitel">Von Zahlensystemen zu Zeichen</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.1.1-das-unaersystem/lektion-0.1.1-das-unaersystem.html"><span class="lnr">0.1.1</span><span class="ltitel">Das Unärsystem</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.1.2-das-binaersystem/lektion-0.1.2-das-binaersystem.html"><span class="lnr">0.1.2</span><span class="ltitel">Das Binärsystem</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.1.3-warum-computer-binaer-arbeiten/lektion-0.1.3-warum-computer-binaer-arbeiten.html"><span class="lnr">0.1.3</span><span class="ltitel">Warum Computer binär arbeiten</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.1.4-von-nullen-und-einsen-zu-text-bild-und-ton/lektion-0.1.4-von-nullen-und-einsen-zu-text-bild-und-ton.html"><span class="lnr">0.1.4</span><span class="ltitel">Von Nullen und Einsen zu Text, Bild und Ton</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.1.5-wie-ein-computer-rechnet/lektion-0.1.5-wie-ein-computer-rechnet.html"><span class="lnr">0.1.5</span><span class="ltitel">Wie ein Computer rechnet</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.2-die-von-neumann-architektur/lektion-0.2-die-von-neumann-architektur.html"><span class="lnr">0.2</span><span class="ltitel">Die Von-Neumann-Architektur</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.2.1-die-fuenf-kernelemente/lektion-0.2.1-die-fuenf-kernelemente.html"><span class="lnr">0.2.1</span><span class="ltitel">Die fünf Kernelemente</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.2.2-der-maschinenzyklus/lektion-0.2.2-der-maschinenzyklus.html"><span class="lnr">0.2.2</span><span class="ltitel">Der Maschinenzyklus</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3-die-welt-der-programmiersprachen/lektion-0.3-die-welt-der-programmiersprachen.html"><span class="lnr">0.3</span><span class="ltitel">Die Welt der Programmiersprachen</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3.1-die-fuenf-generationen/lektion-0.3.1-die-fuenf-generationen.html"><span class="lnr">0.3.1</span><span class="ltitel">Die fünf Generationen</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3.2-programmierparadigmen/lektion-0.3.2-programmierparadigmen.html"><span class="lnr">0.3.2</span><span class="ltitel">Programmierparadigmen</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3.3-wie-programme-ausgefuehrt-werden/lektion-0.3.3-wie-programme-ausgefuehrt-werden.html"><span class="lnr">0.3.3</span><span class="ltitel">Wie Programme ausgeführt werden</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3.4-linguistik-und-variablen-im-code/lektion-0.3.4-linguistik-und-variablen-im-code.html"><span class="lnr">0.3.4</span><span class="ltitel">Linguistik und Variablen im Code</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3.5-ein-ausflug-durch-die-sprachen/lektion-0.3.5-ein-ausflug-durch-die-sprachen.html"><span class="lnr">0.3.5</span><span class="ltitel">Ein Ausflug durch die Sprachen</span></a></li>
+      <li><a href="elearning/kapitel-00/lektion-0.3.6-das-ziel-python/lektion-0.3.6-das-ziel-python.html"><span class="lnr">0.3.6</span><span class="ltitel">Das Ziel: Python</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-01/medien/kapitel-01-banner.png" alt="Kapitel 1 · Lernumgebung — VS Code, wie Python im Hintergrund arbeitet, was dich erwartet">
+    <ol>
+      <li><a href="elearning/kapitel-01/lektion-1-willkommen-im-praxisteil/lektion-1-willkommen-im-praxisteil.html"><span class="lnr">1</span><span class="ltitel">Willkommen im Praxisteil</span></a></li>
+      <li><a href="elearning/kapitel-01/lektion-1.1-vscode-als-lernumgebung/lektion-1.1-vscode-als-lernumgebung.html"><span class="lnr">1.1</span><span class="ltitel">VS Code als Lernumgebung</span></a></li>
+      <li><a href="elearning/kapitel-01/lektion-1.2-wie-python-im-hintergrund-funktioniert/lektion-1.2-wie-python-im-hintergrund-funktioniert.html"><span class="lnr">1.2</span><span class="ltitel">Wie Python im Hintergrund funktioniert</span></a></li>
+      <li><a href="elearning/kapitel-01/lektion-1.3-geschichte-und-versionshistorie/lektion-1.3-geschichte-und-versionshistorie.html"><span class="lnr">1.3</span><span class="ltitel">Geschichte &amp; Versionshistorie</span></a></li>
+      <li><a href="elearning/kapitel-01/lektion-1.4-crashkurs-was-dich-erwartet/lektion-1.4-crashkurs-was-dich-erwartet.html"><span class="lnr">1.4</span><span class="ltitel">Crashkurs: Was dich erwartet</span></a></li>
+      <li><a href="elearning/kapitel-01/lektion-1.5-kursziele-und-umgang-mit-ki/lektion-1.5-kursziele-und-umgang-mit-ki.html"><span class="lnr">1.5</span><span class="ltitel">Kursziele &amp; Umgang mit KI</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-02/medien/kapitel-02-banner.png" alt="Kapitel 2 · Erste Schritte — Ausgabe, Variablen, Datentypen, Operatoren, Eingabe, Casting">
+    <ol>
+      <li><a href="elearning/kapitel-02/lektion-2.0-die-ersten-schritte-in-python/lektion-2.0-die-ersten-schritte-in-python.html"><span class="lnr">2.0</span><span class="ltitel">Die ersten Schritte in Python</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.1-die-print-funktion/lektion-2.1-die-print-funktion.html"><span class="lnr">2.1</span><span class="ltitel">Die print()-Funktion</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.2-kommentare/lektion-2.2-kommentare.html"><span class="lnr">2.2</span><span class="ltitel">Kommentare</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.3-variablen/lektion-2.3-variablen.html"><span class="lnr">2.3</span><span class="ltitel">Variablen</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.4-datentypen-welche-art-von-wert-liegt-vor/lektion-2.4-datentypen-welche-art-von-wert-liegt-vor.html"><span class="lnr">2.4</span><span class="ltitel">Datentypen: Welche Art von Wert liegt vor?</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.4.1-integer-ganze-zahlen/lektion-2.4.1-integer-ganze-zahlen.html"><span class="lnr">2.4.1</span><span class="ltitel">Integer: Ganze Zahlen</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.4.2-float-kommazahlen/lektion-2.4.2-float-kommazahlen.html"><span class="lnr">2.4.2</span><span class="ltitel">Float: Kommazahlen</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.4.3-boolean-wahr-oder-falsch/lektion-2.4.3-boolean-wahr-oder-falsch.html"><span class="lnr">2.4.3</span><span class="ltitel">Boolean: Wahr oder Falsch</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.4.4-string-texte-in-python/lektion-2.4.4-string-texte-in-python.html"><span class="lnr">2.4.4</span><span class="ltitel">String: Texte in Python</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.4.5-die-funktion-type-und-id/lektion-2.4.5-die-funktion-type-und-id.html"><span class="lnr">2.4.5</span><span class="ltitel">Die Funktionen type() und id()</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.5-operatoren/lektion-2.5-operatoren.html"><span class="lnr">2.5</span><span class="ltitel">Operatoren</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.5.1-arithmetische-operatoren/lektion-2.5.1-arithmetische-operatoren.html"><span class="lnr">2.5.1</span><span class="ltitel">Arithmetische Operatoren</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.5.2-vergleichsoperatoren/lektion-2.5.2-vergleichsoperatoren.html"><span class="lnr">2.5.2</span><span class="ltitel">Vergleichsoperatoren</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.5.3-logische-operatoren/lektion-2.5.3-logische-operatoren.html"><span class="lnr">2.5.3</span><span class="ltitel">Logische Operatoren</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.5.4-zuweisungsoperatoren/lektion-2.5.4-zuweisungsoperatoren.html"><span class="lnr">2.5.4</span><span class="ltitel">Zuweisungsoperatoren</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.6-benutzereingaben-mit-input/lektion-2.6-benutzereingaben-mit-input.html"><span class="lnr">2.6</span><span class="ltitel">Benutzereingaben mit input()</span></a></li>
+      <li><a href="elearning/kapitel-02/lektion-2.7-typumwandlung-type-casting/lektion-2.7-typumwandlung-type-casting.html"><span class="lnr">2.7</span><span class="ltitel">Typumwandlung (Type-Casting)</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-03/medien/kapitel-03-banner.png" alt="Kapitel 3 · Kontroll- und Datenstrukturen — Verzweigungen, Listen, Dictionaries, Schleifen">
+    <ol>
+      <li><a href="elearning/kapitel-03/lektion-3.0-kontrollstrukturen-und-datenstrukturen/lektion-3.0-kontrollstrukturen-und-datenstrukturen.html"><span class="lnr">3.0</span><span class="ltitel">Kontrollstrukturen &amp; Datenstrukturen</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.1-if-anweisungen/lektion-3.1-if-anweisungen.html"><span class="lnr">3.1</span><span class="ltitel">if-Anweisungen</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.1.1-mehrfachauswahl-match-case/lektion-3.1.1-mehrfachauswahl-match-case.html"><span class="lnr">3.1.1</span><span class="ltitel">Mehrfachauswahl: match-case</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2-datenstrukturen/lektion-3.2-datenstrukturen.html"><span class="lnr">3.2</span><span class="ltitel">Datenstrukturen</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.1-mutable-und-immutable/lektion-3.2.1-mutable-und-immutable.html"><span class="lnr">3.2.1</span><span class="ltitel">Mutable und Immutable</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.2-listen/lektion-3.2.2-listen.html"><span class="lnr">3.2.2</span><span class="ltitel">Listen</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.3-tupel/lektion-3.2.3-tupel.html"><span class="lnr">3.2.3</span><span class="ltitel">Tupel</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.4-dictionaries/lektion-3.2.4-dictionaries.html"><span class="lnr">3.2.4</span><span class="ltitel">Dictionaries</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.5-sets-mengen/lektion-3.2.5-sets-mengen.html"><span class="lnr">3.2.5</span><span class="ltitel">Sets (Mengen)</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.6-none-und-der-nonetype/lektion-3.2.6-none-und-der-nonetype.html"><span class="lnr">3.2.6</span><span class="ltitel">None und der NoneType</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.2.7-enumerationen/lektion-3.2.7-enumerationen.html"><span class="lnr">3.2.7</span><span class="ltitel">Enumerationen (Enums)</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.3-schleifen/lektion-3.3-schleifen.html"><span class="lnr">3.3</span><span class="ltitel">Schleifen</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.3.1-die-for-schleife/lektion-3.3.1-die-for-schleife.html"><span class="lnr">3.3.1</span><span class="ltitel">Die for-Schleife</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.3.1.1-range-der-zahlen-generator/lektion-3.3.1.1-range-der-zahlen-generator.html"><span class="lnr">3.3.1.1</span><span class="ltitel">range(), der Zahlen-Generator</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.3.1.2-enumerate-index-und-wert-zugleich/lektion-3.3.1.2-enumerate-index-und-wert-zugleich.html"><span class="lnr">3.3.1.2</span><span class="ltitel">enumerate(), Index und Wert zugleich</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.3.2-die-while-schleife/lektion-3.3.2-die-while-schleife.html"><span class="lnr">3.3.2</span><span class="ltitel">Die while-Schleife</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.4-break-und-continue/lektion-3.4-break-und-continue.html"><span class="lnr">3.4</span><span class="ltitel">break und continue</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.5-die-pass-anweisung/lektion-3.5-die-pass-anweisung.html"><span class="lnr">3.5</span><span class="ltitel">Die pass-Anweisung</span></a></li>
+      <li><a href="elearning/kapitel-03/lektion-3.6-ablaeufe-zeichnen-aktivitaetsdiagramm/lektion-3.6-ablaeufe-zeichnen-aktivitaetsdiagramm.html"><span class="lnr">3.6</span><span class="ltitel">Abläufe zeichnen: das Aktivitätsdiagramm</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-04/medien/kapitel-04-banner.png" alt="Kapitel 4 · Funktionen — Definition, Parameter, Rückgabewerte, Rekursion, Algorithmen">
+    <ol>
+      <li><a href="elearning/kapitel-04/lektion-4.1-warum-funktionen/lektion-4.1-warum-funktionen.html"><span class="lnr">4.1</span><span class="ltitel">Warum Funktionen?</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.2-funktionen-definieren/lektion-4.2-funktionen-definieren.html"><span class="lnr">4.2</span><span class="ltitel">Funktionen definieren</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.3-parameter-und-argumente/lektion-4.3-parameter-und-argumente.html"><span class="lnr">4.3</span><span class="ltitel">Parameter und Argumente</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.4-rueckgabewerte-mit-return/lektion-4.4-rueckgabewerte-mit-return.html"><span class="lnr">4.4</span><span class="ltitel">Rückgabewerte mit return</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.5-standardparameter/lektion-4.5-standardparameter.html"><span class="lnr">4.5</span><span class="ltitel">Standardparameter</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.6-keyword-argumente/lektion-4.6-keyword-argumente.html"><span class="lnr">4.6</span><span class="ltitel">Keyword-Argumente</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.7-lokale-und-globale-variablen/lektion-4.7-lokale-und-globale-variablen.html"><span class="lnr">4.7</span><span class="ltitel">Lokale und globale Variablen</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.8-dokumentation-von-funktionen/lektion-4.8-dokumentation-von-funktionen.html"><span class="lnr">4.8</span><span class="ltitel">Dokumentation von Funktionen</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.9-erweiterte-parameter-args-und-kwargs/lektion-4.9-erweiterte-parameter-args-und-kwargs.html"><span class="lnr">4.9</span><span class="ltitel">Erweiterte Parameter: *args und **kwargs</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.10-lambda-funktionen/lektion-4.10-lambda-funktionen.html"><span class="lnr">4.10</span><span class="ltitel">Lambda-Funktionen</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.11-rekursion/lektion-4.11-rekursion.html"><span class="lnr">4.11</span><span class="ltitel">Rekursion</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.12-sortieralgorithmen/lektion-4.12-sortieralgorithmen.html"><span class="lnr">4.12</span><span class="ltitel">Sortieralgorithmen und O-Notation</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.13-klassische-algorithmen/lektion-4.13-klassische-algorithmen.html"><span class="lnr">4.13</span><span class="ltitel">Klassische Algorithmen: schneller denken statt schneller rechnen</span></a></li>
+      <li><a href="elearning/kapitel-04/lektion-4.14-funktionen-als-werte/lektion-4.14-funktionen-als-werte.html"><span class="lnr">4.14</span><span class="ltitel">Funktionen als Werte: Closures, Decorators und map/filter</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-05/medien/kapitel-05-banner.png" alt="Kapitel 5 · Arbeiten mit Strings — String-Methoden, Zerlegen und Verbinden, reguläre Ausdrücke">
+    <ol>
+      <li><a href="elearning/kapitel-05/lektion-5.1-arbeiten-mit-strings/lektion-5.1-arbeiten-mit-strings.html"><span class="lnr">5.1</span><span class="ltitel">Arbeiten mit Strings</span></a></li>
+      <li><a href="elearning/kapitel-05/lektion-5.2-wichtige-string-methoden/lektion-5.2-wichtige-string-methoden.html"><span class="lnr">5.2</span><span class="ltitel">Wichtige String-Methoden</span></a></li>
+      <li><a href="elearning/kapitel-05/lektion-5.3-strings-zerlegen-und-verbinden/lektion-5.3-strings-zerlegen-und-verbinden.html"><span class="lnr">5.3</span><span class="ltitel">Strings zerlegen und verbinden</span></a></li>
+      <li><a href="elearning/kapitel-05/lektion-5.4-regulaere-ausdruecke/lektion-5.4-regulaere-ausdruecke.html"><span class="lnr">5.4</span><span class="ltitel">Reguläre Ausdrücke: Suchen mit Superkräften</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-06/medien/kapitel-06-banner.png" alt="Kapitel 6 · Fehlerbehandlung — Fehler lesen, try/except, eigene Fehler, Assertions">
+    <ol>
+      <li><a href="elearning/kapitel-06/lektion-6.1-was-sind-fehler/lektion-6.1-was-sind-fehler.html"><span class="lnr">6.1</span><span class="ltitel">Was sind Fehler?</span></a></li>
+      <li><a href="elearning/kapitel-06/lektion-6.2-fehler-lesen-und-verstehen/lektion-6.2-fehler-lesen-und-verstehen.html"><span class="lnr">6.2</span><span class="ltitel">Fehler lesen und verstehen</span></a></li>
+      <li><a href="elearning/kapitel-06/lektion-6.3-try-und-except/lektion-6.3-try-und-except.html"><span class="lnr">6.3</span><span class="ltitel">try und except</span></a></li>
+      <li><a href="elearning/kapitel-06/lektion-6.4-else-und-finally/lektion-6.4-else-und-finally.html"><span class="lnr">6.4</span><span class="ltitel">else und finally</span></a></li>
+      <li><a href="elearning/kapitel-06/lektion-6.5-eigene-fehler-sinnvoll-behandeln/lektion-6.5-eigene-fehler-sinnvoll-behandeln.html"><span class="lnr">6.5</span><span class="ltitel">Fehler selbst auslösen: raise</span></a></li>
+      <li><a href="elearning/kapitel-06/lektion-6.6-assertion-erstellen/lektion-6.6-assertion-erstellen.html"><span class="lnr">6.6</span><span class="ltitel">Zusicherungen mit assert</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-07/medien/kapitel-07-banner.png" alt="Kapitel 7 · Module und Pakete — Import, Standardbibliothek, pip, virtuelle Umgebungen">
+    <ol>
+      <li><a href="elearning/kapitel-07/lektion-7.1-was-ist-ein-modul/lektion-7.1-was-ist-ein-modul.html"><span class="lnr">7.1</span><span class="ltitel">Was ist ein Modul?</span></a></li>
+      <li><a href="elearning/kapitel-07/lektion-7.2-module-importieren/lektion-7.2-module-importieren.html"><span class="lnr">7.2</span><span class="ltitel">Module importieren</span></a></li>
+      <li><a href="elearning/kapitel-07/lektion-7.3-was-ist-ein-paket/lektion-7.3-was-ist-ein-paket.html"><span class="lnr">7.3</span><span class="ltitel">Was ist ein Paket?</span></a></li>
+      <li><a href="elearning/kapitel-07/lektion-7.4-standardbibliothek-nutzen/lektion-7.4-standardbibliothek-nutzen.html"><span class="lnr">7.4</span><span class="ltitel">Standardbibliothek nutzen</span></a></li>
+      <li><a href="elearning/kapitel-07/lektion-7.5-externe-pakete-installieren/lektion-7.5-externe-pakete-installieren.html"><span class="lnr">7.5</span><span class="ltitel">Externe Pakete installieren</span></a></li>
+      <li><a href="elearning/kapitel-07/lektion-7.6-virtuelle-umgebungen/lektion-7.6-virtuelle-umgebungen.html"><span class="lnr">7.6</span><span class="ltitel">Virtuelle Umgebungen</span></a></li>
+      <li><a href="elearning/kapitel-07/lektion-7.7-eigene-kommandozeilen-tools/lektion-7.7-eigene-kommandozeilen-tools.html"><span class="lnr">7.7</span><span class="ltitel">Eigene Kommandozeilen-Tools: argparse und subprocess</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-08/medien/kapitel-08-banner.png" alt="Kapitel 8 · Dateien und Datenformate — Lesen, Schreiben, with, Logging, JSON/CSV, Nebenläufigkeit">
+    <ol>
+      <li><a href="elearning/kapitel-08/lektion-8.1-was-sind-dateien-in-python/lektion-8.1-was-sind-dateien-in-python.html"><span class="lnr">8.1</span><span class="ltitel">Was sind Dateien in Python?</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.2-dateien-oeffnen/lektion-8.2-dateien-oeffnen.html"><span class="lnr">8.2</span><span class="ltitel">Dateien öffnen</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.3-dateien-lesen/lektion-8.3-dateien-lesen.html"><span class="lnr">8.3</span><span class="ltitel">Dateien lesen</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.4-dateien-schreiben/lektion-8.4-dateien-schreiben.html"><span class="lnr">8.4</span><span class="ltitel">Dateien schreiben</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.5-arbeiten-mit-with/lektion-8.5-arbeiten-mit-with.html"><span class="lnr">8.5</span><span class="ltitel">Arbeiten mit with</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.6-praxisbeispiele/lektion-8.6-praxisbeispiele.html"><span class="lnr">8.6</span><span class="ltitel">Praxisbeispiele</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.7-logging/lektion-8.7-logging.html"><span class="lnr">8.7</span><span class="ltitel">Das logging-Modul</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.8-json-und-csv/lektion-8.8-json-und-csv.html"><span class="lnr">8.8</span><span class="ltitel">Strukturierte Dateiformate: JSON und CSV</span></a></li>
+      <li><a href="elearning/kapitel-08/lektion-8.9-nebenlaeufigkeit/lektion-8.9-nebenlaeufigkeit.html"><span class="lnr">8.9</span><span class="ltitel">Nebenläufigkeit: mehrere Dinge gleichzeitig</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-09/medien/kapitel-09-banner.png" alt="Kapitel 9 · Datenstrukturen in der Praxis — Listen, Dictionaries, Comprehensions, Generatoren">
+    <ol>
+      <li><a href="elearning/kapitel-09/lektion-9.1-listen-in-der-praxis/lektion-9.1-listen-in-der-praxis.html"><span class="lnr">9.1</span><span class="ltitel">Listen in der Praxis</span></a></li>
+      <li><a href="elearning/kapitel-09/lektion-9.2-dictionaries-in-der-praxis/lektion-9.2-dictionaries-in-der-praxis.html"><span class="lnr">9.2</span><span class="ltitel">Dictionaries in der Praxis</span></a></li>
+      <li><a href="elearning/kapitel-09/lektion-9.3-kombination-mehrerer-datentypen/lektion-9.3-kombination-mehrerer-datentypen.html"><span class="lnr">9.3</span><span class="ltitel">Kombination mehrerer Datentypen</span></a></li>
+      <li><a href="elearning/kapitel-09/lektion-9.4-comprehensions/lektion-9.4-comprehensions.html"><span class="lnr">9.4</span><span class="ltitel">Comprehensions</span></a></li>
+      <li><a href="elearning/kapitel-09/lektion-9.5-generatoren-und-iteratoren/lektion-9.5-generatoren-und-iteratoren.html"><span class="lnr">9.5</span><span class="ltitel">Generatoren und Iteratoren: Werte auf Abruf</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-10/medien/kapitel-10-banner.png" alt="Kapitel 10 · Objektorientierung — Klassen, Instanzen, Methoden, Vererbung, Kapselung">
+    <ol>
+      <li><a href="elearning/kapitel-10/lektion-10.1-einfuehrung-in-die-objektorientierung/lektion-10.1-einfuehrung-in-die-objektorientierung.html"><span class="lnr">10.1</span><span class="ltitel">Einführung in die Objektorientierung</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.2-klassen-und-der-konstruktor/lektion-10.2-klassen-und-der-konstruktor.html"><span class="lnr">10.2</span><span class="ltitel">Klassen und der Konstruktor</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.3-instanzen/lektion-10.3-instanzen.html"><span class="lnr">10.3</span><span class="ltitel">Instanzen</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.4-methoden/lektion-10.4-methoden.html"><span class="lnr">10.4</span><span class="ltitel">Methoden</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.5-vererbung/lektion-10.5-vererbung.html"><span class="lnr">10.5</span><span class="ltitel">Vererbung</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.6-polymorphismus/lektion-10.6-polymorphismus.html"><span class="lnr">10.6</span><span class="ltitel">Polymorphismus</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.7-kapselung/lektion-10.7-kapselung.html"><span class="lnr">10.7</span><span class="ltitel">Kapselung</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.8-str-und-repr/lektion-10.8-str-und-repr.html"><span class="lnr">10.8</span><span class="ltitel">__str__() und __repr__()</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.9-dataclasses-und-namedtuple/lektion-10.9-dataclasses-und-namedtuple.html"><span class="lnr">10.9</span><span class="ltitel">Dataclasses: Klassen ohne Schreibarbeit</span></a></li>
+      <li><a href="elearning/kapitel-10/lektion-10.10-vererbung-vertieft/lektion-10.10-vererbung-vertieft.html"><span class="lnr">10.10</span><span class="ltitel">Vererbung vertieft: mehrere Eltern und Verträge</span></a></li>
+    </ol>
+  </section>
+
+  <section class="kapitel">
+    <img class="kapitel-banner" src="elearning/kapitel-11/medien/kapitel-11-banner.png" alt="Kapitel 11 · Sauberer Code — Lesbarkeit, PEP 8, Typannotationen, vom Skript zum Projekt">
+    <ol>
+      <li><a href="elearning/kapitel-11/lektion-11.1-lesbarer-code/lektion-11.1-lesbarer-code.html"><span class="lnr">11.1</span><span class="ltitel">Lesbarer Code</span></a></li>
+      <li><a href="elearning/kapitel-11/lektion-11.2-pep-8-grundlagen/lektion-11.2-pep-8-grundlagen.html"><span class="lnr">11.2</span><span class="ltitel">PEP 8 Grundlagen</span></a></li>
+      <li><a href="elearning/kapitel-11/lektion-11.3-typische-anfaengerfehler-vermeiden/lektion-11.3-typische-anfaengerfehler-vermeiden.html"><span class="lnr">11.3</span><span class="ltitel">Typische Anfängerfehler vermeiden</span></a></li>
+      <li><a href="elearning/kapitel-11/lektion-11.4-erste-typannotationen/lektion-11.4-erste-typannotationen.html"><span class="lnr">11.4</span><span class="ltitel">Erste Typannotationen</span></a></li>
+      <li><a href="elearning/kapitel-11/lektion-11.5-vom-skript-zum-projekt/lektion-11.5-vom-skript-zum-projekt.html"><span class="lnr">11.5</span><span class="ltitel">Vom Skript zum echten Projekt</span></a></li>
+    </ol>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Christopher Oelschläger ·
+  Inhalte <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>,
+  Code <a href="https://opensource.org/licenses/MIT">MIT</a> ·
+  Hörbeiträge mit synthetischen Stimmen, Inhalte KI-unterstützt erstellt und geprüft
+</footer>
+
+</body>
+</html>

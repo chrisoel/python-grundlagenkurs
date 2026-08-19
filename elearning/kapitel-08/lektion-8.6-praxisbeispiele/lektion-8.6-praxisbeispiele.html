@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praxisbeispiele</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"praxis"; position:absolute; right:34px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* Notizbuch-Simulator */
+  .nb { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .nb-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .nb-body { padding:18px; }
+  .nb-row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .nb-row input { flex:1; min-width:160px; padding:9px 12px; border:2px solid var(--grey-border); border-radius:8px; font-size:0.9rem; }
+  .nb-row input:focus { outline:none; border-color:var(--slate); }
+  .nb-modes { display:flex; gap:6px; }
+  .nb-mode { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:9px 14px; font-family:"Courier New",monospace; font-size:0.82rem; font-weight:700; color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .nb-mode:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .nb-mode.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .nb-save { border:none; border-radius:8px; padding:9px 18px; font-size:0.85rem; font-weight:700; cursor:pointer; background:var(--green); color:#fff; font-family:"Courier New",monospace; }
+  .nb-save:hover { background:#429537; }
+  .nb-hint { font-size:0.78rem; color:var(--grey-muted); margin-bottom:14px; }
+  .nb-file { border:1px solid var(--grey-line); border-radius:8px; overflow:hidden; margin-bottom:12px; }
+  .nb-file .ftitle { background:var(--grey-bg); color:var(--navy-dark); padding:6px 12px; font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; display:flex; justify-content:space-between; }
+  .nb-content { padding:12px 14px; font-family:"Courier New",monospace; font-size:0.84rem; min-height:80px; white-space:pre-wrap; background:#0F1A24; color:#E8EEF1; }
+  .nb-content .empty { color:var(--slate); font-style:italic; }
+  .nb-content .hit { background:rgba(229,192,123,0.3); border-radius:3px; }
+  .nb-search { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .nb-search input { flex:1; min-width:140px; padding:8px 12px; border:2px solid var(--grey-border); border-radius:8px; font-size:0.88rem; }
+  .nb-search .res { font-size:0.84rem; color:var(--navy-dark); font-weight:600; }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .docref { font-size:0.84rem; color:var(--grey-muted); margin:-10px 0 24px; }
+  .docref a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .docref a:hover { color:var(--green); border-bottom-color:var(--green); }
+  .lookup { border:1px solid var(--grey-border); background:var(--grey-bg); border-radius:12px; padding:20px 24px; margin:40px 0 0; }
+  .lookup h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .lookup > p { margin:0 0 12px; font-size:0.9rem; color:var(--grey-muted); }
+  .lookup ul { margin:0; padding-left:20px; }
+  .lookup li { margin:6px 0; font-size:0.92rem; }
+  .lookup a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .lookup a:hover { color:var(--green); border-bottom-color:var(--green); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  /* Kapitel-Abschluss */
+  .chapter-done { background:linear-gradient(135deg, var(--navy-dark), var(--navy)); color:var(--white);
+    border-radius:14px; padding:28px 26px; margin:40px 0 0; text-align:center; }
+  .chapter-done h2 { color:var(--white); margin:0 0 10px; border:none; }
+  .chapter-done p { margin:0 auto; max-width:56ch; color:var(--grey-bg); }
+  .chapter-done .check { font-size:2rem; }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 8 · Lektion 8.6</p>
+    <h1>Praxisbeispiele</h1>
+    <p>Jetzt schlagen wir die Brücke zur Praxis: Aus den einzelnen Bausteinen, öffnen, lesen, schreiben, with, bauen wir kleine, echte Werkzeuge.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.6-praxisbeispiele.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.6-praxisbeispiele-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>ein kleines Notiz-Programm bauen, das Texte dauerhaft speichert,</li>
+      <li>eine Logdatei führen, die Ereignisse fortlaufend sammelt,</li>
+      <li>Textdateien zeilenweise nach Stichworten durchsuchen,</li>
+      <li>für jede Aufgabe treffsicher den richtigen Modus (r/w/a/x) wählen.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Worum es geht:</strong> Statt einzelner Befehle verbinden wir jetzt die Bausteine aus 8.2 bis 8.5 logisch, genau so, wie es in echten Programmen passiert: Daten speichern, Protokolle führen und Texte schlau auswerten.
+  </div>
+
+  <h2>1. Das digitale Notizbuch: selbst bedienen</h2>
+  <p>Das folgende Mini-Programm kombiniert <code class="inline">input()</code> (aus 2.6) mit dem Schreiben in eine Datei. Tippe eine Notiz, wähl den Modus und sieh, wie sich die „Datei“ verändert. Darunter kannst du sie durchsuchen (Abbildung 1):</p>
+
+  <div class="nb">
+    <div class="nb-bar">notizbuch.py · live-Simulation</div>
+    <div class="nb-body">
+      <div class="nb-row">
+        <input type="text" id="nbInput" placeholder="Notiz eingeben..." value="Python macht Spaß!">
+        <div class="nb-modes">
+          <div class="nb-mode active" data-m="a">"a" anhängen</div>
+          <div class="nb-mode" data-m="w">"w" ersetzen</div>
+        </div>
+        <button class="nb-save" id="nbSave">Speichern</button>
+      </div>
+      <div class="nb-hint" id="nbHint"></div>
+      <div class="nb-file">
+        <div class="ftitle"><span>📄 notizen.txt</span><span id="nbCount">0 Zeilen</span></div>
+        <div class="nb-content" id="nbContent"></div>
+      </div>
+      <div class="nb-search">
+        <input type="text" id="nbSearch" placeholder="Notizen durchsuchen (z. B. Python)...">
+        <span class="res" id="nbRes"></span>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Live-Simulation eines Notiz-Programms. Speichere und durchsuche Notizen wie in einer echten Datei.</p>
+  <p style="font-size:0.84rem;color:var(--grey-muted);">Dahinter steckt: <code class="inline">with open("notizen.txt", modus) as datei: datei.write(notiz + "\n")</code> zum Speichern und <code class="inline">for zeile in datei: if suche in zeile</code> zum Durchsuchen.</p>
+
+  <h2>2. Protokoll-Meister: Logdateien führen</h2>
+  <p>Ein Log ist das Tagebuch deines Programms. Da Ereignisse über Tage gesammelt werden, ist Modus <code class="inline">"a"</code> hier unverzichtbar, sonst wäre nach jedem Start alles Bisherige weg:</p>
+  <div class="code">ereignisse = [<span class="s">"Start"</span>, <span class="s">"Login"</span>, <span class="s">"Daten geladen"</span>]
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"logdatei.txt"</span>, <span class="s">"a"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+    <span class="k">for</span> eintrag <span class="k">in</span> ereignisse:
+        datei.write(f<span class="s">"Ereignis: {eintrag}\n"</span>)</div>
+
+  <h2>3. Detektivarbeit: Dateien auswerten</h2>
+  <p>Eine Datei Zeile für Zeile durchgehen, nach einem Muster suchen und die Treffer zählen. Beim Ausgeben säubern wir jede gefundene Zeile mit <code class="inline">strip()</code> (aus 5.2) vom <code class="inline">\n</code>, sonst entstünde nach jeder Zeile eine Leerzeile:</p>
+  <div class="code">suche = <span class="s">"Ereignis"</span>
+anzahl = <span class="n">0</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"logdatei.txt"</span>, <span class="s">"r"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+    <span class="k">for</span> zeile <span class="k">in</span> datei:
+        <span class="k">if</span> suche <span class="k">in</span> zeile:
+            anzahl += <span class="n">1</span>
+            <span class="b">print</span>(<span class="s">"Treffer:"</span>, zeile.strip())   <span class="c"># strip() entfernt das \n</span>
+<span class="b">print</span>(f<span class="s">"'{suche}' wurde {anzahl} mal gefunden."</span>)</div>
+  <p>Für die Logdatei mit den drei Einträgen von oben findet das Programm alle drei „Ereignis“-Zeilen.</p>
+
+  <h2>Welcher Modus für welche Aufgabe?</h2>
+  <table class="cmp">
+      <caption>Tabelle 1: Welcher Dateimodus für welche Aufgabe passt.</caption>
+    <thead><tr><th>Aufgabe</th><th>Modus</th><th>Wirkung</th></tr></thead>
+    <tbody>
+      <tr><td>Analysieren</td><td>"r"</td><td>nur Lesen, bestehende Daten sind sicher</td></tr>
+      <tr><td>Neu anlegen / Ersetzen</td><td>"w"</td><td>erstellt neu oder löscht alten Inhalt</td></tr>
+      <tr><td>Erweitern</td><td>"a"</td><td>hängt ans Ende an, Altes bleibt erhalten</td></tr>
+      <tr><td>Sicherheits-Schreiben</td><td>"x"</td><td>bricht ab, falls Datei schon existiert</td></tr>
+    </tbody>
+  </table>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/functions.html#open" target="_blank" rel="noopener">Python-Doku: open() – alle Modi (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/06_004.html" target="_blank" rel="noopener">OpenBook Kap. 6.4.1 „Modus-Tabelle“ (dt.)</a></p>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>Die „w“-Falle:</strong> Wer eine Logdatei mit <code class="inline">"w"</code> öffnet, löscht die Arbeit von Wochen in einer Millisekunde. Frag dich immer: Darf das Alte weg? Wenn nein → <code class="inline">"a"</code>.</li>
+      <li><strong>Suchfehler durch <code class="inline">\n</code>:</strong> Am Zeilenende klebt ein unsichtbares <code class="inline">\n</code>. Nutze <code class="inline">zeile.strip()</code>, bevor du vergleichst (vgl. 8.3).</li>
+      <li><strong>Vergessene Umbrüche beim Schreiben:</strong> Ohne <code class="inline">\n</code> kleben alle Notizen in einer Zeile zusammen (vgl. 8.4).</li>
+      <li><strong>Falscher Modus zum Lesen:</strong> Zum Auswerten <code class="inline">"r"</code> nehmen, nicht versehentlich <code class="inline">"w"</code>, sonst ist die Datei sofort leer.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/inputoutput.html" target="_blank" rel="noopener">Python-Dokumentation: Python-Tutorial, Kapitel 7 „Input and Output“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/functions.html#open" target="_blank" rel="noopener">Python-Dokumentation: open()</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/06_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 6 „Dateien“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Für eine Logdatei, die über die Zeit Ereignisse sammelt, ist der Modus <code>"a"</code> die richtige Wahl.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">„a“ hängt an, ohne Altes zu löschen, ideal fürs Protokoll. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Um eine bestehende Logdatei zu erweitern, öffnet man sie am besten mit Modus <code>"w"</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>"w"</code> würde alles Bisherige löschen, zum Erweitern ist <code>"a"</code> da. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Zum Erweitern „a“, nicht „w“.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Mit <code>for zeile in datei</code> und <code>if suche in zeile</code> kann man eine Datei nach einem Wort durchsuchen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Zeilenweise durchgehen und prüfen, genau so sucht man. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Vor dem Vergleichen einer gelesenen Zeile sollte man sie mit <code>.strip()</code> vom <code>\n</code> befreien.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sonst kann das unsichtbare <code>\n</code> Vergleiche stören. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der Modus <code>"x"</code> eignet sich, wenn man eine bestehende Datei keinesfalls überschreiben will.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">„x“ bricht ab, falls die Datei schon existiert, ein Schutz. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <div class="chapter-done">
+    <div class="check">✓</div>
+    <h2>Kapitel 8 abgeschlossen</h2>
+    <p>Deine Programme haben jetzt ein Gedächtnis: Du kennst Pfade und Datenpersistenz, öffnest Dateien im richtigen Modus, liest sie effizient aus, schreibst sicher hinein, nutzt <code style="color:#fff;background:none;">with</code> für robusten Zugriff und kombinierst all das zu echten Werkzeugen. Im nächsten Kapitel vertiefst du die Datenstrukturen aus Kapitel 3 für den praktischen Einsatz.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-08/lektion-8.5-arbeiten-mit-with/lektion-8.5-arbeiten-mit-with.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Arbeiten mit with</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-08/lektion-8.7-logging/lektion-8.7-logging.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Das logging-Modul</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Notizbuch-Simulator ----------
+  var nbInput = document.getElementById('nbInput'), nbContent = document.getElementById('nbContent');
+  var nbCount = document.getElementById('nbCount'), nbHint = document.getElementById('nbHint');
+  var nbSearch = document.getElementById('nbSearch'), nbRes = document.getElementById('nbRes');
+  var notizen = ['Einkaufen nicht vergessen'];
+  var curMode = 'a';
+
+  function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function renderFile() {
+    var suche = nbSearch.value.trim();
+    if (notizen.length === 0) {
+      nbContent.innerHTML = '<span class="empty">(Datei ist leer)</span>';
+    } else {
+      nbContent.innerHTML = notizen.map(function (z) {
+        var safe = escapeHtml(z);
+        if (suche && z.toLowerCase().indexOf(suche.toLowerCase()) !== -1) {
+          return '<span class="hit">' + safe + '</span>';
+        }
+        return safe;
+      }).join('\n');
+    }
+    nbCount.textContent = notizen.length + (notizen.length === 1 ? ' Zeile' : ' Zeilen');
+    // Suchergebnis
+    if (suche) {
+      var treffer = notizen.filter(function (z) { return z.toLowerCase().indexOf(suche.toLowerCase()) !== -1; }).length;
+      nbRes.textContent = "'" + suche + "': " + treffer + (treffer === 1 ? ' Treffer' : ' Treffer');
+    } else {
+      nbRes.textContent = '';
+    }
+  }
+  function setMode(m) {
+    curMode = m;
+    document.querySelectorAll('.nb-mode').forEach(function (el) { el.classList.toggle('active', el.dataset.m === m); });
+    nbHint.innerHTML = m === 'a'
+      ? 'Modus <code>"a"</code>: Die neue Notiz wird unten <strong>angehängt</strong>, alte bleiben erhalten.'
+      : 'Modus <code>"w"</code>: ⚠ Die Datei wird <strong>geleert</strong> und enthält danach nur die neue Notiz!';
+  }
+  document.querySelectorAll('.nb-mode').forEach(function (el) {
+    el.addEventListener('click', function () { setMode(el.dataset.m); });
+  });
+  document.getElementById('nbSave').addEventListener('click', function () {
+    var text = nbInput.value.trim();
+    if (!text) return;
+    if (curMode === 'w') { notizen = [text]; }
+    else { notizen.push(text); }
+    nbInput.value = '';
+    renderFile();
+  });
+  nbInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('nbSave').click(); });
+  nbSearch.addEventListener('input', renderFile);
+  setMode('a');
+  renderFile();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {};
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

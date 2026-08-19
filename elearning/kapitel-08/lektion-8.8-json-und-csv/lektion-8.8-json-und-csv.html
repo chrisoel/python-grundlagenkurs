@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON und CSV, Dateien</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"json.load(f)"; position:absolute; right:18px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td:first-child { font-weight:700; font-family:"Courier New",monospace; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .docref { font-size:0.84rem; color:var(--grey-muted); margin:-10px 0 24px; }
+  .docref a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .docref a:hover { color:var(--green); border-bottom-color:var(--green); }
+  .lookup { border:1px solid var(--grey-border); background:var(--grey-bg); border-radius:12px; padding:20px 24px; margin:40px 0 0; }
+  .lookup h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .lookup > p { margin:0 0 12px; font-size:0.9rem; color:var(--grey-muted); }
+  .lookup ul { margin:0; padding-left:20px; }
+  .lookup li { margin:6px 0; font-size:0.92rem; }
+  .lookup a { color:var(--navy); font-weight:600; text-decoration:none; border-bottom:1px dotted var(--slate); }
+  .lookup a:hover { color:var(--green); border-bottom-color:var(--green); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 8 · Lektion 8.8</p>
+    <h1>Strukturierte Dateiformate: JSON und CSV</h1>
+    <p>Mit Textzeilen kommt man weit, aber echte Programme tauschen strukturierte Daten aus. Die beiden wichtigsten Formate dafür heißen JSON und CSV, und Python bringt für beide fertige Module mit.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.8-json-und-csv.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-8.8-json-und-csv-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, wofür <span class="glossar" data-term="JSON">JSON</span> und <span class="glossar" data-term="CSV">CSV</span> gedacht sind und wann welches Format passt,</li>
+      <li>ein Dictionary mit <code class="inline">json.dump()</code> speichern und mit <code class="inline">json.load()</code> wieder laden,</li>
+      <li>die Zuordnung zwischen JSON-Werten und Python-Datentypen nachvollziehen,</li>
+      <li>CSV-Dateien mit <code class="inline">csv.reader()</code> lesen und mit <code class="inline">csv.writer()</code> schreiben,</li>
+      <li>die typischen Stolperfallen der beiden Module vermeiden.</li>
+    </ul>
+  </section>
+
+  <h2>Warum reichen Textzeilen nicht?</h2>
+  <p>In den letzten Lektionen hast du Listen gespeichert, indem du jeden Eintrag in eine eigene Zeile geschrieben hast. Das funktioniert, solange die Daten flach sind. Aber wie speicherst du ein ganzes Dictionary mit Name, Punkten und einer Liste von Hobbys? Spätestens hier brauchst du ein Format, das Struktur transportieren kann. Die gute Nachricht: Du musst dir keins ausdenken, die Welt hat sich längst auf zwei Standards geeinigt.</p>
+
+  <div class="note">
+    <strong>Bild dazu:</strong> Eine einfache Textdatei ist wie ein Zettel mit Stichpunkten. JSON ist wie ein ausgefülltes Formular mit beschrifteten Feldern, CSV wie eine Tabelle mit Zeilen und Spalten. Alle drei sind Papier, aber Formular und Tabelle kann auch ein Fremder sofort richtig lesen.
+  </div>
+
+  <h2>JSON: Dictionaries als Datei</h2>
+  <p><span class="glossar" data-term="JSON">JSON</span> (JavaScript Object Notation) ist das Standardformat für den Datenaustausch zwischen Programmen. Fast jede Web-API liefert JSON, fast jede moderne Konfigurationsdatei versteht es. Für dich als Python-Programmierer ist JSON ein Glücksfall, denn es sieht fast genauso aus wie ein Python-Dictionary:</p>
+
+  <div class="code">
+{
+    <span class="s">"name"</span>: <span class="s">"Sara"</span>,
+    <span class="s">"punkte"</span>: <span class="n">72</span>,
+    <span class="s">"bestanden"</span>: <span class="k">true</span>,
+    <span class="s">"hobbys"</span>: [<span class="s">"Klettern"</span>, <span class="s">"Schach"</span>]
+}
+  </div>
+
+  <p>Das Modul <code class="inline">json</code> aus der Standardbibliothek übersetzt in beide Richtungen. Speichern und Laden sehen so aus:</p>
+
+  <div class="code">
+<span class="k">import</span> json
+
+teilnehmerin = {
+    <span class="s">"name"</span>: <span class="s">"Sara"</span>,
+    <span class="s">"punkte"</span>: <span class="n">72</span>,
+    <span class="s">"bestanden"</span>: <span class="k">True</span>,
+    <span class="s">"hobbys"</span>: [<span class="s">"Klettern"</span>, <span class="s">"Schach"</span>],
+}
+
+<span class="c"># Speichern: dump schreibt direkt in die geöffnete Datei</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>, <span class="s">"w"</span>) <span class="k">as</span> datei:
+    json.dump(teilnehmerin, datei, indent=<span class="n">2</span>, ensure_ascii=<span class="k">False</span>)
+
+<span class="c"># Laden: load liest die Datei und baut das Dictionary wieder auf</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>) <span class="k">as</span> datei:
+    geladen = json.load(datei)
+
+<span class="b">print</span>(geladen[<span class="s">"name"</span>], geladen[<span class="s">"punkte"</span>])
+<span class="out">Sara 72</span>
+  </div>
+
+  <p>Zwei Parameter lohnen sich fast immer: <code class="inline">indent=2</code> rückt die Datei lesbar ein, und <code class="inline">ensure_ascii=False</code> sorgt dafür, dass Umlaute als echte Umlaute (<code class="inline">ü</code>) in der Datei stehen. Ohne diesen Parameter schreibt Python stattdessen kryptische Ersatzcodes wie <code class="inline">\u00fc</code> für <code class="inline">ü</code>.</p>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/json.html" target="_blank" rel="noopener">Python-Doku: json-Modul (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/33_005.html" target="_blank" rel="noopener">OpenBook Kap. 33.5 „Das Datenaustauschformat JSON – json“ (dt.)</a></p>
+
+  <h3>Die Übersetzungstabelle</h3>
+  <p>Beim Speichern und Laden übersetzt das Modul zwischen den Welten. Diese Zuordnung solltest du kennen:</p>
+  <ul class="rules">
+    <li>Python <code class="inline">dict</code> wird zu JSON-Objekt <code class="inline">{...}</code> und zurück.</li>
+    <li>Python <code class="inline">list</code> wird zu JSON-Array <code class="inline">[...]</code> und zurück.</li>
+    <li>Python <code class="inline">True</code> und <code class="inline">False</code> werden zu <code class="inline">true</code> und <code class="inline">false</code> (kleingeschrieben!).</li>
+    <li>Python <code class="inline">None</code> wird zu <code class="inline">null</code>.</li>
+    <li>Strings, int und float bleiben, was sie sind. JSON-Schlüssel müssen aber immer Strings sein.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>dump oder dumps?</strong> Es gibt jede Funktion doppelt: <code class="inline">json.dump()</code> und <code class="inline">json.load()</code> arbeiten mit geöffneten Dateien, <code class="inline">json.dumps()</code> und <code class="inline">json.loads()</code> mit Strings. Das s am Ende steht für String. Wer eine Datei an <code class="inline">dumps()</code> übergibt, bekommt einen TypeError.
+  </div>
+
+  <h2>CSV: Tabellen als Text</h2>
+  <p><span class="glossar" data-term="CSV">CSV</span> (Comma-Separated Values) ist das Format für tabellenartige Daten: eine Zeile pro Datensatz, die Spalten durch ein <span class="glossar" data-term="Trennzeichen">Trennzeichen</span> getrennt. Jede Tabellenkalkulation kann CSV öffnen und exportieren, deshalb ist es das übliche Austauschformat zwischen Programmen und Excel.</p>
+
+  <div class="code">
+name;punkte;bestanden
+Anna;72;ja
+Ben;45;nein
+Cem;88;ja
+  </div>
+
+  <p>Auch hier bringt die Standardbibliothek das passende Modul mit. Lesen und Schreiben funktionieren zeilenweise, jede Zeile ist eine Liste:</p>
+
+  <div class="code">
+<span class="k">import</span> csv
+
+<span class="c"># Schreiben: writerow nimmt eine Liste pro Zeile</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"ergebnisse.csv"</span>, <span class="s">"w"</span>, newline=<span class="s">""</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+    schreiber = csv.writer(datei, delimiter=<span class="s">";"</span>)
+    schreiber.writerow([<span class="s">"name"</span>, <span class="s">"punkte"</span>, <span class="s">"bestanden"</span>])
+    schreiber.writerow([<span class="s">"Anna"</span>, <span class="n">72</span>, <span class="s">"ja"</span>])
+    schreiber.writerow([<span class="s">"Ben"</span>, <span class="n">45</span>, <span class="s">"nein"</span>])
+
+<span class="c"># Lesen: der Reader liefert jede Zeile als Liste von Strings</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"ergebnisse.csv"</span>, newline=<span class="s">""</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+    leser = csv.reader(datei, delimiter=<span class="s">";"</span>)
+    <span class="k">for</span> zeile <span class="k">in</span> leser:
+        <span class="b">print</span>(zeile)
+<span class="out">['name', 'punkte', 'bestanden']
+['Anna', '72', 'ja']
+['Ben', '45', 'nein']</span>
+  </div>
+
+  <p>Schau dir die Ausgabe genau an: Aus der 72 ist der String <code class="inline">'72'</code> geworden. CSV kennt keine Datentypen, alles kommt als Text an. Wenn du mit den Punkten rechnen willst, brauchst du die Typumwandlung aus Kapitel 2, also <code class="inline">int(zeile[1])</code>.</p>
+  <div class="note">
+    <strong>Bequemer mit Spaltennamen:</strong> Statt über Zahlen-Indizes (<code class="inline">zeile[1]</code>) auf die Spalten zuzugreifen, gibt es <code class="inline">csv.DictReader</code>. Er nutzt die Kopfzeile automatisch, sodass du per Name zugreifst: <code class="inline">zeile["punkte"]</code>. Das ist lesbarer und robuster, wenn sich die Spaltenreihenfolge einmal ändert. Zum Schreiben gibt es passend <code class="inline">csv.DictWriter</code>.
+  </div>
+  <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener">Python-Doku: csv-Modul (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/33_006.html" target="_blank" rel="noopener">OpenBook Kap. 33.6 „Das Tabellenformat CSV – csv“ (dt.)</a></p>
+
+  <div class="note">
+    <strong>Deutsches Excel und das Semikolon:</strong> Der Name sagt Komma, aber im deutschsprachigen Raum trennt Excel mit Semikolon, weil das Komma schon für Dezimalzahlen belegt ist. Deshalb steht in den Beispielen <code class="inline">delimiter=";"</code>. Öffne im Zweifel die Datei im Editor und schau nach, welches Zeichen wirklich zwischen den Spalten steht.
+  </div>
+
+  <div class="pitfall">
+    <h3>Die drei klassischen Stolperfallen</h3>
+    <ol>
+      <li><strong>newline="" vergessen:</strong> Beim Öffnen einer CSV-Datei gehört <code class="inline">newline=""</code> in den open-Aufruf, beim Lesen wie beim Schreiben. Sonst erscheinen unter Windows leere Zwischenzeilen in der Datei.</li>
+      <li><strong>dump und dumps verwechselt:</strong> Mit s arbeitet die Funktion mit Strings, ohne s mit Dateien. <code class="inline">json.dumps(daten, datei)</code> ist ein Fehler.</li>
+      <li><strong>CSV-Werte sind immer Strings:</strong> Wer <code class="inline">zeile[1] + 1</code> rechnet, bekommt einen TypeError. Erst umwandeln, dann rechnen.</li>
+    </ol>
+  </div>
+
+  <h2>Wann nimmst du was?</h2>
+  <p>Eine einfache Faustregel reicht für den Anfang: Verschachtelte Daten mit benannten Feldern, zum Beispiel ein Spielstand oder eine Konfiguration, gehören in JSON. Gleichförmige Datensätze in Zeilen und Spalten, zum Beispiel eine Teilnehmerliste oder Messwerte, gehören in CSV. Und die schlichte Notizdatei aus Lektion 8.4 bleibt eine normale Textdatei, nicht jedes Problem braucht ein strukturiertes Format.</p>
+
+  <div class="callout">
+    <strong>Ausblick: YAML und XML, die beiden anderen Verwandten.</strong> Neben JSON und CSV begegnen dir draußen vor allem zwei weitere Strukturformate. <strong>YAML</strong> ist das bevorzugte Format moderner Konfigurationsdateien (etwa bei Docker oder GitHub Actions): dieselbe Struktur wie JSON, nur ohne Klammern, die Einrückung übernimmt die Arbeit. Gelesen wird es mit der Bibliothek <code class="inline">pyyaml</code>, und <code class="inline">yaml.safe_load(datei)</code> liefert dir wie <code class="inline">json.load()</code> ein Dictionary. <strong>XML</strong> ist das ältere Austauschformat mit spitzen Klammern (<code class="inline">&lt;teilnehmerin&gt;Sara&lt;/teilnehmerin&gt;</code>), das in vielen Firmensystemen und Behördenschnittstellen weiterhin Standard ist; die Standardbibliothek liest es mit <code class="inline">xml.etree.ElementTree</code>. Beides ist kein Pflichtstoff, wichtig ist nur zu wissen, dass es diese Formate gibt und dass Python sie alle beherrscht.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/json.html" target="_blank" rel="noopener">Python-Dokumentation: json — JSON encoder and decoder</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json" target="_blank" rel="noopener">Python-Dokumentation: Python-Tutorial, Abschnitt 7.2.2 „Saving structured data with json“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener">Python-Dokumentation: csv — CSV file reading and writing</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/33_005.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 33.5 „Das Datenaustauschformat JSON – json“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/33_006.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 33.6 „Das Tabellenformat CSV – csv“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK (eine Frage pro Kernaussage) ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage dieser Lektion. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code class="inline">json.load()</code> liest aus einer geöffneten Datei und macht aus einem JSON-Objekt wieder ein Python-Dictionary.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        Genau das ist die Aufgabe von <code class="inline">json.load()</code>: Datei lesen und die JSON-Struktur in Python-Datentypen übersetzen. Die richtige Antwort ist „Wahr“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code class="inline">json.dumps()</code> schreibt ein Dictionary direkt in eine geöffnete Datei.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        Das s steht für String: <code class="inline">dumps()</code> liefert einen String zurück. In Dateien schreibt <code class="inline">json.dump()</code> ohne s. Die richtige Antwort ist „Falsch“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. <code class="inline">dump()</code> für Dateien, <code class="inline">dumps()</code> für Strings.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der Python-Wert <code class="inline">None</code> wird in JSON als <code class="inline">null</code> gespeichert.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        Die Übersetzungstabelle: <code class="inline">None</code> wird zu <code class="inline">null</code>, <code class="inline">True</code> zu <code class="inline">true</code>, <code class="inline">False</code> zu <code class="inline">false</code>. Die richtige Antwort ist „Wahr“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Wenn in einer CSV-Datei die Zahl 72 steht, liefert <code class="inline">csv.reader</code> sie als Integer zurück.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        CSV kennt keine Datentypen: Alle Werte kommen als Strings an, auch Zahlen. Zum Rechnen brauchst du <code class="inline">int()</code> oder <code class="inline">float()</code>. Die richtige Antwort ist „Falsch“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. CSV liefert immer Strings.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Beim Öffnen einer CSV-Datei sollte man <code class="inline">newline=""</code> angeben, damit keine zusätzlichen Leerzeilen entstehen.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        So steht es auch in der offiziellen Dokumentation des csv-Moduls: <code class="inline">newline=""</code> verhindert vor allem unter Windows doppelte Zeilenumbrüche. Die richtige Antwort ist „Wahr“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Für eine Teilnehmerliste mit gleichförmigen Zeilen und Spalten ist JSON grundsätzlich die bessere Wahl als CSV.</p>
+      <div class="quiz-buttons">
+        <button class="quiz-btn" data-answer="true">Wahr</button>
+        <button class="quiz-btn" data-answer="false">Falsch</button>
+      </div>
+      <div class="quiz-feedback quiz-feedback-wrong">
+        Tabellenartige, gleichförmige Daten sind der Heimvorteil von CSV, auch weil Excel sie direkt öffnen kann. JSON spielt seine Stärke bei verschachtelten Strukturen mit benannten Feldern aus. Die richtige Antwort ist „Falsch“.
+      </div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Tabellen zu CSV, verschachtelte Strukturen zu JSON.</div>
+    </div>
+
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-08/lektion-8.7-logging/lektion-8.7-logging.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Das logging-Modul</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-08/lektion-8.9-nebenlaeufigkeit/lektion-8.9-nebenlaeufigkeit.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Nebenläufigkeit: mehrere Dinge gleichzeitig</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "JSON": "JavaScript Object Notation: ein textbasiertes Standardformat für strukturierte Daten. Sieht Python-Dictionaries sehr ähnlich und wird von fast allen Programmiersprachen und Web-APIs verstanden.",
+    "CSV": "Comma-Separated Values: ein Textformat für tabellenartige Daten. Eine Zeile pro Datensatz, die Spalten durch ein Trennzeichen getrennt.",
+    "Trennzeichen": "Das Zeichen, das in einer CSV-Datei die Spalten trennt (englisch: delimiter). Meist Komma, im deutschsprachigen Raum oft Semikolon."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

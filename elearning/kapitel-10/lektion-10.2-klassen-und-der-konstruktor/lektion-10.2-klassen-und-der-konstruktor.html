@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klassen und der Konstruktor</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"__init__"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .self { color:var(--amber); }
+
+  /* Konstruktor-Werkstatt */
+  .kw { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .kw-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .kw-body { padding:18px; }
+  .kw-inputs { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+  .kw-field { display:flex; flex-direction:column; gap:4px; }
+  .kw-field label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--grey-muted); }
+  .kw-field input { border:2px solid var(--grey-border); border-radius:8px; padding:8px 10px; font-family:"Courier New",monospace; font-size:0.9rem; color:var(--navy-dark); width:140px; }
+  .kw-field input:focus { outline:none; border-color:var(--slate); }
+  .kw-field input:disabled { background:var(--grey-bg); color:var(--grey-muted); }
+  .kw-btn { border:2px solid var(--navy); background:var(--navy); color:var(--white); border-radius:8px;
+    padding:9px 16px; font-family:"Courier New",monospace; font-size:0.82rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .kw-btn:hover { background:var(--navy-dark); border-color:var(--navy-dark); }
+  .kw-btn.ghost { background:var(--white); color:var(--navy); }
+  .kw-btn.ghost:hover { background:var(--grey-bg); }
+  .kw-step { background:var(--grey-bg); border-radius:8px; padding:12px 14px; font-size:0.88rem; color:var(--navy-dark); margin-bottom:14px; min-height:44px; line-height:1.5; }
+  .kw-step code { font-family:"Courier New",monospace; background:rgba(22,41,59,0.07); padding:1px 4px; border-radius:4px; }
+  .kw-step b { color:var(--green); }
+  .kw-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px; }
+  .kw-codepanel { background:var(--code-bg); border-radius:10px; padding:14px 16px; font-family:"Courier New",monospace; font-size:0.82rem; line-height:1.7; color:var(--code-text); white-space:pre; overflow-x:auto; }
+  .kw-codepanel .k { color:var(--code-keyword); } .kw-codepanel .b { color:var(--code-builtin); }
+  .kw-codepanel .s { color:var(--code-string); } .kw-codepanel .n { color:var(--code-number); }
+  .kw-codepanel .self { color:var(--amber); } .kw-codepanel .c { color:var(--code-comment); font-style:italic; }
+  .kw-codepanel .ln { display:block; padding:0 6px; border-radius:4px; transition:background 0.15s ease; }
+  .kw-codepanel .ln.hot { background:rgba(229,192,123,0.22); }
+  .kw-obj { border:2px solid var(--grey-border); border-radius:10px; padding:12px 14px; background:var(--grey-bg); }
+  .kw-obj-title { font-family:"Courier New",monospace; font-weight:700; color:var(--navy-dark); font-size:0.86rem; margin-bottom:4px; }
+  .kw-obj-sub { font-size:0.72rem; color:var(--grey-muted); margin-bottom:10px; }
+  .kw-attr { display:flex; align-items:center; gap:8px; font-family:"Courier New",monospace; font-size:0.84rem; padding:6px 8px; border-radius:6px; background:var(--white); border:1px solid var(--grey-line); margin-bottom:7px; color:var(--grey-muted); }
+  .kw-attr.set { color:var(--navy-dark); border-color:var(--green); }
+  .kw-attr .key { font-weight:700; }
+  .kw-attr .val { color:var(--green); font-weight:700; }
+  .kw-attr .pending { color:var(--grey-muted); font-weight:400; }
+  .kw-params { font-family:"Courier New",monospace; font-size:0.78rem; color:var(--slate); margin-top:8px; min-height:18px; }
+  .kw-access { margin-top:10px; font-family:"Courier New",monospace; font-size:0.82rem; color:var(--navy-dark); background:#0F1A24; padding:8px 12px; border-radius:6px; display:none; }
+  .kw-access.show { display:block; color:#6FCF6A; }
+  .kw-access .q { color:var(--slate); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .kw-grid{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 10 · Lektion 10.2</p>
+    <h1>Klassen und der Konstruktor</h1>
+    <p>In 10.1 war der Bauplan leer. Jetzt füllst du ihn: Mit dem Konstruktor <code style="color:#E5C07B">__init__</code> bekommt jedes Objekt von Anfang an seine eigenen Daten.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.2-klassen-und-der-konstruktor.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-10.2-klassen-und-der-konstruktor-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>eine eigene <span class="glossar" data-term="Klasse">Klasse</span> mit dem Schlüsselwort <code class="inline">class</code> definieren,</li>
+      <li>die Rolle des <span class="glossar" data-term="Konstruktor">Konstruktors</span> <code class="inline">__init__()</code> beim Erzeugen eines Objekts erklären,</li>
+      <li><code class="inline">self</code> als Verweis des Objekts auf sich selbst verstehen,</li>
+      <li>einen Parameter über <code class="inline">self.x = x</code> in ein dauerhaftes <span class="glossar" data-term="Attribut">Attribut</span> verwandeln.</li>
+      <li>eine Klasse als UML-Kasten mit drei Etagen skizzieren (Zusatz).</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Anknüpfung an 10.1:</strong> Dort hattest du den leeren Bauplan <code class="inline">class Auto: pass</code>, der Steckbrief jedes Objekts blieb leer (<code class="inline">farbe = ?</code>). Diese Lektion füllt genau diese Lücke: Der Konstruktor legt fest, welche Daten ein Objekt bei seiner Geburt mitbekommt.
+  </div>
+
+  <h2>1. Der Konstruktor <code style="font-size:0.85em">__init__()</code></h2>
+  <p>Jedes Mal, wenn du ein Objekt mit <code class="inline">Klasse(...)</code> erzeugst, ruft Python <strong>automatisch</strong> eine besondere Methode auf: <code class="inline">__init__()</code>, den <span class="glossar" data-term="Konstruktor">Konstruktor</span>. Seine Aufgabe ist der „Spatenstich": die übergebenen Zutaten entgegennehmen und fest an das neue Objekt binden.</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Hund</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter):
+        <span class="self">self</span>.name = name      <span class="c"># Parameter wird zum dauerhaften Attribut</span>
+        <span class="self">self</span>.alter = alter
+
+mein_hund = <span class="b">Hund</span>(<span class="s">"Bello"</span>, <span class="n">4</span>)   <span class="c"># __init__ läuft im Hintergrund</span>
+<span class="b">print</span>(mein_hund.name)         <span class="c"># Bello  , Zugriff über den Punkt</span></div>
+
+  <div class="note">
+    <strong>Bild dazu für <code class="inline">self</code>:</strong> Stell dir <code class="inline">self</code> als Finger vor, mit dem ein Objekt auf sich selbst zeigt. <code class="inline">self.name</code> heißt: „der Name, der genau zu <em>mir</em> gehört". Python übergibt diesen Fingerzeig im Hintergrund automatisch, du schreibst <code class="inline">self</code> nur als ersten Parameter hin.
+  </div>
+  <div class="note">
+    <strong>Zwei Konventionen zum Merken:</strong> <code class="inline">self</code> ist <em>kein</em> Schlüsselwort, sondern nur ein üblicher Name. Technisch dürftest du den ersten Parameter auch anders nennen, aber halte dich immer an <code class="inline">self</code>, alle Python-Programmierer erwarten es. Und: Klassennamen schreibt man groß im PascalCase (<code class="inline">Hund</code>, <code class="inline">BankKonto</code>), die Objekte darunter klein (<code class="inline">mein_hund</code>). So sieht man auf einen Blick, was Bauplan und was konkretes Objekt ist.
+  </div>
+
+  <h2>2. Der Konstruktor Schritt für Schritt</h2>
+  <p>Trag einen Namen und ein Alter ein und bau das Objekt. Beobachte, wie aus den flüchtigen Parametern dauerhafte Attribute im Objekt werden (Abbildung 1):</p>
+
+  <div class="kw">
+    <div class="kw-bar">konstruktor_werkstatt.ipynb</div>
+    <div class="kw-body">
+      <div class="kw-inputs">
+        <div class="kw-field">
+          <label>name</label>
+          <input id="kwName" type="text" value="Bello" maxlength="14">
+        </div>
+        <div class="kw-field">
+          <label>alter</label>
+          <input id="kwAge" type="number" value="4" min="0" max="30">
+        </div>
+        <button class="kw-btn" id="kwGo">Objekt bauen ▸</button>
+        <button class="kw-btn ghost" id="kwReset">Zurücksetzen</button>
+      </div>
+
+      <div class="kw-step" id="kwStep">Stell Werte ein und klick „Objekt bauen".</div>
+
+      <div class="kw-grid">
+        <div class="kw-codepanel" id="kwCode"></div>
+        <div class="kw-obj">
+          <div class="kw-obj-title">mein_hund</div>
+          <div class="kw-obj-sub">ein Objekt vom Typ Hund</div>
+          <div class="kw-attr" id="kwAttrName"><span class="key">name</span> = <span class="pending">noch nicht gesetzt</span></div>
+          <div class="kw-attr" id="kwAttrAge"><span class="key">alter</span> = <span class="pending">noch nicht gesetzt</span></div>
+          <div class="kw-params" id="kwParams"></div>
+          <div class="kw-access" id="kwAccess"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktive Konstruktor-Werkstatt. Verfolge, wie __init__ beim Erzeugen die Attribute an das Objekt bindet.</p>
+
+  <h2>3. Parameter ist nicht gleich Attribut</h2>
+  <p>Das ist der wichtigste Punkt dieser Lektion. Ein Parameter in <code class="inline">__init__(self, name)</code> ist nur ein <strong>flüchtiger lokaler Wert</strong>, er verschwindet, sobald der Konstruktor fertig ist (so wie lokale Variablen aus 4.7). Erst die Zeile <code class="inline">self.name = name</code> kopiert ihn in das Objekt und macht daraus ein <strong>dauerhaftes Attribut</strong>, das auch später noch da ist.</p>
+
+  <div class="code"><span class="k">class</span> <span class="b">Hund</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, name):
+        name = name              <span class="c"># FALSCH: nur eine lokale Variable, geht verloren</span>
+
+<span class="k">class</span> <span class="b">Hund</span>:
+    <span class="k">def</span> __init__(<span class="self">self</span>, name):
+        <span class="self">self</span>.name = name         <span class="c"># RICHTIG: dauerhaft an das Objekt gebunden</span></div>
+
+  <p>Auf diese Attribute greifst du danach immer mit dem <strong>Punkt-Operator</strong> zu: <code class="inline">mein_hund.name</code>. Ohne den Punkt weiß Python nicht, in welchem Objekt es nachsehen soll.</p>
+
+  <div class="funfact">
+    <strong>Warum die doppelten Unterstriche?</strong> <code class="inline">__init__</code> ist eine sogenannte <em>Dunder-Methode</em> (von „double underscore"). Solche Methoden ruft Python automatisch in bestimmten Situationen auf, hier beim Erzeugen eines Objekts. Weitere Dunder-Methoden lernst du in 10.8 kennen (<code class="inline">__str__</code> und <code class="inline">__repr__</code>), um Objekte lesbar auszugeben.
+  </div>
+
+  <div class="note">
+    <strong>Was noch fehlt:</strong> Bisher hat dein Objekt nur Daten. Wie es damit auch <em>etwas tun</em> kann, eigene <span class="glossar" data-term="Methode">Methoden</span> wie <code class="inline">bellen()</code> oder <code class="inline">einzahlen()</code>, ist Thema von 10.4. Und wie mehrere Objekte aus derselben Klasse jeweils <em>eigene</em> Werte tragen, siehst du in 10.3.
+  </div>
+
+  <h2>4. Klassen skizzieren: der UML-Kasten (Zusatz)</h2>
+  <p>Bevor Profis eine Klasse tippen, skizzieren sie sie oft: auf Papier, am Whiteboard oder im Diagramm-Werkzeug. Die Standardsprache dafür heißt UML (Unified Modeling Language), und ihre wichtigste Zeichnung ist das <strong>Klassendiagramm</strong>. Eine Klasse ist darin ein Rechteck mit drei Etagen, von oben nach unten: Name, Attribute, Methoden:</p>
+
+  <div class="code">┌────────────────────┐
+│       Person       │   <span class="c">&larr; Name der Klasse</span>
+├────────────────────┤
+│ name: str          │   <span class="c">&larr; Attribute: alles, was __init__</span>
+│ alter: int         │   <span class="c">   per self... anlegt</span>
+├────────────────────┤
+│ vorstellen()       │   <span class="c">&larr; Methoden: jedes def der Klasse</span>
+└────────────────────┘</div>
+
+  <p>Zwei Regeln machen die Skizze zu „echtem" UML: Methoden-Parameter kommen in die Klammern, aber <code class="inline">self</code> lässt man weg, es ist eine Python-Besonderheit, die andere Sprachen gar nicht kennen. Und ein Diagramm ist eine Landkarte, kein Inventar: Zeichne nur, was für die aktuelle Frage wichtig ist. Wie Vererbung gezeichnet wird, siehst du in 10.5, Beziehungen zwischen Klassen in 10.10.</p>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong><code class="inline">__init__</code> selbst aufrufen:</strong> Nicht nötig. Python ruft den Konstruktor automatisch auf, sobald du <code class="inline">Hund(...)</code> schreibst.</li>
+      <li><strong><code class="inline">self</code> vergessen:</strong> In fast jeder Methode muss <code class="inline">self</code> der erste Parameter sein. Fehlt es, beschwert sich Python über zu viele Argumente (<code class="inline">takes 2 positional arguments but 3 were given</code>).</li>
+      <li><strong>Parameter mit Attribut verwechseln:</strong> Erst <code class="inline">self.name = name</code> macht aus dem flüchtigen Parameter ein dauerhaftes Attribut.</li>
+      <li><strong>Punkt-Operator vergessen:</strong> Zugriff immer mit Punkt, <code class="inline">objekt.attribut</code>, nicht einfach <code class="inline">attribut</code>.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/classes.html#class-objects" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, Abschnitt 9.3.2 „Class Objects“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/21_001.html#u21.1.2" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 21.1.2 „Der Konstruktor und die Erzeugung von Attributen“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>__init__()</code> wird automatisch aufgerufen, sobald du ein Objekt mit <code>Klasse(...)</code> erzeugst.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python ruft den Konstruktor im Hintergrund auf, du musst das nie selbst tun. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Den Konstruktor <code>__init__</code> musst du nach dem Erzeugen eines Objekts selbst von Hand aufrufen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das übernimmt Python automatisch beim <code>Klasse()</code>-Aufruf. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Der Aufruf passiert automatisch.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>self</code> ist der Verweis eines Objekts auf sich selbst und muss als erster Parameter einer Methode stehen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Über <code>self</code> spricht das Objekt seine eigenen Attribute an; Python übergibt es automatisch als ersten Parameter. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Schon ein Parameter in <code>__init__(self, name)</code> wird dauerhaft an das Objekt gebunden, auch ohne <code>self.</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Parameter ist nur flüchtig. Erst <code>self.name = name</code> macht daraus ein dauerhaftes Attribut. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Erst die Zuweisung an <code>self</code> bindet den Wert dauerhaft an das Objekt.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Beim Erzeugen <code>Hund("Bello", 4)</code> landen "Bello" und 4 als Argumente in <code>__init__</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Werte in den Klammern werden an die Parameter des Konstruktors übergeben (vgl. Argumente aus 4.3). Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Auf ein gesetztes Attribut greifst du mit dem Punkt zu, z. B. <code>mein_hund.name</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der Punkt-Operator sagt Python, in welchem Objekt es das Attribut suchen soll. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">(Zusatz) Im UML-Klassendiagramm wird <code>self</code> als erster Parameter jeder Methode mitgezeichnet.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>self</code> ist eine Python-Besonderheit und wird in UML weggelassen: <code>vorstellen()</code> statt <code>vorstellen(self)</code>. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. self bleibt im Code, nicht im Diagramm.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-10/lektion-10.1-einfuehrung-in-die-objektorientierung/lektion-10.1-einfuehrung-in-die-objektorientierung.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Einführung in die Objektorientierung</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-10/lektion-10.3-instanzen/lektion-10.3-instanzen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Instanzen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Konstruktor-Werkstatt ----------
+  var phase = 0;                 // 0 idle, 1..5 Schritte
+  var nameVal = "Bello", ageVal = "4";
+  var elName = document.getElementById('kwName');
+  var elAge  = document.getElementById('kwAge');
+  var elGo   = document.getElementById('kwGo');
+  var elReset= document.getElementById('kwReset');
+  var elStep = document.getElementById('kwStep');
+  var elCode = document.getElementById('kwCode');
+  var elAttrName = document.getElementById('kwAttrName');
+  var elAttrAge  = document.getElementById('kwAttrAge');
+  var elParams = document.getElementById('kwParams');
+  var elAccess = document.getElementById('kwAccess');
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // Code-Zeilen mit hervorhebbaren Zeilen-IDs
+  function renderCode(hot){
+    var nm = '<span class="s">"'+esc(nameVal)+'"</span>';
+    var ag = '<span class="n">'+esc(ageVal)+'</span>';
+    var lines = [
+      '<span class="ln" data-l="def"><span class="k">class</span> <span class="b">Hund</span>:</span>',
+      '<span class="ln" data-l="init">    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter):</span>',
+      '<span class="ln" data-l="a1">        <span class="self">self</span>.name = name</span>',
+      '<span class="ln" data-l="a2">        <span class="self">self</span>.alter = alter</span>',
+      '<span class="ln" data-l="call"></span>',
+      '<span class="ln" data-l="call">mein_hund = <span class="b">Hund</span>('+nm+', '+ag+')</span>'
+    ];
+    elCode.innerHTML = lines.join('\n');
+    if (hot){
+      elCode.querySelectorAll('[data-l="'+hot+'"]').forEach(function(n){ n.classList.add('hot'); });
+    }
+  }
+
+  function setAttr(el, key, val, on){
+    if(on){
+      el.classList.add('set');
+      el.innerHTML = '<span class="key">'+key+'</span> = <span class="val">'+val+'</span>';
+    } else {
+      el.classList.remove('set');
+      el.innerHTML = '<span class="key">'+key+'</span> = <span class="pending">noch nicht gesetzt</span>';
+    }
+  }
+
+  function render(){
+    elAccess.classList.remove('show');
+    elParams.textContent = '';
+    if (phase === 0){
+      renderCode(null);
+      setAttr(elAttrName,'name',null,false);
+      setAttr(elAttrAge,'alter',null,false);
+      elStep.innerHTML = 'Stell Werte ein und klick „Objekt bauen".';
+      elGo.textContent = 'Objekt bauen ▸';
+      elName.disabled = false; elAge.disabled = false;
+      return;
+    }
+    elName.disabled = true; elAge.disabled = true;
+    var nm = '"'+esc(nameVal)+'"', ag = esc(ageVal);
+    if (phase === 1){
+      renderCode('call');
+      setAttr(elAttrName,'name',null,false);
+      setAttr(elAttrAge,'alter',null,false);
+      elStep.innerHTML = '<b>1.</b> Du schreibst <code style="font-family:monospace">Hund('+nm+', '+ag+')</code>. Python legt ein leeres Objekt an und startet <code style="font-family:monospace">__init__()</code>.';
+      elGo.textContent = 'Nächster Schritt ▸';
+    } else if (phase === 2){
+      renderCode('init');
+      elParams.textContent = 'Parameter (flüchtig, nur lokal): name='+nm+', alter='+ag;
+      elStep.innerHTML = '<b>2.</b> <code style="font-family:monospace">self</code> zeigt auf das neue Objekt. Die Parameter <code style="font-family:monospace">name</code> und <code style="font-family:monospace">alter</code> sind jetzt da, aber noch flüchtig.';
+    } else if (phase === 3){
+      renderCode('a1');
+      elParams.textContent = 'Parameter (flüchtig): name='+nm+', alter='+ag;
+      setAttr(elAttrName,'name',nm,true);
+      elStep.innerHTML = '<b>3.</b> <code style="font-family:monospace">self.name = name</code>, der flüchtige Parameter wird zum <b>dauerhaften Attribut</b> im Objekt.';
+    } else if (phase === 4){
+      renderCode('a2');
+      elParams.textContent = 'Parameter (flüchtig): name='+nm+', alter='+ag;
+      setAttr(elAttrName,'name',nm,true);
+      setAttr(elAttrAge,'alter',ag,true);
+      elStep.innerHTML = '<b>4.</b> <code style="font-family:monospace">self.alter = alter</code>, das zweite Attribut ist gesetzt.';
+    } else if (phase === 5){
+      renderCode(null);
+      setAttr(elAttrName,'name',nm,true);
+      setAttr(elAttrAge,'alter',ag,true);
+      elParams.textContent = 'Parameter sind nach __init__ verschwunden, die Attribute bleiben.';
+      elStep.innerHTML = '<b>Fertig.</b> Das Objekt trägt seine eigenen Daten. Zugriff per Punkt-Operator:';
+      elAccess.classList.add('show');
+      elAccess.innerHTML = '<span class="q">&gt;&gt;&gt;</span> mein_hund.name\n'+nm;
+      elGo.textContent = 'Fertig ✓';
+    }
+  }
+
+  elGo.addEventListener('click', function(){
+    if (phase === 0){
+      nameVal = (elName.value || 'Bello').trim();
+      ageVal  = (elAge.value === '' ? '0' : elAge.value);
+      phase = 1; render(); return;
+    }
+    if (phase < 5){ phase++; render(); }
+  });
+  elReset.addEventListener('click', function(){ phase = 0; render(); });
+  render();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Klasse": "Der Bauplan bzw. die Vorlage. Sie beschreibt, welche Attribute und Methoden die daraus erzeugten Objekte haben. In Python definiert mit dem Schlüsselwort class.",
+    "Konstruktor": "Die spezielle Methode __init__(), die Python automatisch aufruft, wenn ein Objekt erzeugt wird. Ihre Aufgabe: die übergebenen Werte als Attribute fest an das neue Objekt binden.",
+    "Attribut": "Eine Eigenschaft bzw. ein Datenwert, der dauerhaft zu einem Objekt gehört (z. B. name, alter). Entsteht im Konstruktor durch self.attribut = wert.",
+    "Methode": "Eine Funktion, die fest zu einem Objekt gehört und beschreibt, was es tun kann. Der erste Parameter ist immer self. Ausführlich in 10.4."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

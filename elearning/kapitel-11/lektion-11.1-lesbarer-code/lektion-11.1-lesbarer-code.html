@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesbarer Code</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"snake_case"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.2rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .self { color:var(--amber); }
+  .code .bad { color:var(--red); } .code .good { color:var(--code-builtin); }
+
+  /* Code-Aufräumer */
+  .ca { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .ca-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .ca-body { padding:18px; }
+  .ca-meterwrap { margin-bottom:14px; }
+  .ca-meterhead { display:flex; justify-content:space-between; font-size:0.8rem; color:var(--grey-muted); margin-bottom:6px; font-weight:700; }
+  .ca-meterhead .pct { color:var(--green); font-family:"Courier New",monospace; }
+  .ca-meter { height:10px; border-radius:6px; background:var(--grey-bg); overflow:hidden; }
+  .ca-meter-fill { height:100%; background:linear-gradient(90deg, var(--amber), var(--green)); width:20%; transition:width 0.45s ease; }
+  .ca-code { background:var(--code-bg); border-radius:10px; padding:14px 16px; font-family:"Courier New",monospace;
+    font-size:0.85rem; line-height:1.7; color:var(--code-text); white-space:pre; overflow-x:auto; margin-bottom:12px; min-height:130px; }
+  .ca-code .k { color:var(--code-keyword); } .ca-code .b { color:var(--code-builtin); }
+  .ca-code .s { color:var(--code-string); } .ca-code .n { color:var(--code-number); }
+  .ca-code .c { color:var(--code-comment); font-style:italic; } .ca-code .self { color:var(--amber); }
+  .ca-step { background:var(--grey-bg); border-left:4px solid var(--green); border-radius:0 8px 8px 0;
+    padding:10px 14px; font-size:0.85rem; color:var(--navy-dark); margin-bottom:14px; min-height:42px; }
+  .ca-controls { display:flex; gap:10px; flex-wrap:wrap; }
+  .ca-btn { border:2px solid var(--navy); background:var(--navy); color:var(--white); border-radius:8px;
+    padding:9px 14px; font-family:"Courier New",monospace; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .ca-btn:hover { background:var(--navy-dark); border-color:var(--navy-dark); }
+  .ca-btn:disabled { opacity:0.5; cursor:default; }
+  .ca-btn.ghost { background:var(--white); color:var(--navy); }
+  .ca-btn.ghost:hover { background:var(--grey-bg); }
+
+  table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
+  table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.cmp th { background:var(--navy); color:var(--white); font-weight:600; }
+  table.cmp td.lek { font-weight:700; font-family:"Courier New",monospace; white-space:nowrap; color:var(--navy-dark); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 11 · Lektion 11.1</p>
+    <h1>Lesbarer Code</h1>
+    <p>Code schreibst du nicht nur für den Computer, sondern vor allem für Menschen, auch für dein eigenes „Zukunfts-Ich" in drei Monaten. Lesbarkeit ist die beste Vorsorge gegen Fehler.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.1-lesbarer-code.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.1-lesbarer-code-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, warum Lesbarkeit die wichtigste Strategie zur Fehlervermeidung ist,</li>
+      <li>selbsterklärende Namen im <span class="glossar" data-term="snake_case">snake_case</span>-Stil wählen,</li>
+      <li>komplexe Aufgaben in kleine Funktionen mit je einer Aufgabe zerlegen,</li>
+      <li>Code mit Kommentaren und <span class="glossar" data-term="Docstring">Docstrings</span> sinnvoll dokumentieren.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Worum es in diesem Kapitel geht:</strong> Bisher ging es darum, dass dein Code <em>funktioniert</em>. Jetzt geht es darum, dass er auch <em>gut</em> ist: sauber, verständlich, wartbar. Python wurde extra so entworfen, dass es der englischen Alltagssprache ähnelt, diese Stärke nutzt du hier aus.
+  </div>
+
+  <h2>1. Sprechende Namen: Sag, was du meinst</h2>
+  <p>Gute Namen wirken wie kleine Erklärungen mitten im Code. Vermeide kryptische Kürzel wie <code class="inline">x</code> oder <code class="inline">a</code>. Python-Konvention (laut Styleguide PEP 8, Thema 11.2) ist <span class="glossar" data-term="snake_case">snake_case</span>: Kleinbuchstaben, Wörter mit Unterstrichen getrennt.</p>
+
+  <div class="code"><span class="c"># Schwer lesbar: Was passiert hier?</span>
+<span class="bad">w</span> = <span class="n">85</span>
+<span class="bad">h</span> = <span class="n">1.80</span>
+<span class="bad">x</span> = w / (h ** <span class="n">2</span>)
+
+<span class="c"># Besser lesbar: Der Code erklärt sich selbst!</span>
+<span class="good">gewicht_kg</span> = <span class="n">85</span>
+<span class="good">groesse_m</span> = <span class="n">1.80</span>
+<span class="good">bmi</span> = gewicht_kg / (groesse_m ** <span class="n">2</span>)</div>
+
+  <div class="note">
+    <strong>Profi-Tipp:</strong> Ein Name darf ruhig etwas länger sein, wenn er dadurch klarer wird. <code class="inline">berechne_mehrwertsteuer</code> ist viel besser als <code class="inline">mwst</code> oder gar <code class="inline">rechnen</code>.
+  </div>
+
+  <h2>2. Struktur durch Einrückung</h2>
+  <p>In Python ist die <span class="glossar" data-term="Einrückung">Einrückung</span> (standardmäßig 4 Leerzeichen) keine Geschmacksfrage, sondern Gesetz. Sie zeigt, welche Zeilen zu einem Block gehören, das kennst du seit den <code class="inline">if</code>-Abfragen und Schleifen aus Kapitel 3. Ein <code class="inline">IndentationError</code> ist Pythons Art zu sagen: „Ich verstehe deine Struktur nicht mehr."</p>
+
+  <div class="code"><span class="k">if</span> nutzer_ist_eingeloggt:
+    <span class="b">print</span>(<span class="s">"Willkommen zurück!"</span>)
+    warenkorb_anzeigen()              <span class="c"># dieser Block gehört zum if</span>
+<span class="b">print</span>(<span class="s">"Dieser Text erscheint immer."</span>)   <span class="c"># nicht eingerückt = außerhalb</span></div>
+
+  <h2>3. „Teile und herrsche": kleine Funktionen</h2>
+  <p>Statt einer riesigen Funktion, die alles auf einmal erledigt, teilst du Aufgaben in kleine Häppchen, jede Funktion mit <strong>genau einer Aufgabe</strong>. Das vermeidet Wiederholungen (das DRY-Prinzip aus 4.1) und macht den Code wartbar.</p>
+
+  <p>Spiel den Aufräum-Prozess durch: Aus einem kryptischen Schnipsel wird Schritt für Schritt sauberer, lesbarer Code (Abbildung 1).</p>
+
+  <div class="ca">
+    <div class="ca-bar">code_aufraeumer.ipynb</div>
+    <div class="ca-body">
+      <div class="ca-meterwrap">
+        <div class="ca-meterhead"><span>Lesbarkeit</span><span class="pct" id="caPct">20 %</span></div>
+        <div class="ca-meter"><div class="ca-meter-fill" id="caFill"></div></div>
+      </div>
+      <div class="ca-code" id="caCode"></div>
+      <div class="ca-step" id="caStep"></div>
+      <div class="ca-controls">
+        <button class="ca-btn" id="caNext">Aufräumen ▸</button>
+        <button class="ca-btn ghost" id="caReset">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Code-Aufräumer. Verwandle unaufgeräumten Code Schritt für Schritt in lesbaren.</p>
+
+  <h2>4. Dokumentation mit Maß und Ziel</h2>
+  <p>Kommentare mit <code class="inline">#</code> sollten erklären, <em>warum</em> etwas passiert, nicht <em>was</em> (das sagt der Code selbst). Für die Beschreibung von Funktionen nutzt du <span class="glossar" data-term="Docstring">Docstrings</span> in dreifachen Anführungszeichen (siehe Tabelle 1):</p>
+
+  <div class="code"><span class="k">def</span> <span class="b">flaeche_kreis</span>(radius):
+    <span class="s">"""Berechnet die Fläche eines Kreises aus dem Radius."""</span>
+    <span class="k">return</span> <span class="n">3.14159</span> * (radius ** <span class="n">2</span>)</div>
+
+  <h2>Was in Kapitel 11 auf dich zukommt</h2>
+  <table class="cmp">
+      <caption>Tabelle 1: Überblick über die Themen von Kapitel 11.</caption>
+    <thead><tr><th>Lektion</th><th>Thema</th></tr></thead>
+    <tbody>
+      <tr><td class="lek">11.2</td><td>PEP 8 Grundlagen, der offizielle Python-Styleguide</td></tr>
+      <tr><td class="lek">11.3</td><td>Typische Anfängerfehler vermeiden</td></tr>
+      <tr><td class="lek">11.4</td><td>Erste Typannotationen</td></tr>
+      <tr><td class="lek">11.5</td><td>Vom Skript zum Projekt (Zusatz, nicht klausurrelevant)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="funfact">
+    <strong>Code wird öfter gelesen als geschrieben:</strong> Eine Zeile Code schreibst du einmal, gelesen (von dir und anderen) wird sie oft dutzendfach. Genau deshalb lohnt sich jede Minute, die du in Lesbarkeit steckst, später um ein Vielfaches.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong>„Hauptsache, es läuft":</strong> Ein gefährlicher Irrglaube. Unlesbarer Code wird zur Falle, sobald du später eine Kleinigkeit ändern willst.</li>
+      <li><strong>Kommentar-Überflutung:</strong> Wenn jede Zeile einen Kommentar braucht (<code class="inline">x = 5  # setze x auf 5</code>), ist meist der Code selbst zu kompliziert.</li>
+      <li><strong>Tabs und Leerzeichen mischen:</strong> Das führt zu unsichtbaren Fehlern. Bleib konsequent bei 4 Leerzeichen.</li>
+      <li><strong>Die „Gott-Funktion":</strong> Eine 100-Zeilen-Funktion, die alles regelt, ist ein Albtraum bei der Fehlersuche. Zerlege sie in kleine Teile.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <strong>Zusatzwissen, nicht klausurrelevant: gute und schlechte Kommentare.</strong> Aus dem Standardwerk „Clean Code" von Robert C. Martin stammt eine berühmte Einteilung. Der beste Kommentar ist der, den du überflüssig machst, indem der Code sich selbst erklärt (durch gute Namen, wie oben gezeigt).
+    <p style="margin:10px 0 0;"><strong>Schlechte Kommentare</strong>, die man vermeidet: solche, die nur wiederholen, was der Code ohnehin sagt (<code class="inline">zaehler = zaehler + 1  # zaehler um eins erhöhen</code>); auskommentierter alter Code (dafür gibt es die Versionskontrolle git); Tagebuch-Einträge („geändert am 3. Mai"); und irreführende Kommentare, die nach einer Code-Änderung nicht mitgepflegt wurden. Solche Kommentare veralten und lügen mit der Zeit.</p>
+    <p style="margin:10px 0 0;"><strong>Gute Kommentare</strong>, die sich lohnen: die Absicht hinter einer nicht offensichtlichen Entscheidung („Rabatt erst ab 100 Euro, Vorgabe aus dem Marketing"); Warnungen vor Folgen; <code class="inline"># TODO</code>-Notizen für später; und rechtliche Hinweise wie Lizenzangaben am Dateianfang. Merksatz: Kommentare erklären das Warum, nicht das Was.</p>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener">PEP 8, „Style Guide for Python Code“</a></p>
+    <p>&#128214; <a href="https://peps.python.org/pep-0020/" target="_blank" rel="noopener">PEP 20, „The Zen of Python“ (u. a. „Readability counts“)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/36_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 36.1 „Docstrings“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Lesbarer Code richtet sich vor allem an Menschen, auch an das eigene „Zukunfts-Ich", und ist die beste Vorsorge gegen Fehler.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Code wird viel öfter gelesen als geschrieben; Lesbarkeit erspart spätere Fehler. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Kurze Ein-Buchstaben-Namen wie <code>w</code>, <code>h</code>, <code>x</code> sind für lesbaren Code ideal.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sprechende Namen wie <code>gewicht_kg</code> erklären den Code von selbst. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Sprechende Namen sind besser.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">In Python ist die Einrückung strukturgebend: Sie legt fest, welche Zeilen zu einem Block gehören.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Einrückung ist in Python Pflicht, kein Stil, falsche Einrückung gibt einen <code>IndentationError</code>. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Funktion sollte möglichst genau eine Aufgabe erledigen, statt alles auf einmal zu tun.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Kleine Funktionen mit klarer Aufgabe sind wartbar; die „Gott-Funktion" ist ein Albtraum. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Guter Stil ist, jede einzelne Zeile zu kommentieren, z. B. <code>x = 5  # setze x auf 5</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Kommentare sollen das <em>Warum</em> erklären, nicht jede offensichtliche Zeile. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Kommentare mit Maß.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ein Docstring in dreifachen Anführungszeichen beschreibt, was eine Funktion tut.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau dafür sind Docstrings da: die Aufgabe einer Funktion knapp beschreiben. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-10/lektion-10.10-vererbung-vertieft/lektion-10.10-vererbung-vertieft.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Vererbung vertieft: mehrere Eltern und Verträge</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-11/lektion-11.2-pep-8-grundlagen/lektion-11.2-pep-8-grundlagen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">PEP 8 Grundlagen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Code-Aufräumer ----------
+  var stufen = [
+    {
+      pct: 20,
+      step: '<b>Chaos.</b> Kryptische Ein-Buchstaben-Namen, niemand sieht, dass es hier um den BMI geht.',
+      code:
+'<span class="c"># Was soll das berechnen?</span>\n' +
+'w = <span class="n">85</span>\n' +
+'h = <span class="n">1.80</span>\n' +
+'x = w / (h ** <span class="n">2</span>)'
+    },
+    {
+      pct: 55,
+      step: '<b>+ Sprechende Namen.</b> snake_case macht aus Buchstabensalat lesbaren Code, der sich selbst erklärt.',
+      code:
+'gewicht_kg = <span class="n">85</span>\n' +
+'groesse_m = <span class="n">1.80</span>\n' +
+'bmi = gewicht_kg / (groesse_m ** <span class="n">2</span>)'
+    },
+    {
+      pct: 80,
+      step: '<b>+ In eine Funktion gekapselt.</b> Eine Aufgabe, ein Name, wiederverwendbar, statt loser Zeilen.',
+      code:
+'<span class="k">def</span> <span class="b">berechne_bmi</span>(gewicht_kg, groesse_m):\n' +
+'    <span class="k">return</span> gewicht_kg / (groesse_m ** <span class="n">2</span>)\n' +
+'\n' +
+'bmi = <span class="b">berechne_bmi</span>(<span class="n">85</span>, <span class="n">1.80</span>)'
+    },
+    {
+      pct: 100,
+      step: '<b>+ Docstring.</b> Eine knappe Beschreibung erklärt den Zweck. Fertig ist sauberer, wartbarer Code.',
+      code:
+'<span class="k">def</span> <span class="b">berechne_bmi</span>(gewicht_kg, groesse_m):\n' +
+'    <span class="s">"""Berechnet den BMI aus Gewicht (kg) und Größe (m)."""</span>\n' +
+'    <span class="k">return</span> gewicht_kg / (groesse_m ** <span class="n">2</span>)\n' +
+'\n' +
+'bmi = <span class="b">berechne_bmi</span>(<span class="n">85</span>, <span class="n">1.80</span>)'
+    }
+  ];
+
+  var caCode = document.getElementById('caCode');
+  var caStep = document.getElementById('caStep');
+  var caPct  = document.getElementById('caPct');
+  var caFill = document.getElementById('caFill');
+  var caNext = document.getElementById('caNext');
+  var stufe = 0;
+
+  function renderStufe(){
+    var s = stufen[stufe];
+    caCode.innerHTML = s.code;
+    caStep.innerHTML = s.step;
+    caPct.textContent = s.pct + ' %';
+    caFill.style.width = s.pct + '%';
+    if (stufe >= stufen.length - 1){ caNext.textContent = 'Sauber ✓'; caNext.disabled = true; }
+    else { caNext.textContent = 'Aufräumen ▸'; caNext.disabled = false; }
+  }
+  caNext.addEventListener('click', function(){ if (stufe < stufen.length - 1){ stufe++; renderStufe(); } });
+  document.getElementById('caReset').addEventListener('click', function(){ stufe = 0; renderStufe(); });
+  renderStufe();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "snake_case": "Die Python-Namenskonvention (laut PEP 8): nur Kleinbuchstaben, Wörter mit Unterstrichen getrennt, z. B. gewicht_kg oder berechne_bmi. Für Variablen und Funktionen.",
+    "Docstring": "Ein Text in dreifachen Anführungszeichen direkt unter einer Funktions- oder Klassendefinition, der knapp beschreibt, was sie tut. Dient der Dokumentation.",
+    "Einrückung": "Das Einrücken von Codezeilen (in Python 4 Leerzeichen). In Python ist sie strukturgebend: Sie legt fest, welche Zeilen zu einem Block gehören. Falsche Einrückung erzeugt einen IndentationError."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

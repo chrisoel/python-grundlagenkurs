@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typische Anfängerfehler vermeiden</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"Traceback"; position:absolute; right:24px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.3rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:6px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+  .code .err { color:var(--red); } .code .good { color:var(--code-builtin); }
+
+  /* Fehler-Detektiv */
+  .fd { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .fd-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; display:flex; justify-content:space-between; }
+  .fd-body { padding:18px; }
+  .fd-code { background:var(--code-bg); border-radius:10px 10px 0 0; padding:14px 16px; font-family:"Courier New",monospace;
+    font-size:0.84rem; line-height:1.7; color:var(--code-text); white-space:pre; overflow-x:auto; }
+  .fd-code .k { color:var(--code-keyword); } .fd-code .b { color:var(--code-builtin); }
+  .fd-code .s { color:var(--code-string); } .fd-code .n { color:var(--code-number); } .fd-code .c { color:var(--code-comment); font-style:italic; }
+  .fd-err { background:#2A1518; color:#F0A6AD; border-radius:0 0 10px 10px; padding:9px 16px; font-family:"Courier New",monospace;
+    font-size:0.78rem; border-top:1px solid #43282b; margin-bottom:14px; white-space:pre-wrap; }
+  .fd-q { font-size:0.92rem; font-weight:600; color:var(--navy-dark); margin:0 0 10px; }
+  .fd-opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .fd-opt { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:9px 12px;
+    font-family:"Courier New",monospace; font-size:0.8rem; font-weight:700; color:var(--navy); cursor:pointer; text-align:left; transition:all 0.15s ease; }
+  .fd-opt:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .fd-opt:disabled { cursor:default; }
+  .fd-opt.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .fd-opt.wrong { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .fd-fix { display:none; background:var(--green-soft); border:1px solid var(--green); border-radius:8px; padding:11px 14px; font-size:0.84rem; color:#2F6E27; margin-bottom:12px; }
+  .fd-fix.show { display:block; }
+  .fd-fix code { font-family:"Courier New",monospace; background:rgba(47,110,39,0.1); padding:0 4px; border-radius:4px; }
+  .fd-fix .fixcode { display:block; margin-top:8px; background:var(--code-bg); color:#6FCF6A; padding:8px 11px; border-radius:6px; white-space:pre; overflow-x:auto; }
+  .fd-controls { display:flex; gap:10px; }
+  .fd-btn { border:2px solid var(--navy); background:var(--navy); color:var(--white); border-radius:8px;
+    padding:9px 14px; font-family:"Courier New",monospace; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .fd-btn:hover { background:var(--navy-dark); border-color:var(--navy-dark); }
+  .fd-btn:disabled { opacity:0.5; cursor:default; }
+  .fd-btn.ghost { background:var(--white); color:var(--navy); }
+  .fd-btn.ghost:hover { background:var(--grey-bg); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .fd-opts{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 11 · Lektion 11.3</p>
+    <h1>Typische Anfängerfehler vermeiden</h1>
+    <p>Fehler gehören zum Programmieren wie Salz zur Suppe, selbst Profis tippen sich täglich durch Fehlermeldungen. Betrachte sie nicht als Kritik, sondern als Feedback deines Computers.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.3-typische-anfaengerfehler-vermeiden.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-11.3-typische-anfaengerfehler-vermeiden-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>einen <span class="glossar" data-term="IndentationError">IndentationError</span> sofort erkennen und beheben,</li>
+      <li>die Verwechslung von Datentypen (String vs. Zahl) als <span class="glossar" data-term="TypeError">TypeError</span> umgehen,</li>
+      <li>Endlosschleifen vermeiden, indem du die Ausstiegsbedingung sicher veränderst,</li>
+      <li>das Überschreiben eingebauter Namen wie <code class="inline">list</code> oder <code class="inline">sum</code> vermeiden.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Fehler sind Feedback:</strong> Eine Fehlermeldung ist keine Niederlage, sondern eine präzise Anweisung, wo du nachschauen musst. Lies immer die <em>letzte</em> Zeile der Meldung, dort steht meistens genau, was hakt.
+  </div>
+
+  <h2>1. IndentationError: die Einrückung</h2>
+  <p>Python nutzt keine geschweiften Klammern. Es erkennt nur an der <span class="glossar" data-term="Einrückung">Einrückung</span> (vier Leerzeichen, aus 11.1/11.2), welche Zeilen zu einem Block gehören. Fehlt sie nach dem Doppelpunkt, stoppt Python:</p>
+
+  <div class="code"><span class="c"># Fehlerhaft, IndentationError</span>
+<span class="k">if</span> zahl &gt; <span class="n">0</span>:
+<span class="err">print("Positiv")</span>          <span class="c"># Einrückung nach dem ':' fehlt!</span>
+
+<span class="c"># Korrekt</span>
+<span class="k">if</span> zahl &gt; <span class="n">0</span>:
+    <span class="good">print("Positiv")</span>      <span class="c"># eingerückt → gehört zum if-Block</span></div>
+
+  <h2>2. TypeError: Datentypen verwechseln</h2>
+  <p>Ein Klassiker: Du liest mit <code class="inline">input()</code> etwas ein und willst damit rechnen. Aber <code class="inline">input()</code> liefert immer einen String (aus 2.6). <code class="inline">"18" + 2</code> wirft einen <span class="glossar" data-term="TypeError">TypeError</span>, Text und Zahl lassen sich nicht addieren (vgl. 2.4.4). Die Lösung ist die explizite Umwandlung:</p>
+
+  <div class="code">alter = <span class="b">input</span>(<span class="s">"Dein Alter: "</span>)   <span class="c"># liefert z. B. "18" (String)</span>
+<span class="err"># print(alter + 2)            # TypeError!</span>
+
+alter_zahl = <span class="b">int</span>(alter)
+<span class="b">print</span>(alter_zahl + <span class="n">2</span>)          <span class="c"># 20, jetzt eine echte Zahl</span></div>
+
+  <div class="note">
+    <strong>Noch tückischer:</strong> <code class="inline">123 == "123"</code> wirft <em>keinen</em> Fehler, sondern liefert einfach <code class="inline">False</code>. Das Programm läuft also weiter, aber inhaltlich falsch. Wenn eine <code class="inline">if</code>-Abfrage nie zutrifft, prüfe, ob du versehentlich einen String mit einer Zahl vergleichst.
+  </div>
+
+  <h2>3. Endlosschleifen: die Hamsterrad-Falle</h2>
+  <p>Eine <code class="inline">while</code>-Schleife läuft, solange ihre Bedingung wahr ist (aus Kapitel 3). Vergisst du, die Variable im Schleifenkörper zu verändern, rennt Python ewig weiter:</p>
+
+  <div class="code"><span class="c"># GEFÄHRLICH, x bleibt für immer 1</span>
+x = <span class="n">1</span>
+<span class="k">while</span> x &lt; <span class="n">5</span>:
+    <span class="b">print</span>(x)
+
+<span class="c"># RICHTIG, die Bedingung wird irgendwann False</span>
+<span class="k">while</span> x &lt; <span class="n">5</span>:
+    <span class="b">print</span>(x)
+    <span class="good">x += 1</span>                  <span class="c"># Variable anpassen → Ausstieg möglich</span></div>
+
+  <h2>4. Namensklau: eingebaute Namen schützen</h2>
+  <p>Python hat viele eingebaute Funktionen wie <code class="inline">sum()</code>, <code class="inline">list()</code> oder <code class="inline">print()</code>. Nennst du eine eigene Variable genauso, „überschreibst" du das Original, und wunderst dich später, warum die Funktion plötzlich weg ist:</p>
+
+  <div class="code"><span class="c"># Schlecht, die Funktion list() ist jetzt "weg"</span>
+<span class="err">list</span> = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]
+
+<span class="c"># Gut, sprechender Name, Funktion bleibt nutzbar</span>
+<span class="good">zahlen_liste</span> = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]</div>
+
+  <h2>5. Werde zum Fehler-Detektiv</h2>
+  <p>Vier Fälle, vier Verdächtige. Schau dir Code und Fehlermeldung an und bestimme, welcher Fehler vorliegt (Abbildung 1):</p>
+
+  <div class="fd">
+    <div class="fd-bar"><span>fehler_detektiv.ipynb</span><span id="fdNum"></span></div>
+    <div class="fd-body">
+      <div class="fd-code" id="fdCode"></div>
+      <div class="fd-err" id="fdErr"></div>
+      <p class="fd-q">Welcher Fehler steckt hier?</p>
+      <div class="fd-opts" id="fdOpts"></div>
+      <div class="fd-fix" id="fdFix"></div>
+      <div class="fd-controls">
+        <button class="fd-btn ghost" id="fdReset">Fall zurücksetzen</button>
+        <button class="fd-btn" id="fdNext" disabled>Nächster Fall ▸</button>
+      </div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Fehler-Detektiv. Finde typische Anfängerfehler im Code und korrigiere sie.</p>
+
+  <div class="note">
+    <strong>Profi-Werkzeuge zur Fehlersuche:</strong> Wird es knifflig, helfen drei Strategien, <strong>Logging</strong> (das <code class="inline">logging</code>-Modul für Protokolle statt vieler <code class="inline">print</code>s), ein <strong>Debugger</strong> (das Programm mit Haltepunkten anhalten und Variablen live ansehen) und <strong>Assertions</strong> (<code class="inline">assert preis &gt; 0</code> erzwingt eine Bedingung und stoppt sonst sofort, verwandt mit der Fehlerbehandlung aus 6.5).
+  </div>
+
+  <div class="funfact">
+    <strong>Die letzte Zeile zählt:</strong> Eine Fehlermeldung (der „Traceback") kann lang aussehen. Aber die entscheidende Information steht fast immer ganz unten: der Fehlertyp und eine kurze Beschreibung. Lies von unten nach oben, das spart enorm viel Zeit.
+  </div>
+
+  <div class="pitfall">
+    <strong>Typische Fehler und Missverständnisse:</strong>
+    <ul>
+      <li><strong>„Ein Fehler ist Versagen":</strong> Im Gegenteil, er zeigt dir präzise, wo du hinschauen musst.</li>
+      <li><strong>Logische vs. Syntax-Fehler:</strong> Syntax-Fehler (falsche Einrückung) stoppen sofort. Logische Fehler (Minus statt Plus) lassen das Programm laufen, liefern aber falsche Ergebnisse, und sind schwerer zu finden.</li>
+      <li><strong>Blindes Kopieren:</strong> Copy &amp; Paste bringt oft Einrückungen oder Namen aus einem fremden Kontext mit, die nicht mehr passen.</li>
+      <li><strong>Unbemerkte Typ-Vergleiche:</strong> <code class="inline">10 == "10"</code> ist <code class="inline">False</code>. Trifft eine <code class="inline">if</code>-Abfrage nie zu, ist das ein häufiger Grund.</li>
+    </ul>
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/library/exceptions.html" target="_blank" rel="noopener">Python-Dokumentation: „Built-in Exceptions“ (u. a. IndentationError, TypeError)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/errors.html" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, „Errors and Exceptions“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/functions.html" target="_blank" rel="noopener">Python-Dokumentation: „Built-in Functions“ (diese Namen solltest du nicht überschreiben)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/35_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 35 „Debugging und Qualitätssicherung“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Fehlt nach einem Doppelpunkt die Einrückung, stoppt Python mit einem <code>IndentationError</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python erkennt Blöcke nur an der Einrückung; fehlt sie, gibt es einen IndentationError. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question"><code>input()</code> liefert immer einen String; um damit zu rechnen, musst du z. B. mit <code>int()</code> umwandeln.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ohne Umwandlung gibt <code>"18" + 2</code> einen TypeError. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question"><code>123 == "123"</code> löst einen Fehler aus und stoppt das Programm.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Es gibt keinen Fehler, das Ergebnis ist einfach <code>False</code>. Das ist tückischer, weil das Programm weiterläuft. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Es ergibt <code>False</code>, kein Fehler.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Wird in einer <code>while</code>-Schleife die Bedingungsvariable nie verändert, entsteht eine Endlosschleife.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Bedingung bleibt für immer wahr, z. B. fehlt ein <code>x += 1</code>. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Variable <code>list</code> zu nennen, ist riskant, weil man damit die eingebaute Funktion <code>list()</code> überschreibt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der eingebaute Name ist dann „weg", nimm lieber <code>zahlen_liste</code>. Die richtige Antwort ist „Wahr".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Logische Fehler (z. B. Minus statt Plus) stoppen das Programm sofort, genau wie Syntax-Fehler.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Logische Fehler lassen das Programm laufen, liefern aber falsche Ergebnisse, und sind dadurch schwerer zu finden. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Logische Fehler laufen unbemerkt weiter.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-11/lektion-11.2-pep-8-grundlagen/lektion-11.2-pep-8-grundlagen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">PEP 8 Grundlagen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-11/lektion-11.4-erste-typannotationen/lektion-11.4-erste-typannotationen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Erste Typannotationen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Fehler-Detektiv ----------
+  var faelle = [
+    {
+      code: '<span class="k">if</span> zahl &gt; <span class="n">0</span>:\n<span class="b">print</span>(<span class="s">"Positiv"</span>)',
+      err: 'IndentationError: expected an indented block after \'if\' statement on line 1',
+      correct: 'IndentationError',
+      fix: 'Die Zeile nach dem <code>:</code> muss eingerückt werden.<span class="fixcode">if zahl &gt; 0:\n    print("Positiv")</span>'
+    },
+    {
+      code: 'alter = <span class="b">input</span>(<span class="s">"Alter: "</span>)   <span class="c"># "18"</span>\n<span class="b">print</span>(alter + <span class="n">2</span>)',
+      err: 'TypeError: can only concatenate str (not "int") to str',
+      correct: 'TypeError',
+      fix: '<code>input()</code> liefert einen String, erst umwandeln.<span class="fixcode">print(int(alter) + 2)</span>'
+    },
+    {
+      code: 'x = <span class="n">1</span>\n<span class="k">while</span> x &lt; <span class="n">5</span>:\n    <span class="b">print</span>(x)',
+      err: '(läuft ewig, die Ausgabe hört nie auf, x bleibt 1)',
+      correct: 'Endlosschleife',
+      fix: 'Die Bedingungsvariable muss sich ändern.<span class="fixcode">while x &lt; 5:\n    print(x)\n    x += 1</span>'
+    },
+    {
+      code: '<span class="b">sum</span> = <span class="n">0</span>\n<span class="c"># ... später:</span>\ngesamt = <span class="b">sum</span>([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>])',
+      err: 'TypeError: \'int\' object is not callable',
+      correct: 'Namensklau',
+      fix: 'Die Variable <code>sum</code> hat die eingebaute Funktion <code>sum()</code> überschrieben. Anders benennen.<span class="fixcode">summe = 0\ngesamt = sum([1, 2, 3])</span>'
+    }
+  ];
+  var OPTIONS = ['IndentationError', 'TypeError', 'Endlosschleife', 'Namensklau'];
+
+  var fdCode = document.getElementById('fdCode');
+  var fdErr = document.getElementById('fdErr');
+  var fdOpts = document.getElementById('fdOpts');
+  var fdFix = document.getElementById('fdFix');
+  var fdNum = document.getElementById('fdNum');
+  var fdNext = document.getElementById('fdNext');
+  var idx = 0, solved = false;
+
+  function renderFall(){
+    var f = faelle[idx];
+    solved = false;
+    fdNum.textContent = 'Fall ' + (idx + 1) + ' / ' + faelle.length;
+    fdCode.innerHTML = f.code;
+    fdErr.textContent = f.err;
+    fdFix.classList.remove('show'); fdFix.innerHTML = '';
+    fdNext.disabled = true;
+    fdOpts.innerHTML = OPTIONS.map(function(o){
+      return '<button class="fd-opt" data-o="'+o+'">'+o+'</button>';
+    }).join('');
+    fdOpts.querySelectorAll('.fd-opt').forEach(function(btn){
+      btn.addEventListener('click', function(){ pick(btn); });
+    });
+  }
+  function pick(btn){
+    if (solved) return;
+    var f = faelle[idx];
+    if (btn.dataset.o === f.correct){
+      btn.classList.add('correct'); solved = true;
+      fdOpts.querySelectorAll('.fd-opt').forEach(function(b){ b.disabled = true; });
+      fdFix.innerHTML = '<b>Richtig, ' + f.correct + '.</b> ' + f.fix;
+      fdFix.classList.add('show');
+      if (idx < faelle.length - 1) fdNext.disabled = false;
+      else { fdNext.textContent = 'Alle gelöst ✓'; fdNext.disabled = true; }
+    } else {
+      btn.classList.add('wrong'); btn.disabled = true;
+    }
+  }
+  fdNext.addEventListener('click', function(){ if (idx < faelle.length - 1){ idx++; renderFall(); } });
+  document.getElementById('fdReset').addEventListener('click', function(){ renderFall(); });
+  renderFall();
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "IndentationError": "Ein Fehler, den Python wirft, wenn die Einrückung nicht stimmt, etwa wenn nach einem Doppelpunkt die eingerückte Zeile fehlt oder Tabs und Leerzeichen gemischt werden.",
+    "TypeError": "Ein Fehler bei einer Operation zwischen unpassenden Datentypen, z. B. der Versuch, einen String und eine Zahl zu addieren (\"18\" + 2).",
+    "Einrückung": "Das Einrücken von Codezeilen (in Python 4 Leerzeichen). Strukturgebend: Sie legt fest, welche Zeilen zu einem Block gehören. Falsche Einrückung erzeugt einen IndentationError."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

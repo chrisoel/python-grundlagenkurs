@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programmierparadigmen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"{ }"; position:absolute; right:34px; bottom:-12px;
+    font-family:"Courier New",monospace; font-size:4rem; color:rgba(255,255,255,0.05); z-index:1; }
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  /* Paradigmen-Tabs */
+  .para { background:var(--grey-bg); border:1px solid var(--grey-line); border-radius:12px;
+    padding:22px; margin:0 0 26px; }
+  .para-title { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 14px; text-align:center; }
+  .para-tabs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:18px; }
+  .ptab { border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    padding:9px 14px; font-weight:600; font-size:0.9rem; color:var(--navy); cursor:pointer;
+    transition:all 0.15s ease; }
+  .ptab:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .ptab.active { background:var(--navy); color:var(--white); border-color:var(--navy); }
+  .para-detail { background:var(--white); border:1px solid var(--grey-border); border-radius:10px;
+    padding:18px 20px; min-height:140px; }
+  .para-detail h3 { margin:0 0 8px; color:var(--navy-dark); }
+  .para-detail p { margin:0 0 10px; }
+  .para-detail .ex { font-size:0.88rem; color:var(--grey-muted); }
+  .para-detail .ex b { color:var(--navy); }
+
+  .figcaption { max-width:var(--maxw); margin:-6px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table { border-collapse:collapse; width:100%; margin:4px 0 22px; font-size:0.93rem; }
+  th,td { border:1px solid var(--grey-border); padding:7px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--navy); color:var(--white); font-weight:600; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen h2 { margin:0 0 6px; font-size:1.1rem; color:var(--navy-dark); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 0 · Lektion 0.3.2</p>
+    <h1>Programmierparadigmen</h1>
+    <p>Dasselbe Problem lässt sich auf sehr unterschiedliche Weise formulieren. Diese grundlegenden Denkweisen nennt man Paradigmen.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.3.2-programmierparadigmen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.3.2-programmierparadigmen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was ein <span class="glossar" data-term="Programmierparadigma">Paradigma</span> ist,</li>
+      <li>die wichtigsten Paradigmen und ihre Grundidee unterscheiden,</li>
+      <li>den Kerngedanken der <span class="glossar" data-term="OOP">objektorientierten Programmierung</span> benennen.</li>
+    </ul>
+  </section>
+
+  <h2>Vier Denkweisen im Überblick</h2>
+  <p>Ein <span class="glossar" data-term="Programmierparadigma">Paradigma</span> beschreibt die grundlegende Herangehensweise beim Programmieren. Viele moderne Sprachen wie Python unterstützen mehrere davon flexibel. Klick dich in Abbildung 1 durch die vier Gruppen.</p>
+
+  <div class="para">
+    <p class="para-title">Interaktiv · Paradigma wählen</p>
+    <div class="para-tabs" id="ptabs">
+      <button class="ptab" data-i="0">Imperativ / Prozedural</button>
+      <button class="ptab" data-i="1">Strukturiert / Modular</button>
+      <button class="ptab" data-i="2">Objektorientiert</button>
+      <button class="ptab" data-i="3">Deklarativ / Funktional / Logisch</button>
+    </div>
+    <div class="para-detail" id="pdetail"></div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktive Übersicht der Paradigmen. Jeder Reiter zeigt die Grundidee einer Denkweise und typische Vertreter.</p>
+
+  <h2>Dasselbe Problem, vier Blickwinkel</h2>
+  <p>Nimm eine konkrete Aufgabe: Du hast eine Liste von Zahlen (zum Beispiel die Einzelpreise eines Einkaufs) und möchtest ihre Summe berechnen. Dasselbe Problem geht jedes Paradigma anders an:</p>
+  <ul>
+    <li><strong>Imperativ / prozedural:</strong> Du beschreibst Schritt für Schritt, <em>wie</em> summiert wird. Du legst einen Zwischenwert <code class="inline">summe = 0</code> an, durchläufst die Liste und addierst jeden Preis dazu. Du steuerst den genauen Ablauf selbst.</li>
+    <li><strong>Strukturiert / modular:</strong> Dieselbe Rechnung, aber mit klaren Kontrollstrukturen und ganz ohne Sprünge im Code; jeder kann den Ablauf von oben nach unten nachlesen. Als eigener Baustein (Modul) verpackt, etwa <code class="inline">summe(preise)</code>, lässt sie sich überall wiederverwenden, wie ein Legostein.</li>
+    <li><strong>Objektorientiert:</strong> Du modellierst einen <em>Warenkorb</em> als Objekt, das seine Artikel kennt und selbst eine Methode <code class="inline">gesamt()</code> mitbringt. Daten (die Artikel) und Verhalten (das Summieren) stecken im selben Objekt.</li>
+    <li><strong>Deklarativ / funktional:</strong> Du sagst nur, <em>was</em> du willst, nicht wie. In Python genügt <code class="inline">sum(preise)</code>, in einer Datenbank <code class="inline">SELECT SUM(preis) ...</code>. Den genauen Ablauf überlässt du der Sprache.</li>
+  </ul>
+  <p>Das Problem bleibt identisch, nur der Blickwinkel ändert sich. Genau das meint das Wort „Paradigma“.</p>
+
+  <table>
+    <caption>Tabelle 1: Die Paradigmen im Vergleich</caption>
+    <thead>
+      <tr><th>Paradigma</th><th>Leitfrage</th><th>Alltagsbild (Einkauf)</th><th>Typische Sprachen</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Imperativ / prozedural</td><td>„Wie genau, Schritt für Schritt?“</td><td>„Nimm Artikel 1, addiere den Preis, dann Artikel 2 …“</td><td>C, Pascal</td></tr>
+      <tr><td>Strukturiert / modular</td><td>„Wie halte ich den Ablauf lesbar und wiederverwendbar?“</td><td>„Pack die Rechnung als Baustein ein“</td><td>Python, C</td></tr>
+      <tr><td>Objektorientiert</td><td>„Welche Dinge mit welchen Fähigkeiten?“</td><td>„Der Warenkorb kennt seine Artikel und seine Summe“</td><td>Python, Java</td></tr>
+      <tr><td>Deklarativ / funktional / logisch</td><td>„Was will ich als Ergebnis?“</td><td>„Sag mir einfach die Summe“</td><td>SQL, Haskell, Prolog</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Kerngedanke OOP:</strong> Während die imperative Sicht Daten (passiv) und Funktionen (aktiv) strikt trennt, fasst die <span class="glossar" data-term="OOP">objektorientierte Programmierung</span> beides in Objekten zusammen, die miteinander kommunizieren. <span class="glossar" data-term="Klasse">Klassen</span> sind dabei die Baupläne, aus denen Objekte entstehen.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <h2>&#128214; Zum Nachschlagen</h2>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/02_001.html#u2.1.2" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 2.1.2 „Grundlegende Konzepte“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Ein Paradigma beschreibt die grundlegende Denkweise und Herangehensweise beim Programmieren.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist ein Paradigma: eine grundlegende Sichtweise auf das Problem. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Jede Programmiersprache unterstützt nur ein einziges Paradigma.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Viele moderne Sprachen wie Python unterstützen mehrere Paradigmen gleichzeitig. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Python z. B. unterstützt mehrere.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Bei der imperativen Programmierung ist das Programm eine exakte Abfolge von Befehlen, die den Speicherzustand Schritt für Schritt verändern.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das ist der imperative Kern, stark an der Von-Neumann-Architektur orientiert. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Die strukturierte Programmierung vermeidet direkte Sprunganweisungen wie GOTO, um „Spaghetti-Code“ zu verhindern.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Sie setzt auf klare Kontrollstrukturen statt GOTO. Dijkstra warnte früh vor unübersichtlichem Spaghetti-Code. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">In der OOP wird ein Programm als Ansammlung von Objekten betrachtet, die Daten und zugehörige Methoden bündeln.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist der OOP-Kern: Objekte bündeln Eigenschaften und Methoden, statt Daten und Funktionen zu trennen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Bei der funktionalen Programmierung dreht sich alles um klassische, ständig veränderbare Variablen (Zustände).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die funktionale Programmierung vermeidet veränderbare Zustände gerade: Die Ausgabe hängt rein von der Eingabe ab. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Funktional vermeidet veränderbare Zustände.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-00/lektion-0.3.1-die-fuenf-generationen/lektion-0.3.1-die-fuenf-generationen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Die fünf Generationen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-00/lektion-0.3.3-wie-programme-ausgefuehrt-werden/lektion-0.3.3-wie-programme-ausgefuehrt-werden.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Wie Programme ausgeführt werden</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  var paras = [
+    { t:"Imperativ & Prozedural", d:"Der klassischste Ansatz, stark an der Von-Neumann-Architektur orientiert: Das Programm ist eine exakte Abfolge von Befehlen, die den Speicherzustand Schritt für Schritt verändern. Die prozedurale Variante zerlegt den Code zusätzlich in wiederverwendbare Blöcke (Prozeduren/Funktionen).", ex:"<b>Vertreter:</b> Fortran (Wissenschaft), COBOL (Wirtschaft)" },
+    { t:"Strukturiert & Modular", d:"Für lesbaren, wartbaren Code: klare Kontrollstrukturen (Sequenz, Verzweigung, Schleife) statt direkter Sprünge wie GOTO. Edsger W. Dijkstra warnte früh vor GOTO, weil es zu unübersichtlichem „Spaghetti-Code“ führt. Die modulare Variante fasst Code und Daten in logische Bausteine (Module) zusammen, wie Legosteine.", ex:"<b>Idee:</b> Klare Strukturen, Module statt Wirrwarr" },
+    { t:"Objektorientiert (OOP)", d:"Dreht die Trennung von Daten und Funktionen um: Das Programm besteht aus Objekten, die miteinander kommunizieren. Klassen sind die Baupläne: Eine Klasse Bankkonto hat z. B. die Eigenschaft Kontostand und die Methode Einzahlen(). Über Vererbung geben Klassen Eigenschaften an Unterklassen weiter (Rind ist Unterklasse von Säugetier), was Code spart.", ex:"<b>Konzepte:</b> Klassen, Objekte, Vererbung" },
+    { t:"Deklarativ, Funktional & Logisch", d:"<b>Deklarativ:</b> Man beschreibt nur das gewünschte Ergebnis, nicht den Weg (z. B. SQL; auch HTML, die Beschreibungssprache für Webseiten, funktioniert nach diesem Prinzip, ist aber keine Programmiersprache).</p><p><b>Funktional:</b> Das Programm ist ein mathematisches Modell ohne veränderbare Zustände, die Ausgabe hängt rein von der Eingabe ab (rein funktional z. B. Haskell; Lisp gilt als Urahn der funktionalen Programmierung, erlaubt aber auch andere Stile).</p><p><b>Logisch:</b> Der Computer arbeitet als Inferenzmaschine, man gibt Fakten und Regeln vor, er sucht selbst nach Lösungen (z. B. Prolog).", ex:"<b>Vertreter:</b> SQL, Haskell, Lisp, Prolog" }
+  ];
+  var ptabs = Array.prototype.slice.call(document.querySelectorAll('.ptab'));
+  var pdetail = document.getElementById('pdetail');
+  function selectPara(i) {
+    ptabs.forEach(function (el) { el.classList.toggle('active', +el.dataset.i === i); });
+    var p = paras[i];
+    pdetail.innerHTML = '<h3>'+p.t+'</h3><p>'+p.d+'</p><p class="ex">'+p.ex+'</p>';
+  }
+  ptabs.forEach(function (el) { el.addEventListener('click', function () { selectPara(+el.dataset.i); }); });
+  selectPara(0);
+
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+  var glossarData = {
+    "Programmierparadigma": "Eine grundlegende Denk- und Herangehensweise beim Programmieren (z. B. imperativ, objektorientiert, funktional).",
+    "OOP": "Objektorientierte Programmierung: betrachtet ein Programm als Ansammlung von Objekten, die Daten und Methoden bündeln und miteinander kommunizieren.",
+    "Klasse": "Der Bauplan für Objekte. Legt fest, welche Eigenschaften und Methoden ein Objekt hat."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

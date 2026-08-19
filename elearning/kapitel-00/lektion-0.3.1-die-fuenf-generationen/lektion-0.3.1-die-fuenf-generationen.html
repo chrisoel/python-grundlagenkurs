@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die fünf Generationen der Programmiersprachen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"1GL → 5GL"; position:absolute; right:20px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.4rem; color:rgba(255,255,255,0.05);
+    z-index:1; letter-spacing:0.1em; }
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  /* Generationen-Leiter */
+  .ladder { background:var(--grey-bg); border:1px solid var(--grey-line); border-radius:12px;
+    padding:24px; margin:0 0 14px; }
+  .ladder-title { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 6px; text-align:center; }
+  .ladder-axis { display:flex; justify-content:space-between; font-size:0.78rem;
+    color:var(--grey-muted); margin-bottom:14px; font-weight:600; }
+  .rungs { display:flex; flex-direction:column-reverse; gap:8px; }
+  .rung { display:grid; grid-template-columns:54px 1fr auto; align-items:center; gap:14px;
+    border:2px solid var(--grey-border); border-radius:10px; background:var(--white);
+    padding:12px 16px; cursor:pointer; transition:all 0.15s ease; }
+  .rung:hover { border-color:var(--slate); }
+  .rung.active { border-color:var(--navy); background:var(--navy); }
+  .rung .gl { font-family:"Courier New",monospace; font-weight:700; color:var(--green); font-size:1rem; }
+  .rung .nm { font-weight:700; color:var(--navy-dark); }
+  .rung .ex { font-size:0.82rem; color:var(--grey-muted); font-family:"Courier New",monospace; }
+  .rung.active .nm, .rung.active .ex { color:var(--white); }
+  .rung.active .ex { color:var(--grey-bg); }
+
+  .detail { border:1px solid var(--grey-border); border-radius:10px; background:var(--white);
+    padding:18px 20px; margin:0 0 26px; min-height:130px; }
+  .detail .gl-tag { display:inline-block; font-family:"Courier New",monospace; font-weight:700;
+    font-size:0.78rem; color:var(--navy); background:var(--grey-bg); border-radius:6px;
+    padding:2px 10px; margin-bottom:10px; }
+  .detail h3 { margin:0 0 8px; color:var(--navy-dark); }
+  .detail p { margin:0 0 12px; }
+  .detail .code { background:var(--code-bg); color:var(--code-text); border-radius:8px;
+    padding:12px 14px; font-family:"Courier New",monospace; font-size:0.86rem; white-space:pre;
+    overflow-x:auto; margin:0; }
+  .detail .code .c { color:var(--code-comment); } .detail .code .k { color:var(--code-keyword); }
+  .detail .code .s { color:var(--code-string); } .detail .code .n { color:var(--code-number); }
+
+  .figcaption { max-width:var(--maxw); margin:-6px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table { border-collapse:collapse; width:100%; margin:4px 0 22px; font-size:0.93rem; }
+  th,td { border:1px solid var(--grey-border); padding:7px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--navy); color:var(--white); font-weight:600; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;}
+    .rung{grid-template-columns:44px 1fr;} .rung .ex{display:none;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 0 · Lektion 0.3.1</p>
+    <h1>Die fünf Generationen</h1>
+    <p>Programmiersprachen lassen sich in fünf Generationen einteilen, von hardwarenah und schwer lesbar bis menschennah und abstrakt.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.3.1-die-fuenf-generationen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.3.1-die-fuenf-generationen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>die fünf Generationen (1GL bis 5GL) benennen und einordnen,</li>
+      <li>den Zusammenhang zwischen Generation und <span class="glossar" data-term="Abstraktion">Abstraktionsgrad</span> erklären,</li>
+      <li>typische Vertreter jeder Generation zuordnen.</li>
+    </ul>
+  </section>
+
+  <h2>Von hardwarenah zu menschennah</h2>
+  <p>Programmiersprachen lassen sich anhand ihrer Entwicklung in fünf Generationen einteilen (engl. <em>generation language</em>, kurz GL; 1GL steht also für eine Sprache der ersten Generation). Die Grundtendenz: Je höher die Generation, desto weiter ist die Sprache von der Hardware entfernt, und desto leichter ist sie für Menschen zu lesen.</p>
+
+  <p>Damit der Unterschied gut sichtbar wird, lösen alle fünf Codebeispiele in Abbildung 1 dieselbe kleine Aufgabe: Sie berechnen <code class="inline">4 + 1</code> und liefern das Ergebnis 5. So siehst du, wie unterschiedlich dieselbe Aufgabe je nach Generation aussieht.</p>
+
+  <div class="ladder">
+    <p class="ladder-title">Interaktiv · Generation wählen</p>
+    <div class="ladder-axis"><span>↓ hardwarenah, maschinenfreundlich</span><span>menschennah, gut lesbar ↑</span></div>
+    <div class="rungs" id="rungs">
+      <div class="rung" data-i="0"><span class="gl">1GL</span><span class="nm">Maschinensprache</span><span class="ex">0/1</span></div>
+      <div class="rung" data-i="1"><span class="gl">2GL</span><span class="nm">Assembler</span><span class="ex">ADD, MOV</span></div>
+      <div class="rung" data-i="2"><span class="gl">3GL</span><span class="nm">Höhere Sprachen</span><span class="ex">C, Java, Python</span></div>
+      <div class="rung" data-i="3"><span class="gl">4GL</span><span class="nm">Deklarative Sprachen</span><span class="ex">SQL</span></div>
+      <div class="rung" data-i="4"><span class="gl">5GL</span><span class="nm">Wissensbasiert</span><span class="ex">Prolog</span></div>
+    </div>
+  </div>
+
+  <div class="detail" id="detail"></div>
+  <p class="figcaption">Abbildung 1: Interaktive Generationen-Leiter. Ein Klick auf eine Generation zeigt ihre Beschreibung und ein Codebeispiel, das jeweils 4 + 1 berechnet.</p>
+
+  <p>Zum Nachlesen: Tabelle 1 fasst die fünf Generationen aus Abbildung 1 noch einmal kompakt zusammen.</p>
+
+  <table>
+    <caption>Tabelle 1: Die fünf Generationen im Überblick</caption>
+    <thead>
+      <tr><th>Generation</th><th>Name</th><th>Kennzeichen</th><th>Beispiele</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1GL</td><td>Maschinensprache</td><td>Direkter Code aus Nullen und Einsen, oft in der Hexadezimal-Kurzschrift notiert; extrem hardwarenah, ohne jede Übersetzung direkt ausführbar, für Menschen kaum lesbar.</td><td><code class="inline">B8 04 00 00 00</code></td></tr>
+      <tr><td>2GL</td><td>Assemblersprachen</td><td>Einfache Text-Kürzel (Mnemonics) statt 0/1; weiterhin sehr hardwarenah, heute oft für Mikrocontroller und Echtzeitsysteme.</td><td><code class="inline">ADD</code>, <code class="inline">MOV</code></td></tr>
+      <tr><td>3GL</td><td>Höhere Sprachen</td><td>Abstrahieren die Hardware weitgehend; gut lesbar, mit verständlichen Anweisungen, Variablen und Operatoren.</td><td>C, Java, Python</td></tr>
+      <tr><td>4GL</td><td>Deklarative Sprachen</td><td>Beschreiben nur das gewünschte Ergebnis (das „Was“), nicht den Weg zur Lösung (das „Wie“).</td><td>SQL</td></tr>
+      <tr><td>5GL</td><td>Wissensbasierte Sprachen</td><td>Lösen Probleme durch logische Schlussfolgerungen (Inferenz); häufig in der klassischen Künstlichen Intelligenz.</td><td>Prolog</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Einordnung:</strong> Python gehört zur 3. Generation: hardwarefern genug, um gut lesbar zu sein, aber universell genug für fast jede Aufgabe. Genau deshalb eignet es sich gut zum Lernen. Beachte: Das Generationen-Modell ist eine Lehrbuch-Vereinfachung; vor allem bei 4GL und 5GL ist die Zuordnung einzelner Sprachen in der Literatur nicht einheitlich.
+  </div>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Je höher die Generation, desto weiter ist die Sprache in der Regel von der Hardware entfernt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das ist die Grundtendenz: höhere Generation = mehr Abstraktion, weniger Hardwarenähe. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Maschinensprache (1GL) besteht direkt aus Nullen und Einsen und ist sehr hardwarenah.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">1GL ist der direkte Code aus 0 und 1, schnell, aber für Menschen sehr schwer lesbar. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Assemblersprachen (2GL) nutzen Text-Kürzel wie ADD oder MOV statt reiner 0/1-Folgen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">2GL nutzt Mnemonics (Kürzel wie ADD, MOV), weiterhin hardwarenah, aber lesbarer als 1GL. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Python zählt zu den höheren Sprachen der 3. Generation (3GL).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Python ist eine höhere Sprache (3GL), wie auch C und Java. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Bei deklarativen Sprachen (4GL) wie SQL beschreibt man den genauen Weg zur Lösung (das „Wie“).</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Bei 4GL beschreibt man das gewünschte Ergebnis (das „Was“), nicht den Weg dorthin. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. 4GL beschreibt das „Was“, nicht das „Wie“.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Wissensbasierte Sprachen (5GL) wie Prolog zielen auf das Lösen von Problemen durch logische Schlussfolgerungen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">5GL ist auf Inferenz (logische Schlussfolgerung) ausgelegt und wird in der klassischen KI genutzt. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-00/lektion-0.3-die-welt-der-programmiersprachen/lektion-0.3-die-welt-der-programmiersprachen.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Die Welt der Programmiersprachen</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-00/lektion-0.3.2-programmierparadigmen/lektion-0.3.2-programmierparadigmen.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Programmierparadigmen</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Generationen-Leiter ----------
+  var gens = [
+    { gl:"1GL", nm:"Maschinensprache",
+      d:"Der direkte Code aus Nullen und Einsen. Weil lange 0/1-Ketten unübersichtlich sind, schreibt man ihn oft in einer Kurzschrift auf, dem Hexadezimalsystem: Jedes Zeichenpaar wie B8 steht dabei für acht Nullen und Einsen. Extrem hardwarenah und ohne jede Übersetzung direkt ausführbar, für Menschen aber kaum lesbar und fehleranfällig. Hier: 4 in ein Register laden und 1 addieren.",
+      code:'<span class="c"># Maschinencode (hex): lade 4, addiere 1</span>\nB8 04 00 00 00\n83 C0 01' },
+    { gl:"2GL", nm:"Assemblersprachen",
+      d:"Nutzen einfache Text-Kürzel (Mnemonics) statt 0/1, etwa ADD zum Addieren oder MOV zum Verschieben. Weiterhin sehr hardwarenah; heute oft für Mikrocontroller und zeitkritische Echtzeitsysteme.",
+      code:'<span class="c">; lade 4, addiere 1 (Ergebnis in EAX)</span>\nMOV EAX, <span class="n">4</span>\nADD EAX, <span class="n">1</span>' },
+    { gl:"3GL", nm:"Höhere Sprachen",
+      d:"Sprachen wie C, Java oder Python. Sie abstrahieren die Hardware weitgehend, sind gut lesbar und nutzen verständliche Anweisungen, Variablen und Operatoren.",
+      code:'ergebnis = <span class="n">4</span> + <span class="n">1</span>\n<span class="k">print</span>(ergebnis)' },
+    { gl:"4GL", nm:"Deklarative Sprachen",
+      d:"Man beschreibt nicht mehr den Weg zur Lösung (das „Wie“), sondern nur das gewünschte Ergebnis (das „Was“). Typisches Beispiel: die Datenbanksprache SQL. Deklarativ heißt: ergebnisorientiert. Du beschreibst, WAS du willst, nicht WIE. Diese Denkweise schauen wir uns in der nächsten Lektion als eigenes Paradigma genauer an; sie ist nicht auf die 4. Generation beschränkt.",
+      code:'<span class="k">SELECT</span> <span class="n">4</span> + <span class="n">1</span> <span class="k">AS</span> ergebnis;' },
+    { gl:"5GL", nm:"Wissensbasierte Sprachen",
+      d:"Auf das Lösen von Problemen durch logische Schlussfolgerungen (Inferenz) ausgelegt. Häufig in der klassischen Künstlichen Intelligenz, ein bekanntes Beispiel ist Prolog.",
+      code:'<span class="c">% berechne 4 + 1, Ergebnis in X</span>\n?- X <span class="k">is</span> <span class="n">4</span> + <span class="n">1</span>.' }
+  ];
+  var rungs = Array.prototype.slice.call(document.querySelectorAll('.rung'));
+  var detail = document.getElementById('detail');
+  function select(i) {
+    rungs.forEach(function (el) { el.classList.toggle('active', +el.dataset.i === i); });
+    var g = gens[i];
+    detail.innerHTML = '<span class="gl-tag">'+g.gl+'</span><h3>'+g.nm+'</h3><p>'+g.d+'</p><div class="code">'+g.code+'</div>';
+  }
+  rungs.forEach(function (el) { el.addEventListener('click', function () { select(+el.dataset.i); }); });
+  select(2); // Python-Generation als Start
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Abstraktion": "Das Weglassen technischer Details, um auf einer verständlicheren Ebene arbeiten zu können. Höhere Sprachen abstrahieren die Hardware stärker.",
+    "Programmierparadigma": "Eine grundlegende Sichtweise, wie man ein Problem für den Computer formuliert."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

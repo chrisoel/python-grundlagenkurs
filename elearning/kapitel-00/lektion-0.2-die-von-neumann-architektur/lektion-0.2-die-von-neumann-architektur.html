@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Von-Neumann-Architektur · Python-Grundlagen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --navy-darker:#12222F;
+    --green:#4EAE42; --green-soft:#EAF6E8; --red:#E06C75; --red-soft:#FBEAEB;
+    --grey-text:#262B2F; --grey-muted:#5B6770; --grey-line:#E4E7E9;
+    --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"1945"; position:absolute; right:26px; bottom:-12px;
+    font-family:"Courier New",monospace; font-size:4rem; color:rgba(255,255,255,0.05);
+    z-index:1; pointer-events:none; letter-spacing:0.1em; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+
+  .img-ph { border:2px dashed var(--grey-border); border-radius:12px; padding:20px;
+    text-align:center; color:var(--grey-muted); margin:0 0 22px; background:var(--white); font-size:0.9rem; }
+  .img-ph b { color:var(--navy); }
+
+  /* Vorher/Nachher */
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 26px; }
+  .vs-card { border-radius:12px; padding:18px 20px; }
+  .vs-before { background:var(--grey-bg); border:1px solid var(--grey-border); }
+  .vs-after { background:var(--green-soft); border:1px solid var(--green); }
+  .vs-card h3 { margin:0 0 8px; font-size:1rem; }
+  .vs-before h3 { color:var(--grey-muted); }
+  .vs-after h3 { color:#2F6E27; }
+  .vs-card p { margin:0; font-size:0.93rem; }
+
+  .figcaption { max-width:var(--maxw); margin:-6px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .vs{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 0 · Lektion 0.2</p>
+    <h1>Die Von-Neumann-Architektur</h1>
+    <p>Eine Idee aus dem Jahr 1945, die bis heute den Bauplan fast jedes Computers bestimmt, vom Smartphone bis zum Großrechner.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.2-die-von-neumann-architektur.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-0.2-die-von-neumann-architektur-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>die Grundidee der <span class="glossar" data-term="Von-Neumann-Architektur">Von-Neumann-Architektur</span> erklären,</li>
+      <li>beschreiben, was vor dieser Idee anders war,</li>
+      <li>begründen, warum das gespeicherte Programm das Programmieren erst möglich machte.</li>
+    </ul>
+  </section>
+
+  <h2>Eine Idee von 1945</h2>
+  <p>Die grundsätzliche Funktionsweise fast aller heutigen Computer geht wesentlich auf den Mathematiker John von Neumann (1903 bis 1957) zurück, der die Idee 1945 gemeinsam mit dem Team des EDVAC-Computers entwickelte und als Erster systematisch aufschrieb (Abbildung 1). Sein Konzept heißt heute <span class="glossar" data-term="Von-Neumann-Architektur">Von-Neumann-Architektur</span>.</p>
+
+  <figure>
+    <img src="medien/john-von-neumann.gif" alt="Porträt von John von Neumann"
+         style="max-width:280px;width:100%;border-radius:10px;display:block;margin:0 auto 6px;">
+    <figcaption class="figcaption">Abbildung 1: John von Neumann (1903 bis 1957). Quelle: Wikimedia Commons (JohnvonNeumann-LosAlamos.gif), Los Alamos National Laboratory, Lizenz <a href="https://commons.wikimedia.org/wiki/Template:PD-LosAlamos" target="_blank" rel="noopener">PD-LosAlamos</a> (Namensnennung erforderlich).
+      <details style="margin-top:5px;"><summary style="cursor:pointer;">Von LANL geforderter Hinweistext</summary>Unless otherwise indicated, this information has been authored by an employee or employees of the Los Alamos National Security, LLC (LANS), operator of the Los Alamos National Laboratory under Contract No. DE-AC52-06NA25396 with the U.S. Department of Energy. The U.S. Government has rights to use, reproduce, and distribute this information. The public may copy and use this information without charge, provided that this Notice and any statement of authorship are reproduced on all copies. Neither the Government nor LANS makes any warranty, express or implied, or assumes any liability or responsibility for the use of this information.</details></figcaption>
+  </figure>
+
+  <h2>Was sich änderte</h2>
+  <p>Vor seiner Idee steckte das Programm nicht im Computer selbst: Es war entweder fest verdrahtet, also als unveränderliche Schaltkreise eingebaut, oder es musste bei jedem Lauf aufwendig über Lochkarten eingelesen werden. Eine andere Aufgabe bedeutete: die Hardware physisch umbauen oder neue Lochkarten stanzen.</p>
+
+  <h3>Exkurs: Was sind Lochkarten?</h3>
+  <p>Eine <strong>Lochkarte</strong> war eine frühe Methode, Daten und später auch Programme zu speichern. Auf einer steifen Pappkarte wurden an festgelegten Positionen Löcher gestanzt. Eine Maschine las die Karte ab und prüfte Stelle für Stelle, ob dort ein Loch war oder nicht. Genau wie beim Binärsystem gab es an jeder Stelle nur zwei Zustände: Loch oder kein Loch. Historisch kodierten die Karten damit übrigens keine <code class="inline">1</code>/<code class="inline">0</code>-Bitfolgen, sondern Ziffern und Zeichen über die Position der Löcher; das Zwei-Zustands-Prinzip ist aber dasselbe. Über solche Lochmuster wurden zunächst Daten und später auch Programme in die Maschinen eingelesen. Wollte man etwas ändern, musste man neue Karten stanzen (Abbildung 2).</p>
+
+  <figure>
+    <img src="medien/lochkarte.jpg" alt="Eine gelochte Hollerith-Lochkarte"
+         style="max-width:100%;border-radius:10px;display:block;margin:0 auto 6px;">
+    <figcaption class="figcaption">Abbildung 2: Eine frühe Hollerith-Lochkarte zur Datenspeicherung. Jede Position kennt nur zwei Zustände: Loch oder kein Loch. Quelle: Wikimedia Commons (Hollerith_punched_card.jpg), gemeinfrei.</figcaption>
+  </figure>
+
+  <div class="vs">
+    <div class="vs-card vs-before">
+      <h3>Vorher</h3>
+      <p>Das Programm steckte in der Hardware. Neue Aufgabe = Maschine umbauen oder neue Lochkarten stanzen.</p>
+    </div>
+    <div class="vs-card vs-after">
+      <h3>Mit von Neumann</h3>
+      <p>Programm und Daten liegen gemeinsam im veränderbaren <span class="glossar" data-term="Hauptspeicher">Hauptspeicher</span>. Neue Aufgabe = einfach anderen Code laden.</p>
+    </div>
+  </div>
+
+  <p>Von Neumanns Kerngedanke: Programme gemeinsam mit den zu verarbeitenden Daten in einen gemeinsamen Speicher legen. Dadurch lassen sich die Anweisungen digital verändern, ohne Eingriff in die Hardware. Genau das machte Software, wie wir sie heute kennen, überhaupt erst möglich.</p>
+
+  <div class="note">
+    <strong>Bis heute gültig:</strong> Von industriellen Großrechnern über Laptops und Spielkonsolen bis zum Smartphone folgt fast jedes gängige System diesem Bauplan.
+  </div>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Vor der Von-Neumann-Architektur konnte man einem Computer einfach per Software neue Aufgaben geben, ohne die Hardware zu ändern.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Vorher steckte das Programm in der Hardware. Eine neue Aufgabe erforderte physischen Umbau oder neue Lochkarten. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Das wurde erst durch von Neumann möglich.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der Kern der Von-Neumann-Idee ist, Programme und Daten gemeinsam in einem veränderbaren Speicher abzulegen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Genau das ist die zentrale Idee, und der Grund, warum sich Anweisungen digital ändern lassen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Fast alle heutigen Rechner, vom Smartphone bis zum Großrechner, folgen noch diesem Bauplan.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Die Architektur ist bis heute der grundlegende Bauplan fast aller gängigen Computersysteme. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-00/lektion-0.1.5-wie-ein-computer-rechnet/lektion-0.1.5-wie-ein-computer-rechnet.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Wie ein Computer rechnet</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-00/lektion-0.2.1-die-fuenf-kernelemente/lektion-0.2.1-die-fuenf-kernelemente.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Die fünf Kernelemente</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+  var glossarData = {
+    "Von-Neumann-Architektur": "Der 1945 von John von Neumann beschriebene Grundaufbau eines Computers: Programm und Daten liegen gemeinsam in einem Speicher. Bis heute Standard.",
+    "Hauptspeicher": "Der zentrale Speicher, in dem Programme und Daten gemeinsam abgelegt werden und auf den der Prozessor zugreift."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>

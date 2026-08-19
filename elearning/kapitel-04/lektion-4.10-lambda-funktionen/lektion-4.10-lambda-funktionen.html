@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lambda-Funktionen</title>
+<style>
+  :root {
+    --navy:#1E3A52; --navy-dark:#16293B; --green:#4EAE42; --green-soft:#EAF6E8;
+    --red:#E06C75; --red-soft:#FBEAEB; --grey-text:#262B2F; --grey-muted:#5B6770;
+    --grey-line:#E4E7E9; --grey-bg:#E8EEF1; --grey-border:#C9D6DE; --slate:#6F93A8; --white:#FFFFFF;
+    --amber:#E5C07B;
+    --code-bg:#16293B; --code-text:#E8EEF1; --code-comment:#6F93A8;
+    --code-string:#98C379; --code-keyword:#E06C75; --code-number:#E5C07B; --code-builtin:#6FCF6A;
+    --maxw:820px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0; font-family:Arial,Calibri,"Segoe UI",sans-serif;
+    color:var(--grey-text); background:var(--white); line-height:1.6; font-size:16px; }
+  .lesson { max-width:var(--maxw); margin:0 auto; padding:0 24px 80px; }
+
+  .lesson-header { background:var(--navy-dark); color:var(--white); margin:0 0 40px;
+    padding:48px 24px 44px; position:relative; overflow:hidden; }
+  .lesson-header-inner { max-width:var(--maxw); margin:0 auto; position:relative; z-index:2; }
+  .lesson-eyebrow { font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--green); font-weight:700; margin:0 0 12px; }
+  .lesson-header h1 { font-size:2.1rem; line-height:1.2; margin:0 0 14px; font-weight:700; }
+  .lesson-header p { margin:0; color:var(--grey-bg); font-size:1.02rem; max-width:60ch; }
+  .lesson-header::after { content:"lambda"; position:absolute; right:30px; bottom:-6px;
+    font-family:"Courier New",monospace; font-size:2.6rem; color:rgba(255,255,255,0.05); z-index:1; }
+
+  h2 { font-size:1.5rem; color:var(--navy-dark); margin:44px 0 14px; line-height:1.25; }
+  h3 { font-size:1.13rem; color:var(--navy); margin:28px 0 10px; }
+  p { margin:0 0 16px; }
+
+  .goals { background:var(--grey-bg); border-radius:12px; padding:22px 26px; margin:0 0 32px; }
+  .goals h2 { margin:0 0 12px; font-size:1.1rem; color:var(--navy-dark); }
+  .goals ul { margin:0; padding-left:20px; } .goals li { margin:6px 0; }
+
+  code.inline { background:var(--grey-bg); color:var(--navy-dark); padding:1px 6px;
+    border-radius:4px; font-family:"Courier New",monospace; font-size:0.92em; }
+
+  .note { border-left:4px solid var(--green); background:var(--green-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .note strong { color:var(--navy-dark); }
+  .callout { border-left:4px solid var(--slate); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .funfact strong { color:#8A6D2F; }
+  .optional { border-left:4px solid var(--amber); background:#FBF3E0;
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .optional strong { color:#8A6D2F; }
+  .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
+  .pitfall strong { color:#A8333C; }
+  .pitfall ul { margin:8px 0 0; padding-left:20px; } .pitfall li { margin:4px 0; }
+
+  .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
+    margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
+    white-space:pre; overflow-x:auto; }
+  .code .c { color:var(--code-comment); font-style:italic; }
+  .code .k { color:var(--code-keyword); } .code .s { color:var(--code-string); }
+  .code .n { color:var(--code-number); } .code .b { color:var(--code-builtin); }
+
+  /* def-vs-lambda + Tester */
+  .lam { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px;
+    box-shadow:0 2px 10px rgba(22,41,59,0.06); background:var(--white); }
+  .lam-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .lam-compare { display:grid; grid-template-columns:1fr 1fr; }
+  .lam-col { padding:0; }
+  .lam-col.l { border-right:1px solid var(--grey-line); }
+  .lam-col .head { font-size:0.8rem; font-weight:700; padding:8px 12px; text-align:center; font-family:"Courier New",monospace; color:var(--white); }
+  .lam-col.l .head { background:var(--slate); } .lam-col.r .head { background:var(--green); }
+  .lam-col .body { background:var(--code-bg); color:var(--code-text); font-family:"Courier New",monospace; font-size:0.8rem; padding:12px; line-height:1.6; white-space:pre; min-height:80px; }
+  .lam-col .body .k { color:var(--code-keyword); } .lam-col .body .b { color:var(--code-builtin); } .lam-col .body .n { color:var(--code-number); }
+  .lam-test { padding:14px 16px; }
+  .lam-test .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .lam-test label { font-family:"Courier New",monospace; font-size:0.88rem; color:var(--navy-dark); }
+  .lam-test input { width:90px; padding:8px 10px; border:2px solid var(--grey-border); border-radius:8px; font-family:"Courier New",monospace; font-size:0.9rem; text-align:center; }
+  .lam-test button { background:var(--green); color:var(--white); border:none; border-radius:8px; padding:8px 16px; font-weight:700; font-size:0.84rem; cursor:pointer; font-family:"Courier New",monospace; }
+  .lam-test button:hover { background:#429537; }
+  .lam-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:10px 14px; font-family:"Courier New",monospace; font-size:0.9rem; margin-top:10px; }
+
+  /* sorted-Demo */
+  .srt { border:1px solid var(--grey-border); border-radius:12px; overflow:hidden; margin:0 0 14px; background:var(--white); box-shadow:0 2px 10px rgba(22,41,59,0.06); }
+  .srt-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
+  .srt-body { padding:18px; }
+  .srt-tabs { display:flex; gap:6px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
+  .srt-tab { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:7px 12px; font-family:"Courier New",monospace; font-size:0.8rem; font-weight:600; color:var(--navy); cursor:pointer; }
+  .srt-tab.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
+  .srt-words { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; }
+  .srt-word { font-family:"Courier New",monospace; font-size:0.85rem; padding:6px 12px; background:var(--green-soft); border:1px solid var(--green); border-radius:7px; color:#2F6E27; font-weight:700; }
+  .srt-key { text-align:center; font-family:"Courier New",monospace; font-size:0.85rem; color:var(--grey-muted); }
+
+  .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
+    padding:0 2px; cursor:help; font-weight:600; }
+  .glossar:hover { background:var(--grey-border); }
+
+  .quiz-section { margin-top:48px; padding-top:8px; border-top:2px solid var(--grey-line); }
+  .quiz-section > h2 { margin-top:24px; }
+  .quiz-intro { color:var(--grey-muted); margin:0 0 20px; }
+  .tf-quiz { max-width:100%; margin:0 0 16px; padding:20px 22px; border:1px solid var(--grey-line);
+    border-radius:12px; background:var(--white); }
+  .tf-quiz .quiz-question { font-size:1.05rem; font-weight:600; margin:0 0 16px; color:var(--navy-dark); }
+  .tf-quiz .quiz-question code { font-family:"Courier New",monospace; background:var(--grey-bg);
+    padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  .tf-quiz .quiz-buttons { display:flex; gap:12px; }
+  .tf-quiz .quiz-btn { flex:1; padding:10px 16px; font-size:0.95rem; font-weight:500;
+    border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
+    color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
+  .tf-quiz .quiz-btn:hover { border-color:var(--slate); background:var(--grey-bg); }
+  .tf-quiz .quiz-btn:disabled { cursor:default; opacity:0.7; }
+  .tf-quiz .quiz-btn.correct { border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
+  .tf-quiz .quiz-btn.incorrect { border-color:var(--red); background:var(--red-soft); color:#A8333C; }
+  .tf-quiz .quiz-feedback { display:none; margin-top:14px; padding:12px 14px; border-radius:8px;
+    font-size:0.92rem; line-height:1.45; }
+  .tf-quiz .quiz-feedback code { font-family:"Courier New",monospace; font-size:0.9em; }
+  .tf-quiz .quiz-feedback-wrong { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
+  .tf-quiz .quiz-feedback-right { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
+  .tf-quiz .quiz-feedback.visible { display:block; }
+
+  .glossar-popup-overlay { display:none; position:fixed; inset:0; background:rgba(22,41,59,0.45);
+    z-index:9998; align-items:center; justify-content:center; }
+  .glossar-popup-overlay.visible { display:flex; }
+  .glossar-popup { background:var(--white); border-radius:12px; border:1px solid var(--grey-border);
+    max-width:420px; width:90%; padding:20px 22px; box-shadow:0 8px 24px rgba(22,41,59,0.25); }
+  .glossar-popup-term { margin:0 0 10px; font-size:1.1rem; font-weight:700; color:var(--navy-dark);
+    border-bottom:2px solid var(--green); padding-bottom:8px; }
+  .glossar-popup-text { margin:0 0 16px; font-size:0.95rem; line-height:1.5; color:var(--grey-text); }
+  .glossar-popup-close { border:none; background:var(--navy); color:var(--white); padding:8px 18px;
+    border-radius:8px; font-size:0.9rem; font-weight:500; cursor:pointer; }
+  .glossar-popup-close:hover { background:var(--navy-dark); }
+
+  @media (max-width:600px){ .lesson-header h1{font-size:1.6rem;} h2{font-size:1.3rem;} .lam-compare{grid-template-columns:1fr;} .lam-col.l{border-right:none; border-bottom:1px solid var(--grey-line);} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+  .lesson-footer { max-width:var(--maxw); margin:48px auto 0; padding:18px 24px 0;
+    border-top:1px solid var(--grey-line); color:var(--grey-muted); font-size:0.8rem; text-align:center; }
+  .figcaption { max-width:var(--maxw); margin:-2px auto 22px; font-size:0.82rem; color:var(--grey-muted); font-style:italic; }
+  table caption { caption-side:top; text-align:left; font-size:0.82rem; color:var(--grey-muted); font-style:italic; padding-bottom:8px; }
+
+  .resources { border-left:4px solid var(--navy); background:var(--grey-bg);
+    border-radius:0 8px 8px 0; padding:16px 20px; margin:36px 0 22px; }
+  .resources strong { color:var(--navy-dark); }
+  .resources ul { margin:8px 0 0; padding-left:20px; } .resources li { margin:6px 0; }
+  .resources a { color:var(--navy); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green); text-decoration-thickness:2px; text-underline-offset:2px; }
+  .resources a:hover { color:var(--green); }
+
+  /* ----- Zum Nachschlagen (Quellen) ----- */
+  .quellen { margin:40px 0 22px; padding:14px 0 0; border-top:1px solid var(--grey-line,#E4E7E9); }
+  .quellen p { margin:5px 0; font-size:0.95rem; }
+  .quellen a { color:var(--navy,#1E3A52); font-weight:600; text-decoration:underline;
+    text-decoration-color:var(--green,#4EAE42); text-underline-offset:2px; }
+  .quellen a:hover { color:var(--green,#4EAE42); }
+
+  /* ----- Eingebetteter Hörbeitrag (statt separatem Moodle-Player) ----- */
+  .lesson-audio { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--grey-bg); border:1px solid var(--grey-border);
+    border-radius:12px; padding:14px 18px; margin:0 0 30px; }
+  .lesson-audio-label { display:flex; align-items:center; gap:8px; font-weight:700;
+    color:var(--navy-dark); font-size:0.95rem; white-space:nowrap; }
+  .lesson-audio audio { flex:1 1 240px; min-width:220px; height:40px; }
+  .lesson-audio-ki { flex:1 0 100%; margin:0; font-size:0.78rem; line-height:1.45;
+    color:var(--grey-muted); }
+  /* ----- Blaettern zwischen den Lektionen ----- */
+  .lesson-nav { display:flex; align-items:stretch; gap:12px; margin:52px 0 0;
+    padding-top:24px; border-top:2px solid var(--grey-line); }
+  .lesson-nav .nav-slot { flex:1 1 0; display:flex; }
+  .lesson-nav .nav-prev { justify-content:flex-start; }
+  .lesson-nav .nav-index { justify-content:center; }
+  .lesson-nav .nav-next { justify-content:flex-end; }
+  .lesson-nav a { display:flex; flex-direction:column; gap:3px; text-decoration:none;
+    border:1px solid var(--grey-border); border-radius:10px; padding:10px 16px;
+    background:var(--white); color:var(--navy); transition:all 0.15s ease; max-width:100%; }
+  .lesson-nav a:hover { border-color:var(--slate); background:var(--grey-bg);
+    box-shadow:0 2px 8px rgba(30,58,82,0.08); }
+  .lesson-nav .nav-dir { font-size:0.88rem; font-weight:700; }
+  .lesson-nav .nav-titel { font-size:0.82rem; color:var(--grey-muted); font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:24ch; }
+  .lesson-nav .nav-next a { align-items:flex-end; text-align:right; }
+  .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
+    background:var(--grey-bg); }
+  @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="lesson-header">
+  <div class="lesson-header-inner">
+    <p class="lesson-eyebrow">Kapitel 4 · Lektion 4.10</p>
+    <h1>Lambda-Funktionen</h1>
+    <p>Kleine, namenlose Funktionen für eine einzige kurze Aufgabe, der handliche Nussknacker statt der großen Küchenmaschine.</p>
+  </div>
+</header>
+
+<main class="lesson">
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Story-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.10-lambda-funktionen.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+  <div class="lesson-audio">
+    <span class="lesson-audio-label">🎧 Erklär-Podcast</span>
+    <audio controls preload="none">
+      <source src="medien/lektion-4.10-lambda-funktionen-erklaert.m4a" type="audio/mp4">
+    </audio>
+    <p class="lesson-audio-ki">🤖 <strong>KI-Hinweis:</strong> Dieser Hörbeitrag wurde mit einer synthetisch erzeugten Stimme vertont.</p>
+  </div>
+
+
+
+  <div class="optional">
+    <strong>Optionales Vertiefungsthema:</strong> Lambda-Funktionen sind eine elegante Kurzschreibweise, aber kein Muss für den Einstieg. Alles, was ein Lambda kann, kann auch eine normale <code class="inline">def</code>-Funktion. Sieh diese Lektion als nützlichen Ausblick.
+  </div>
+
+  <section class="goals">
+    <h2>Lernziele</h2>
+    <p style="margin:0 0 8px;">Nach dieser Lektion kannst du:</p>
+    <ul>
+      <li>erklären, was eine <span class="glossar" data-term="Lambda">Lambda-Funktion</span> ist und warum sie „anonym“ heißt,</li>
+      <li>einfache Lambda-Ausdrücke lesen und schreiben,</li>
+      <li>den Unterschied zwischen <code class="inline">def</code> und <code class="inline">lambda</code> einordnen,</li>
+      <li>Lambdas als Sortierkriterium in <code class="inline">sorted()</code> einsetzen.</li>
+    </ul>
+  </section>
+
+  <div class="callout">
+    <strong>Eine Metapher:</strong> Für eine einzige Nuss baust du keine große Küchenmaschine auf, du greifst zum Nussknacker. Eine Lambda-Funktion ist genau dieser handliche Helfer für eine kurze Aufgabe an Ort und Stelle.
+  </div>
+
+  <h2>1. Was ist eine Lambda-Funktion?</h2>
+  <p>Eine Lambda-Funktion ist eine Kurzschreibweise für eine Funktion ohne Namen. Die Syntax ist streng aufs Wesentliche reduziert:</p>
+  <div class="code"><span class="c"># Syntax: lambda parameter: ausdruck</span>
+verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span>
+<span class="b">print</span>(verdoppeln(<span class="n">5</span>))   <span class="c"># 10</span></div>
+  <p>So liest du den Ausdruck: <code class="inline">lambda zahl</code> = ein Parameter namens „zahl“; der Doppelpunkt <code class="inline">:</code> trennt Eingabe und Verarbeitung; <code class="inline">zahl * 2</code> ist der Ausdruck, dessen Ergebnis <strong>automatisch zurückgegeben</strong> wird (kein <code class="inline">return</code> nötig).</p>
+  <div class="note">
+    <strong>Nur zur Demonstration:</strong> Die Zuweisung <code class="inline">verdoppeln = lambda …</code> dient hier nur dazu, das Lambda greifbar zu machen. Der offizielle Styleguide PEP 8 rät davon ab, ein Lambda an einen Namen zu binden: Soll eine Funktion einen Namen haben, nimm <code class="inline">def</code>. Die Stärke von Lambdas liegt im anonymen Einsatz an Ort und Stelle, wie gleich beim Sortieren.
+  </div>
+  <div class="funfact">
+    <strong>Sofort-Aufruf:</strong> Da Lambdas anonym sind, kannst du sie direkt aufrufen, ohne sie einer Variablen zuzuweisen: <code class="inline">(lambda x, y: x + y)(3, 4)</code> ergibt sofort <code class="inline">7</code>.
+  </div>
+
+  <h2>2. def und lambda im Vergleich</h2>
+  <p>Beide beschreiben dieselbe Funktion, einmal ausführlich, einmal kompakt. Probier die Lambda-Variante gleich aus (Abbildung 1):</p>
+
+  <div class="lam">
+    <div class="lam-bar">def_vs_lambda.ipynb</div>
+    <div class="lam-compare">
+      <div class="lam-col l">
+        <div class="head">def (ausführlich)</div>
+        <div class="body"><span class="k">def</span> <span class="b">verdoppeln</span>(zahl):
+    <span class="k">return</span> zahl * <span class="n">2</span></div>
+      </div>
+      <div class="lam-col r">
+        <div class="head">lambda (kompakt)</div>
+        <div class="body">verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span></div>
+      </div>
+    </div>
+    <div class="lam-test">
+      <div class="row">
+        <label>verdoppeln(</label>
+        <input type="number" id="lamIn" value="5">
+        <label>)</label>
+        <button id="lamRun">▶ Ausführen</button>
+      </div>
+      <div class="lam-out" id="lamOut"></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 1: Interaktiver Vergleich von def und lambda.</p>
+
+  <table class="srt" style="display:none;"></table>
+  <div style="overflow-x:auto; margin:0 0 22px;">
+    <table style="border-collapse:collapse; width:100%; font-size:0.9rem;">
+      <caption>Tabelle 1: def-Funktion und Lambda im direkten Vergleich.</caption>
+      <thead><tr>
+        <th style="background:var(--navy); color:#fff; padding:8px 12px; text-align:left; border:1px solid var(--grey-border);">Merkmal</th>
+        <th style="background:var(--navy); color:#fff; padding:8px 12px; text-align:left; border:1px solid var(--grey-border);">def-Funktion</th>
+        <th style="background:var(--navy); color:#fff; padding:8px 12px; text-align:left; border:1px solid var(--grey-border);">Lambda</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="padding:8px 12px; border:1px solid var(--grey-border); font-weight:700;">Name</td><td style="padding:8px 12px; border:1px solid var(--grey-border);">fester Name</td><td style="padding:8px 12px; border:1px solid var(--grey-border);">anonym (namenlos)</td></tr>
+        <tr><td style="padding:8px 12px; border:1px solid var(--grey-border); font-weight:700;">Umfang</td><td style="padding:8px 12px; border:1px solid var(--grey-border);">beliebig viele Zeilen, Schleifen</td><td style="padding:8px 12px; border:1px solid var(--grey-border);">strikt nur ein Ausdruck (keine Anweisungen wie Zuweisungen oder if-Blöcke; erlaubt ist nur der bedingte Ausdruck <code>x if … else …</code>)</td></tr>
+        <tr><td style="padding:8px 12px; border:1px solid var(--grey-border); font-weight:700;">Einsatz</td><td style="padding:8px 12px; border:1px solid var(--grey-border);">wiederverwendbare Logik</td><td style="padding:8px 12px; border:1px solid var(--grey-border);">einmalige „Wegwerf“-Logik</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Der häufigste Einsatz: intelligentes Sortieren</h2>
+  <p>Am nützlichsten ist ein Lambda als „Hilfsregel“ für andere Funktionen wie <code class="inline">sorted()</code>. Über den Parameter <code class="inline">key</code> bestimmst du, <em>wonach</em> sortiert wird. (Denselben <code class="inline">key</code>-Parameter verstehen übrigens auch <code class="inline">liste.sort()</code>, <code class="inline">min()</code> und <code class="inline">max()</code>.) Schau dir denselben Datensatz unter zwei Sortierkriterien an (Abbildung 2):</p>
+
+  <div class="srt">
+    <div class="srt-bar">sortieren.ipynb · woerter = ["Banane", "Kiwi", "Ananas", "Feige"]</div>
+    <div class="srt-body">
+      <div class="srt-tabs" id="srtTabs">
+        <button class="srt-tab active" data-m="alpha">alphabetisch (Standard)</button>
+        <button class="srt-tab" data-m="len">nach Länge (key=lambda)</button>
+      </div>
+      <div class="srt-key" id="srtKey" style="margin-bottom:10px;"></div>
+      <div class="srt-words" id="srtWords"></div>
+    </div>
+  </div>
+  <p class="figcaption">Abbildung 2: Interaktives Sortieren mit lambda als Schlüssel. Sortiere Wörter nach verschiedenen Kriterien.</p>
+
+  <div class="pitfall">
+    <strong>Typische Fehler:</strong>
+    <ul>
+      <li><strong>„Lambda ist schneller“:</strong> Ein Mythos. Lambdas sind nicht schneller als <code class="inline">def</code>, nur kürzer zu schreiben.</li>
+      <li><strong>Zu komplexe Lambdas:</strong> Sobald Schleifen oder verschachtelte Logik nötig sind, leidet die Lesbarkeit. Dann nimm <code class="inline">def</code>.</li>
+      <li><strong>return im Lambda:</strong> Ein Lambda gibt seinen Ausdruck automatisch zurück, ein <code class="inline">return</code> darin ist ein Fehler.</li>
+      <li><strong>Schwerer zu debuggen:</strong> Da Lambdas namenlos sind, tauchen sie in Fehlermeldungen schlechter auf.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>Faustregel:</strong> Lambda nur für Einzeiler. Brauchst du dieselbe Logik an mehreren Stellen, gib ihr mit <code class="inline">def</code> einen richtigen Namen und einen Docstring (4.8).
+  </div>
+
+  <div class="callout">
+    <strong>Muss ich Lambdas überhaupt verwenden?</strong> Nein. Alles, was ein Lambda kann, kann auch eine normale <code class="inline">def</code>-Funktion, du verpasst also nichts. Lambdas sind nur eine Abkürzung: Sobald dich der Schreibaufwand für viele winzige Hilfsfunktionen stört (der <em>Boilerplate</em>), werden sie nützlich.
+  </div>
+
+  <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
+  <section class="quellen">
+    <p>&#128214; <a href="https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions" target="_blank" rel="noopener">Python-Dokumentation: Tutorial, „Lambda Expressions“</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/howto/sorting.html#key-functions" target="_blank" rel="noopener">Python-Dokumentation: Sorting HOWTO, „Key Functions“ (Sortieren mit key=)</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/19_005.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 19.5 „Anonyme Funktionen“</a></p>
+  </section>
+
+  <!-- ===================== VERSTÄNDNIS-CHECK ===================== -->
+  <div class="quiz-section">
+    <h2>Verständnis-Check</h2>
+    <p class="quiz-intro">Eine kurze Frage zu jeder Kernaussage. Bei einer falschen Antwort erscheint die Begründung, und du kannst es erneut versuchen.</p>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Eine Lambda-Funktion ist eine kurze, namenlose (anonyme) Funktion.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">„Anonym“ heißt genau das: ohne eigenen Namen. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Der Ausdruck einer Lambda-Funktion wird automatisch zurückgegeben, ohne <code>return</code>.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein <code>return</code> im Lambda wäre sogar ein Fehler. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Eine Lambda-Funktion kann beliebig viele Zeilen und Schleifen enthalten.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Lambda besteht aus genau einem Ausdruck, für mehr nimmt man <code>def</code>. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Nur ein einziger Ausdruck.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="true">
+      <p class="quiz-question">Lambdas werden oft als <code>key</code>-Kriterium in <code>sorted()</code> verwendet.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das ist ihr häufigster Einsatzort. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Lambda-Funktionen laufen schneller als normale def-Funktionen.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Das ist ein Mythos, sie sind nur kürzer, nicht schneller. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Nur kürzer, nicht schneller.</div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <div class="nav-slot nav-prev"><a href="../../kapitel-04/lektion-4.9-erweiterte-parameter-args-und-kwargs/lektion-4.9-erweiterte-parameter-args-und-kwargs.html"><span class="nav-dir">‹ Zurück</span><span class="nav-titel">Erweiterte Parameter: *args und **kwargs</span></a></div>
+    <div class="nav-slot nav-index"><a href="../../../index.html"><span class="nav-dir">Übersicht</span></a></div>
+    <div class="nav-slot nav-next"><a href="../../kapitel-04/lektion-4.11-rekursion/lektion-4.11-rekursion.html"><span class="nav-dir">Weiter ›</span><span class="nav-titel">Rekursion</span></a></div>
+  </nav>
+
+  <footer class="lesson-footer">© 2026 v1.0 Christopher Oelschläger · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a></footer>
+
+</main>
+
+<script>
+  // ---------- Lambda-Tester ----------
+  var lamIn = document.getElementById('lamIn'), lamOut = document.getElementById('lamOut');
+  document.getElementById('lamRun').addEventListener('click', function () {
+    var z = Number(lamIn.value) || 0;
+    lamOut.textContent = 'verdoppeln(' + z + ')  →  ' + (z * 2);
+  });
+  lamOut.textContent = 'verdoppeln(5)  →  10';
+
+  // ---------- sorted-Demo ----------
+  var woerter = ["Banane", "Kiwi", "Ananas", "Feige"];
+  var srtWords = document.getElementById('srtWords'), srtKey = document.getElementById('srtKey');
+  function showSort(mode) {
+    document.querySelectorAll('#srtTabs .srt-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.m === mode); });
+    var arr = woerter.slice();
+    if (mode === 'alpha') {
+      arr.sort();
+      srtKey.innerHTML = 'sorted(woerter)';
+    } else {
+      arr.sort(function (a, b) { return a.length - b.length; });
+      srtKey.innerHTML = 'sorted(woerter, key=lambda wort: len(wort))';
+    }
+    srtWords.innerHTML = arr.map(function (w) {
+      var suffix = (mode === 'len') ? ' <span style="color:#6F93A8;font-weight:400">(' + w.length + ')</span>' : '';
+      return '<span class="srt-word">' + w + suffix + '</span>';
+    }).join('');
+  }
+  document.querySelectorAll('#srtTabs .srt-tab').forEach(function (t) {
+    t.addEventListener('click', function () { showSort(t.dataset.m); });
+  });
+  showSort('alpha');
+
+  // ---------- Quiz ----------
+  document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
+    var correct = quiz.dataset.correct === 'true';
+    var buttons = quiz.querySelectorAll('.quiz-btn');
+    var wrong = quiz.querySelector('.quiz-feedback-wrong');
+    var right = quiz.querySelector('.quiz-feedback-right');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.dataset.answer === 'true';
+        buttons.forEach(function (bb){ bb.classList.remove('correct','incorrect'); });
+        wrong.classList.remove('visible'); right.classList.remove('visible');
+        if (chosen === correct) { btn.classList.add('correct'); right.classList.add('visible');
+          buttons.forEach(function (bb){ bb.disabled = true; }); }
+        else { btn.classList.add('incorrect'); wrong.classList.add('visible'); }
+      });
+    });
+  });
+
+  // ---------- Glossar ----------
+  var glossarData = {
+    "Lambda": "Eine anonyme (namenlose) Kurzfunktion der Form 'lambda parameter: ausdruck'. Der Ausdruck wird automatisch zurückgegeben. Gut für kurze Einzeiler, z. B. als key bei sorted()."
+  };
+  var overlay = null;
+  function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
+    o.innerHTML='<div class="glossar-popup"><p class="glossar-popup-term"></p><p class="glossar-popup-text"></p><button class="glossar-popup-close">Schließen</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    o.querySelector('.glossar-popup-close').addEventListener('click', close);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+    return o; }
+  function open(t,x){ if(!overlay) overlay=buildPopup();
+    overlay.querySelector('.glossar-popup-term').textContent=t;
+    overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
+  function close(){ if(overlay) overlay.classList.remove('visible'); }
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+  });
+</script>
+
+</body>
+</html>
