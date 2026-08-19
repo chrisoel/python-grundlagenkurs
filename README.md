@@ -14,8 +14,7 @@ Repository herunterladen (*Code* → *Download ZIP*) und **`index.html`** im Bro
 öffnen. Das ist das Inhaltsverzeichnis; am Ende jeder Lektion geht es mit „Weiter"
 zur nächsten. Auf GitHub selbst wird HTML nur als Quelltext angezeigt.
 
-Zum Mitprogrammieren reicht Python 3 — der Kurs kommt mit der Standardbibliothek
-aus.
+Zum Mitprogrammieren reicht Python 3.
 
 ## Inhalt
 
