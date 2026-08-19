@@ -6,8 +6,7 @@ zwölf Kapiteln, mit vertonten Hörbeiträgen, Selbsttests und Beispielprojekten
 Keine Vorkenntnisse nötig.
 
 Entstanden als kostenfreie Arbeit für die **Teutloff Technische Akademie gGmbH**.
-Hier liegen die allgemeinen Python-Kapitel — alles, was ohne den Kursbetrieb der
-Akademie für sich steht.
+Hier liegen die allgemeinen Python-Kapitel.
 
 ## Loslegen
 
@@ -22,18 +21,18 @@ aus. Die Beispielprojekte liegen als `.py` und als Jupyter-Notebook vor.
 
 | Kapitel | Thema |
 | --- | --- |
-| 00 | Basiswissen: Zahlensysteme, Von-Neumann-Architektur, Programmiersprachen |
-| 01 | Lernumgebung, wie Python im Hintergrund arbeitet |
-| 02 | Ausgabe, Variablen, Datentypen, Operatoren, Eingabe, Casting |
-| 03 | Verzweigungen, Datenstrukturen und Schleifen |
-| 04 | Funktionen |
-| 05 | Arbeiten mit Strings, reguläre Ausdrücke |
-| 06 | Fehlerbehandlung |
-| 07 | Module, Pakete, virtuelle Umgebungen |
-| 08 | Dateien, JSON/CSV, Logging, Nebenläufigkeit |
-| 09 | Datenstrukturen in der Praxis, Comprehensions, Generatoren |
-| 10 | Objektorientierung, Vererbung |
-| 11 | Sauberer Code, Typannotationen, vom Skript zum Projekt |
+| [00](elearning/kapitel-00/) | Basiswissen: Zahlensysteme, Von-Neumann-Architektur, Programmiersprachen |
+| [01](elearning/kapitel-01/) | Lernumgebung, wie Python im Hintergrund arbeitet |
+| [02](elearning/kapitel-02/) | Ausgabe, Variablen, Datentypen, Operatoren, Eingabe, Casting |
+| [03](elearning/kapitel-03/) | Verzweigungen, Datenstrukturen und Schleifen |
+| [04](elearning/kapitel-04/) | Funktionen |
+| [05](elearning/kapitel-05/) | Arbeiten mit Strings, reguläre Ausdrücke |
+| [06](elearning/kapitel-06/) | Fehlerbehandlung |
+| [07](elearning/kapitel-07/) | Module, Pakete, virtuelle Umgebungen |
+| [08](elearning/kapitel-08/) | Dateien, JSON/CSV, Logging, Nebenläufigkeit |
+| [09](elearning/kapitel-09/) | Datenstrukturen in der Praxis, Comprehensions, Generatoren |
+| [10](elearning/kapitel-10/) | Objektorientierung, Vererbung |
+| [11](elearning/kapitel-11/) | Sauberer Code, Typannotationen, vom Skript zum Projekt |
 
 Nicht enthalten ist, was zur betreuten Fassung an der Akademie gehört:
 Übungsaufgaben, benotete Tests, Kursforum und alles rund um die Prüfung.
