@@ -10,9 +10,14 @@ Hier liegen die allgemeinen Python-Kapitel.
 
 ## Loslegen
 
-Repository herunterladen (*Code* → *Download ZIP*) und **`index.html`** im Browser
-öffnen. Das ist das Inhaltsverzeichnis; am Ende jeder Lektion geht es mit „Weiter"
-zur nächsten. Auf GitHub selbst wird HTML nur als Quelltext angezeigt.
+**[→ Kurs direkt im Browser öffnen](https://chrisoel.github.io/python-grundlagenkurs/)**
+
+Kein Download nötig. Die Startseite ist das Inhaltsverzeichnis; am Ende jeder
+Lektion geht es mit „Weiter" zur nächsten.
+
+Zum Offline-Lesen das Repository herunterladen (*Code* → *Download ZIP*) und
+**`index.html`** im Browser öffnen. Innerhalb von GitHub selbst wird HTML nur als
+Quelltext angezeigt — dafür ist der Link oben da.
 
 Zum Mitprogrammieren reicht Python 3.
 
