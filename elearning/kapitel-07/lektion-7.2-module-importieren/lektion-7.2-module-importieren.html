@@ -207,7 +207,8 @@
       <li>den Unterschied zwischen <code class="inline">import modul</code> und <code class="inline">from modul import name</code> sicher anwenden,</li>
       <li>mit <span class="glossar" data-term="Alias">as</span> einen Alias-Namen vergeben,</li>
       <li>nachvollziehen, wie jede Importform den <span class="glossar" data-term="Namensraum">Namensraum</span> verändert,</li>
-      <li>begründen, warum man <code class="inline">from modul import *</code> meidet.</li>
+      <li>begründen, warum man <code class="inline">from modul import *</code> meidet,</li>
+      <li>mit <span class="glossar" data-term="Lazy Import">lazy import</span> (ab Python 3.15) ein Modul erst dann laden lassen, wenn du es wirklich benutzt.</li>
     </ul>
   </section>
 
@@ -308,9 +309,58 @@
     <strong>Faustregel:</strong> Alles, was nur beim <em>direkten</em> Ausführen passieren soll (dein „Hauptprogramm“, Tests, Beispielaufrufe), gehört unter <code class="inline">if __name__ == "__main__":</code>. Deine Funktionen stehen darüber, damit sie sich importieren lassen (später gilt dasselbe für Klassen, Kapitel 10). Diesen Wächter triffst du später öfter wieder, etwa bei Prozessen (Kapitel 8) und im Projektkapitel (Kapitel 11).
   </div>
 
+  <h2>7. Erst laden, wenn gebraucht: <code class="inline">lazy import</code></h2>
+  <p>Du hast eben gesehen: Ein <code class="inline">import</code> führt das ganze Modul sofort aus. Bei <code class="inline">math</code> merkst du davon nichts. Große Module brauchen dafür aber spürbar Zeit, und die zahlst du bei jedem Programmstart, auch wenn du das Modul in diesem Lauf gar nicht anfasst. Das ist, als würdest du morgens jeden Werkzeugkasten aus dem Lager an die Werkbank schleppen, obwohl du heute nur den Schraubendreher brauchst.</p>
+  <p>Seit <strong>Python 3.15</strong> gibt es dafür den <span class="glossar" data-term="Lazy Import">Lazy Import</span> (englisch <em>lazy</em> = faul, träge). Du schreibst das Wort <code class="inline">lazy</code> vor die Import-Zeile. Python merkt sich dann nur den Namen vor und holt den Kasten erst in dem Moment, in dem du zum ersten Mal hineingreifst:</p>
+
+  <div class="code"><span class="c"># datei: werkzeug.py</span>
+<span class="b">print</span>(<span class="s">"werkzeug wird geladen ..."</span>)
+
+<span class="k">def</span> <span class="b">hallo</span>():
+    <span class="k">return</span> <span class="s">"Hallo aus werkzeug"</span></div>
+
+  <div class="code"><span class="c"># datei: start.py</span>
+<span class="k">lazy import</span> werkzeug
+
+<span class="b">print</span>(<span class="s">"Programm startet"</span>)
+<span class="b">print</span>(werkzeug.hallo())   <span class="c"># erst HIER wird werkzeug geladen</span></div>
+
+  <p>Die Ausgabe von <code class="inline">start.py</code> zeigt die Reihenfolge:</p>
+  <div class="code">Programm startet
+werkzeug wird geladen ...
+Hallo aus werkzeug</div>
+  <p>Mit einem normalen <code class="inline">import werkzeug</code> stünde „werkzeug wird geladen ...“ in der ersten Zeile. Mit <code class="inline">lazy</code> läuft das Modul erst bei <code class="inline">werkzeug.hallo()</code>. Greifst du nie darauf zu, wird es gar nicht geladen.</p>
+
+  <p>Die Abkürzung mit <code class="inline">from</code> und der Alias mit <code class="inline">as</code> funktionieren genauso:</p>
+  <div class="code"><span class="k">lazy from</span> json <span class="k">import</span> dumps
+<span class="k">lazy import</span> statistics <span class="k">as</span> st
+
+<span class="b">print</span>(dumps({<span class="s">"a"</span>: <span class="n">1</span>}))        <span class="c"># json wird hier geladen</span>
+<span class="b">print</span>(st.mean([<span class="n">2</span>, <span class="n">4</span>, <span class="n">6</span>]))    <span class="c"># statistics wird hier geladen</span></div>
+
+  <div class="note">
+    <strong>Versionshinweis:</strong> <code class="inline">lazy import</code> gibt es erst ab Python 3.15. Ältere Versionen kennen das Wort an dieser Stelle nicht und brechen mit <code class="inline">SyntaxError: invalid syntax</code> ab. Welche Version bei dir läuft, zeigt <code class="inline">python --version</code> im Terminal.
+  </div>
+
+  <div class="pitfall">
+    <strong>Das musst du bei <code class="inline">lazy</code> beachten:</strong>
+    <ul>
+      <li><strong>Fehler kommen später:</strong> Vertippst du dich im Modulnamen, meldet ein normaler Import das sofort in der Import-Zeile. Ein Lazy Import meldet den <code class="inline">ModuleNotFoundError</code> erst an der Stelle, an der du den Namen zum ersten Mal benutzt.</li>
+      <li><strong>Nur ganz außen in der Datei:</strong> <code class="inline">lazy import</code> steht auf oberster Ebene, also nicht eingerückt. In einer Funktion, in einer Klasse oder in einem <code class="inline">try</code>-Block ist es ein <code class="inline">SyntaxError</code>.</li>
+      <li><strong>Kein Stern:</strong> <code class="inline">lazy from modul import *</code> ist verboten.</li>
+      <li><strong>Verschobene Nebenwirkungen:</strong> Gibt ein Modul beim Laden etwas aus oder legt es etwas an, passiert auch das erst beim ersten Zugriff.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <strong>Faustregel:</strong> Der normale <code class="inline">import</code> bleibt dein Standard. <code class="inline">lazy</code> lohnt sich bei schweren Modulen, die dein Programm nur in manchen Läufen braucht, zum Beispiel bei einem Kommandozeilen-Tool mit mehreren Befehlen (Lektion 7.7), von denen jeder andere Module nutzt. Die Import-Zeilen bleiben dabei gesammelt am Dateianfang.
+  </div>
+
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
   <section class="quellen">
     <p>&#128214; <a href="https://docs.python.org/3/tutorial/modules.html#more-on-modules" target="_blank" rel="noopener">Python-Dokumentation: More on Modules</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/reference/simple_stmts.html#lazy-imports" target="_blank" rel="noopener">Python-Dokumentation: Lazy imports</a></p>
+    <p>&#128214; <a href="https://peps.python.org/pep-0810/" target="_blank" rel="noopener">PEP 810: Explicit lazy imports</a></p>
     <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/20_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 20.1 „Einbinden globaler Module“</a></p>
   </section>
 
@@ -359,6 +409,20 @@
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
       <div class="quiz-feedback quiz-feedback-wrong">Beim direkten Start ist <code>__name__</code> gleich <code>"__main__"</code>, beim Import trägt es den Modulnamen. Die richtige Antwort ist „Wahr“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Nach <code>lazy import werkzeug</code> wird der Code von <code>werkzeug.py</code> sofort in dieser Zeile ausgeführt.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Lazy Import merkt den Namen nur vor. Geladen und ausgeführt wird das Modul erst beim ersten Zugriff. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Geladen wird erst beim ersten Zugriff.</div>
+    </div>
+
+    <div class="tf-quiz" data-correct="false">
+      <p class="quiz-question">Ein Tippfehler im Modulnamen fällt bei <code>lazy import</code> schon in der Import-Zeile auf.</p>
+      <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
+      <div class="quiz-feedback quiz-feedback-wrong">Der <code>ModuleNotFoundError</code> erscheint erst dort, wo der Name zum ersten Mal benutzt wird. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-right">Richtig. Der Fehler kommt erst bei der ersten Benutzung.</div>
     </div>
   </div>
 
@@ -439,7 +503,8 @@
   // ---------- Glossar ----------
   var glossarData = {
     "Alias": "Ein mit dem Schlüsselwort 'as' vergebener Ersatzname für ein Modul oder einen importierten Namen, z. B. 'import math as m'. Der Originalname gilt danach nicht mehr.",
-    "Namensraum": "Die Menge der Namen (Variablen, Funktionen, Module), die Python an einer Stelle im Programm kennt. Die Importform bestimmt, welche Namen hinzukommen."
+    "Namensraum": "Die Menge der Namen (Variablen, Funktionen, Module), die Python an einer Stelle im Programm kennt. Die Importform bestimmt, welche Namen hinzukommen.",
+    "Lazy Import": "Ein Import mit dem vorangestellten Wort 'lazy' (ab Python 3.15), z. B. 'lazy import json'. Python merkt den Namen nur vor und lädt das Modul erst beim ersten Zugriff."
   };
   var overlay = null;
   function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';
