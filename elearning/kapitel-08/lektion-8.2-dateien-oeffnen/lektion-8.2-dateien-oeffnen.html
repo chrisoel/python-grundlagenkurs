@@ -267,9 +267,9 @@
   </div>
 
   <h2>3. Die Sprache der Zeichen: Encoding</h2>
-  <p>Computer verstehen nur Nullen und Einsen. Das <span class="glossar" data-term="encoding">Encoding</span> ist die Übersetzungstabelle, die festlegt, welche Byte-Folge ein „ä“ oder „€“ ergibt. Gibst du nichts an, verwendet Python eine voreingestellte, je nach Betriebssystem unterschiedliche Kodierung, und das geht bei Umlauten schnell schief.</p>
+  <p>Computer verstehen nur Nullen und Einsen. Das <span class="glossar" data-term="encoding">Encoding</span> ist die Übersetzungstabelle, die festlegt, welche Byte-Folge ein „ä“ oder „€“ ergibt. Gibst du nichts an, hängt das Ergebnis von der Python-Version ab: Bis Python 3.14 richtet sich die Kodierung nach dem Betriebssystem, und das geht bei Umlauten schnell schief. Seit Python 3.15 ist UTF-8 überall der Standard.</p>
   <div class="note">
-    <strong>Profi-Tipp:</strong> Schreib bei Textdateien immer <code class="inline">encoding="utf-8"</code>. Das ist der weltweite Standard und sorgt dafür, dass dein Programm auf jedem Computer dieselben Zeichen anzeigt.
+    <strong>Profi-Tipp:</strong> Schreib bei Textdateien immer <code class="inline">encoding="utf-8"</code>. Das ist der weltweite Standard und sorgt dafür, dass dein Programm auf jedem Computer dieselben Zeichen anzeigt. Das gilt auch mit Python 3.15, denn du weißt nie, ob dein Programm irgendwo mit einer älteren Version läuft.
   </div>
   <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/io.html#text-encoding" target="_blank" rel="noopener">Python-Doku: Text Encoding (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/06_004.html" target="_blank" rel="noopener">OpenBook Kap. 6.4 „Das Dateiobjekt erzeugen“ (dt.)</a></p>
 

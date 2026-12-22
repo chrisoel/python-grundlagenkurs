@@ -271,6 +271,16 @@
     <strong>Generatoren für Riesenmengen:</strong> Eine List Comprehension baut die ganze Liste sofort im Arbeitsspeicher auf. Bei Millionen Werten kann das den RAM sprengen. Mit runden Klammern <code class="inline">( )</code> entsteht ein <em>Generator</em>, der Werte erst „auf Abruf“ berechnet, sparsam wie die for-Schleife über Dateien (aus 8.3).
   </div>
 
+  <div class="note">
+    <strong>Neu ab Python 3.15 (Entpacken mit Stern):</strong> Liegen Listen in einer Liste, machst du daraus mit einem <code class="inline">*</code> eine einzige flache Liste. Der Stern packt jede innere Liste aus. Für Dictionaries geht dasselbe mit <code class="inline">**</code>. Ältere Versionen melden hier einen <code class="inline">SyntaxError</code>, dort hilft die zweite Schreibweise mit zwei <code class="inline">for</code>.
+  </div>
+  <div class="code">gruppen = [[<span class="s">"Mia"</span>, <span class="s">"Ben"</span>], [<span class="s">"Anna"</span>], [<span class="s">"Tom"</span>, <span class="s">"Lea"</span>]]
+
+alle = [*gruppe <span class="k">for</span> gruppe <span class="k">in</span> gruppen]                     <span class="c"># ab Python 3.15</span>
+alle = [name <span class="k">for</span> gruppe <span class="k">in</span> gruppen <span class="k">for</span> name <span class="k">in</span> gruppe]   <span class="c"># jede Version</span>
+<span class="b">print</span>(alle)
+<span class="c"># ['Mia', 'Ben', 'Anna', 'Tom', 'Lea']</span></div>
+
   <h2>3. Wann ist weniger mehr?</h2>
   <p>Comprehensions sind kein Allheilmittel. Greif zur normalen Schleife, wenn:</p>
   <ul>

@@ -357,6 +357,13 @@ person[<span class="s">"stadt"</span>] = <span class="s">"Berlin"</span>  <span 
     <strong>Vorausblick:</strong> <code class="inline">items()</code> ist perfekt, um in einer Schleife alle Paare durchzugehen, das lernst du bei den for-Schleifen (3.3.1). Weitere Methoden: <code class="inline">update()</code> verschmilzt zwei Dictionaries, <code class="inline">pop("key")</code> löscht einen Eintrag und gibt den Wert zurück, <code class="inline">clear()</code> leert das ganze Dictionary.
   </div>
 
+  <div class="note">
+    <strong>Neu ab Python 3.15 (frozendict):</strong> Soll sich ein Dictionary nach dem Erstellen nicht mehr ändern lassen, nimm ein <code class="inline">frozendict</code>. Lesen funktioniert wie gewohnt, jeder Änderungsversuch löst einen <code class="inline">TypeError</code> aus. Das passt zum Beispiel für feste Einstellungen. In älteren Versionen gibt es den Namen nicht, dort erscheint ein <code class="inline">NameError</code>.
+  </div>
+  <div class="code">einstellungen = <span class="b">frozendict</span>(sprache=<span class="s">"de"</span>, version=<span class="n">2</span>)
+<span class="b">print</span>(einstellungen[<span class="s">"sprache"</span>])   <span class="c"># de</span>
+einstellungen[<span class="s">"version"</span>] = <span class="n">3</span>       <span class="c"># TypeError: nicht veränderbar</span></div>
+
   <h2>5. Warum Dictionaries unverzichtbar sind</h2>
   <p>Würdest du Adressdaten in einer Liste ablegen (<code class="inline">["Mia", "12345", "Berlin"]</code>), müsstest du dir merken: „Index 0 ist der Name, Index 1 das Telefon …“. Bei einem Dictionary ist <code class="inline">kontakt["telefon"]</code> selbsterklärend. Dictionaries lassen sich beliebig verschachteln und bilden so komplexe Strukturen ab, ideal für Web-Schnittstellen und Datenbanken.</p>
 

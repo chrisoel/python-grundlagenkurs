@@ -266,6 +266,9 @@ muster = re.compile(<span class="s">r"\d+"</span>)
 (5, 8)
 ['3', '12']</span></div>
   <p><code class="inline">match</code> prüft nur den String-Anfang (darum None), <code class="inline">search</code> findet den ersten Treffer irgendwo, <code class="inline">findall</code> alle. Und <code class="inline">re.compile</code> gibt einem Muster einen Namen und macht es wiederverwendbar: guter Stil, sobald ein Muster mehrfach läuft (schneller wird es dadurch kaum, Python merkt sich zuletzt benutzte Muster ohnehin).</p>
+  <div class="note">
+    <strong>Neu ab Python 3.15:</strong> Weil <code class="inline">match</code> so oft mit <code class="inline">search</code> verwechselt wird, gibt es dieselbe Funktion jetzt auch unter dem klareren Namen <code class="inline">re.prefixmatch()</code> (englisch <em>prefix</em> = Anfangsstück). <code class="inline">re.match()</code> funktioniert weiter und bleibt die richtige Wahl, wenn dein Code auch mit älteren Versionen laufen soll.
+  </div>
   <div class="pitfall">
     <strong>Die klassischste re-Falle:</strong> Findet <code class="inline">search</code> oder <code class="inline">match</code> nichts, kommt <code class="inline">None</code> zurück, und <code class="inline">None.group()</code> stürzt mit einem <code class="inline">AttributeError</code> ab. Prüfe das Ergebnis deshalb immer zuerst: <code class="inline">treffer = re.search(...)</code>, dann <code class="inline">if treffer:</code> und erst darin <code class="inline">treffer.group()</code>.
   </div>

@@ -330,7 +330,7 @@ threads = [threading.Thread(target=erhoehe) <span class="k">for</span> _ <span c
   </ul>
 
   <div class="callout">
-    <strong>Ausblick:</strong> Der GIL ist übrigens kein Naturgesetz: Seit Python 3.13 gibt es einen experimentellen „free-threaded“ Modus ohne GIL (PEP 703). Bis der Alltag ist, gilt die Faustregel dieser Lektion, und wer tiefer will, schaut sich asyncio an, den dritten Weg für sehr viele gleichzeitige Warte-Aufgaben.
+    <strong>Ausblick:</strong> Der GIL ist übrigens kein Naturgesetz: Seit Python 3.13 gibt es einen „free-threaded“ Modus ohne GIL (PEP 703). Er war zunächst experimentell und wird seit Python 3.14 offiziell unterstützt, ist aber weiterhin optional: Das normale Python läuft mit GIL. Solange das so ist, gilt die Faustregel dieser Lektion, und wer tiefer will, schaut sich asyncio an, den dritten Weg für sehr viele gleichzeitige Warte-Aufgaben.
   </div>
 
   <div class="note">
