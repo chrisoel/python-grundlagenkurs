@@ -315,7 +315,7 @@ mein_hund = <span class="b">Hund</span>(<span class="s">"Bello"</span>, <span cl
 │ vorstellen()       │   <span class="c">&larr; Methoden: jedes def der Klasse</span>
 └────────────────────┘</div>
 
-  <p>Zwei Regeln machen die Skizze zu „echtem" UML: Methoden-Parameter kommen in die Klammern, aber <code class="inline">self</code> lässt man weg, es ist eine Python-Besonderheit, die andere Sprachen gar nicht kennen. Und ein Diagramm ist eine Landkarte, kein Inventar: Zeichne nur, was für die aktuelle Frage wichtig ist. Wie Vererbung gezeichnet wird, siehst du in 10.5, Beziehungen zwischen Klassen in 10.10.</p>
+  <p>Zwei Regeln machen die Skizze zu „echtem" UML: Methoden-Parameter kommen in die Klammern, aber <code class="inline">self</code> lässt man weg, denn viele andere Sprachen übergeben das Objekt unsichtbar (dort oft als <code class="inline">this</code>). Und ein Diagramm ist eine Landkarte, kein Inventar: Zeichne nur, was für die aktuelle Frage wichtig ist. Wie Vererbung gezeichnet wird, siehst du in 10.5, Beziehungen zwischen Klassen in 10.10.</p>
 
   <div class="pitfall">
     <strong>Typische Fehler und Missverständnisse:</strong>
@@ -382,7 +382,7 @@ mein_hund = <span class="b">Hund</span>(<span class="s">"Bello"</span>, <span cl
     <div class="tf-quiz" data-correct="false">
       <p class="quiz-question">(Zusatz) Im UML-Klassendiagramm wird <code>self</code> als erster Parameter jeder Methode mitgezeichnet.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
-      <div class="quiz-feedback quiz-feedback-wrong"><code>self</code> ist eine Python-Besonderheit und wird in UML weggelassen: <code>vorstellen()</code> statt <code>vorstellen(self)</code>. Die richtige Antwort ist „Falsch".</div>
+      <div class="quiz-feedback quiz-feedback-wrong"><code>self</code> wird in UML weggelassen, weil viele Sprachen das Objekt unsichtbar übergeben: <code>vorstellen()</code> statt <code>vorstellen(self)</code>. Die richtige Antwort ist „Falsch".</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig. self bleibt im Code, nicht im Diagramm.</div>
     </div>
   </div>

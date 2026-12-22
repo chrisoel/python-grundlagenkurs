@@ -227,7 +227,7 @@ Version: 1.0
 <span class="b">print</span>(<span class="s">"Skript startet..."</span>)</div>
   <p>Technisch gesehen ist ein solcher <code class="inline">"""..."""</code>-Block übrigens kein Kommentar, sondern ein String. Steht er wie hier an Docstring-Position (als erste Anweisung), speichert Python ihn sogar als Dokumentation; an jeder anderen Stelle wird er ausgewertet und gleich wieder verworfen. Echte Kommentare gibt es in Python nur mit <code class="inline">#</code>.</p>
   <div class="callout">
-    <strong>Vorausblick:</strong> Docstrings begegnen dir später noch genauer: für Funktionen in Kapitel 4 (Lektion 4.8 „Dokumentation von Funktionen"), für Klassen und Methoden in Kapitel 10 (Objektorientierung) und für ganze Module in Kapitel 7. Merke dir hier nur: Ein Docstring ganz am Anfang ist die saubere Art, zu dokumentieren, was ein Stück Code tut.
+    <strong>Vorausblick:</strong> Docstrings begegnen dir später noch genauer: für Funktionen in Kapitel 4 (Lektion 4.8 „Dokumentation von Funktionen") und noch einmal in Lektion 11.1 zum lesbaren Code. Für Klassen, Methoden und ganze Module funktionieren sie genauso. Merke dir hier nur: Ein Docstring ganz am Anfang ist die saubere Art, zu dokumentieren, was ein Stück Code tut.
   </div>
 
   <h2>Die Kunst des guten Kommentierens</h2>
@@ -291,7 +291,7 @@ time.<span class="b">sleep</span>(<span class="n">2</span>)</div>
 <span class="c"># print("Schritt 3")</span>
 <span class="b">print</span>(<span class="s">"Nur diese Zeile läuft"</span>)</div>
   <div class="note">
-    <strong>Tipp:</strong> Du musst die <code class="inline">#</code> nicht einzeln tippen. In VS Code und den meisten Editoren markierst du alle gewünschten Zeilen und drückst <code class="inline">Strg</code> + <code class="inline">/</code> (unter macOS <code class="inline">Cmd</code> + <code class="inline">/</code>). Das setzt oder entfernt die <code class="inline">#</code> für alle markierten Zeilen gleichzeitig. Ein eigenes mehrzeiliges Kommentarzeichen wie in manch anderer Sprache gibt es in Python nicht.
+    <strong>Tipp:</strong> Du musst die <code class="inline">#</code> nicht einzeln tippen. In VS Code und den meisten Editoren markierst du alle gewünschten Zeilen und drückst <code class="inline">Strg</code> + <code class="inline">#</code> (deutsche Tastatur unter Windows, auf US-Tastaturen <code class="inline">Strg</code> + <code class="inline">/</code>). Unter macOS ist es <code class="inline">Cmd</code> + <code class="inline">/</code>, auf der deutschen Tastatur also <code class="inline">Cmd</code> + <code class="inline">Umschalt</code> + <code class="inline">7</code>. Klappt es bei dir nicht, zeigt dir VS Code das Kürzel im Menü „Bearbeiten“ beim Eintrag für den Zeilenkommentar. Das setzt oder entfernt die <code class="inline">#</code> für alle markierten Zeilen gleichzeitig. Ein eigenes mehrzeiliges Kommentarzeichen wie in manch anderer Sprache gibt es in Python nicht.
   </div>
   <p>Zum gedanklichen Ordnen sind Kommentare ebenfalls praktisch:</p>
   <div class="code"><span class="c"># Schritt 1: Namen festlegen</span>

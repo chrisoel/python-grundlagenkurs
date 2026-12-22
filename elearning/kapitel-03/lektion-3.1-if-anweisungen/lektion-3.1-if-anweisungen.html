@@ -227,7 +227,7 @@
   <div class="indent-demo"><span class="k">if</span> temperatur &gt; <span class="n">30</span>:
 <span class="ind">    <span class="b">print</span>(<span class="s">"Es ist sehr warm"</span>)   <span class="tag"># eingerückt → gehört zum if</span></span>
 <span class="b">print</span>(<span class="s">"Programm beendet"</span>)        <span class="tag"># nicht eingerückt → läuft immer</span></div>
-  <p>Alles Eingerückte gehört zum Block. Sobald du wieder linksbündig schreibst, ist der Block beendet. Ein Fehler hier führt zu einem <code class="inline">IndentationError</code>.</p>
+  <p>Alles Eingerückte gehört zum Block. Sobald du wieder linksbündig schreibst, ist der Block beendet. Fehlt die Einrückung ganz, meldet Python einen <code class="inline">IndentationError</code>. Tückischer: Ist eine Zeile nur falsch eingerückt, läuft das Programm oft ohne Meldung, tut aber etwas anderes als gedacht.</p>
 
   <h2>Die drei Bausteine</h2>
   <h3>1. Einfaches <code class="inline">if</code></h3>
@@ -309,7 +309,7 @@ hat_ausweis = <span class="k">True</span>
 <span class="c"># Nachher: eine Bedingung mit and</span>
 <span class="k">if</span> alter &gt;= <span class="n">18</span> <span class="k">and</span> hat_ausweis:
     <span class="b">print</span>(<span class="s">"Zugang erlaubt!"</span>)</div>
-  <p>Beide Varianten tun dasselbe, die zweite ist aber kürzer und flacher. Das geht immer dann, wenn das innere <code class="inline">if</code> keinen eigenen <code class="inline">else</code>-Zweig hat.</p>
+  <p>Beide Varianten tun dasselbe, die zweite ist aber kürzer und flacher. Das geht immer dann, wenn keines der beiden <code class="inline">if</code> einen <code class="inline">else</code>- oder <code class="inline">elif</code>-Zweig hat und im äußeren Block nichts außer dem inneren <code class="inline">if</code> steht.</p>
 
   <h3>elif statt verschachteltem else mit if</h3>
   <p>Steckt im <code class="inline">else</code> direkt das nächste <code class="inline">if</code>, ist <code class="inline">elif</code> die klarere Form:</p>
@@ -501,7 +501,7 @@ hat_ausweis = <span class="k">True</span>
 
   // ---------- Glossar ----------
   var glossarData = {
-    "Einrückung": "In Python das Mittel, um zusammengehörige Code-Blöcke zu kennzeichnen (statt geschweifter Klammern). Üblich sind 4 Leerzeichen. Falsche Einrückung führt zu einem IndentationError."
+    "Einrückung": "In Python das Mittel, um zusammengehörige Code-Blöcke zu kennzeichnen (statt geschweifter Klammern). Üblich sind 4 Leerzeichen. Fehlt die Einrückung, meldet Python einen IndentationError."
   };
   var overlay = null;
   function buildPopup(){ var o=document.createElement('div'); o.className='glossar-popup-overlay';

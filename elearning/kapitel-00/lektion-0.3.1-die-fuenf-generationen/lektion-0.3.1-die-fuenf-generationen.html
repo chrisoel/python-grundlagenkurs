@@ -294,7 +294,7 @@
       d:"Der direkte Code aus Nullen und Einsen. Weil lange 0/1-Ketten unübersichtlich sind, schreibt man ihn oft in einer Kurzschrift auf, dem Hexadezimalsystem: Jedes Zeichenpaar wie B8 steht dabei für acht Nullen und Einsen. Extrem hardwarenah und ohne jede Übersetzung direkt ausführbar, für Menschen aber kaum lesbar und fehleranfällig. Hier: 4 in ein Register laden und 1 addieren.",
       code:'<span class="c"># Maschinencode (hex): lade 4, addiere 1</span>\nB8 04 00 00 00\n83 C0 01' },
     { gl:"2GL", nm:"Assemblersprachen",
-      d:"Nutzen einfache Text-Kürzel (Mnemonics) statt 0/1, etwa ADD zum Addieren oder MOV zum Verschieben. Weiterhin sehr hardwarenah; heute oft für Mikrocontroller und zeitkritische Echtzeitsysteme.",
+      d:"Nutzen einfache Text-Kürzel (Mnemonics) statt 0/1, etwa ADD zum Addieren oder MOV (von „move“) zum Laden und Kopieren von Werten. Weiterhin sehr hardwarenah; heute oft für Mikrocontroller und zeitkritische Echtzeitsysteme.",
       code:'<span class="c">; lade 4, addiere 1 (Ergebnis in EAX)</span>\nMOV EAX, <span class="n">4</span>\nADD EAX, <span class="n">1</span>' },
     { gl:"3GL", nm:"Höhere Sprachen",
       d:"Sprachen wie C, Java oder Python. Sie abstrahieren die Hardware weitgehend, sind gut lesbar und nutzen verständliche Anweisungen, Variablen und Operatoren.",

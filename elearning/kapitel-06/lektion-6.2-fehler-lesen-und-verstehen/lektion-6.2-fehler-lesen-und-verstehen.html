@@ -246,6 +246,7 @@
       <tr><td>TypeError</td><td>Datentypen passen nicht zusammen, z. B. Text + Zahl (vgl. 2.6).</td></tr>
       <tr><td>ValueError</td><td>Der Typ passt, aber der Wert nicht, z. B. <code class="inline">int("abc")</code> (vgl. 2.7).</td></tr>
       <tr><td>IndexError</td><td>Du greifst auf eine Position zu, die es nicht gibt (vgl. 5.1).</td></tr>
+      <tr><td>KeyError</td><td>Diesen Schlüssel gibt es im Dictionary nicht (vgl. 3.2.4).</td></tr>
       <tr><td>ZeroDivisionError</td><td>Mathematisch unmöglich: Division durch 0.</td></tr>
     </tbody>
   </table>
@@ -265,13 +266,13 @@
   </div>
 
   <div class="callout">
-    <strong>Ausblick, Fehler gezielt aufspüren:</strong> Im professionellen Umfeld wartet man nicht, bis ein Fehler zufällig zur Laufzeit auftritt, man sucht ihn aktiv mit systematischen Tests. Das ist ein fortgeschrittenes Thema und wird in diesem Einsteigerkurs bewusst nicht weiter behandelt.
+    <strong>Ausblick, Fehler gezielt aufspüren:</strong> Im professionellen Umfeld wartet man nicht, bis ein Fehler zufällig zur Laufzeit auftritt, man sucht ihn aktiv mit systematischen Tests. Das ist ein fortgeschrittenes Thema; einen ersten Einblick bekommst du in der Zusatzlektion 11.5.
   </div>
 
   <div class="pitfall">
     <strong>Typische Missverständnisse:</strong>
     <ul>
-      <li><strong>„Der Fehler ist genau, wo die Markierung ist“:</strong> Nicht immer. Die Markierung zeigt, wo Python endgültig gestolpert ist. Eine vergessene Klammer in Zeile 5 fällt oft erst in Zeile 6 auf.</li>
+      <li><strong>„Der Fehler ist genau, wo die Markierung ist“:</strong> Nicht immer. Die Markierung zeigt, wo Python endgültig gestolpert ist. Im Beispiel oben knallt es in Zeile 2, die Ursache (<code class="inline">"18"</code> als String) steht aber in Zeile 1.</li>
       <li><strong>Traceback als „technischer Lärm“:</strong> 90 % davon sind wichtige Informationen für dich, nicht ignorieren.</li>
       <li><strong>Blind raten:</strong> Nimm dir 30 Sekunden zum Lesen, statt wild Code zu ändern. Das spart oft Stunden.</li>
       <li><strong>Angst vor Fehlern:</strong> Selbst Profis produzieren täglich hunderte Fehlermeldungen. Sie gehören zum Entwickeln dazu.</li>

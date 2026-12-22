@@ -281,7 +281,7 @@ zahl = <span class="b">int</span>(eingabe)  <span class="c"># Jetzt eine echte Z
   <div class="pitfall">
     <strong>Typische Fehlerquellen:</strong>
     <ul>
-      <li><strong>Ungültiger Zahlen-String (ValueError):</strong> <code class="inline">int("Hallo")</code> scheitert, daraus lässt sich keine Zahl machen.</li>
+      <li><strong>Ungültiger Zahlen-String (ValueError):</strong> <code class="inline">int("Hallo")</code> scheitert, daraus lässt sich keine Zahl machen. Auch <code class="inline">float("21,5")</code> scheitert, denn Python erwartet den Punkt: <code class="inline">"21.5"</code> (Abhilfe siehe 2.6).</li>
       <li><strong>Zahl und String verwechselt:</strong> <code class="inline">"5"</code> (Text) und <code class="inline">5</code> (Zahl) sind verschieden und lassen sich nicht direkt addieren.</li>
       <li><strong><code class="inline">int()</code> rundet nicht:</strong> <code class="inline">int(7.9)</code> ergibt <code class="inline">7</code>, nicht <code class="inline">8</code>.</li>
     </ul>

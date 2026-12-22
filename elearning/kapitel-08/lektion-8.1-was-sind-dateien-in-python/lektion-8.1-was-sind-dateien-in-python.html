@@ -272,7 +272,7 @@
       </div>
     </div>
   </div>
-  <p class="figcaption">Abbildung 1: Interaktiver Pfad-Explorer. Sieh, wie relative und absolute Pfade vom Speicherort des Programms ausgehen.</p>
+  <p class="figcaption">Abbildung 1: Interaktiver Pfad-Explorer. Sieh, wie absolute Pfade von der Wurzel und relative Pfade vom aktuellen Arbeitsverzeichnis ausgehen (hier: projekt/). Das ist der Ordner, aus dem du das Programm startest, nicht automatisch der Ordner, in dem es liegt.</p>
 
   <div class="note">
     <strong>Tipp, relative Pfade bevorzugen:</strong> Verschiebst du deinen Projektordner oder verschickst ihn (vgl. 7.6), funktionieren relative Pfade weiter. Absolute Pfade gelten oft nur auf deinem eigenen Rechner.
@@ -284,7 +284,7 @@
       <li><strong>Datei vs. Variable:</strong> Eine Variable lebt nur im Arbeitsspeicher, solange das Programm läuft (vgl. 2.3). Eine Datei bleibt dauerhaft auf der Festplatte.</li>
       <li><strong>Verlorene Dateien:</strong> Der häufigste Fehler ist ein falscher Pfad, dann meldet Python einen <code class="inline">FileNotFoundError</code> (vgl. 6.2). Meist startet das Programm in einem anderen Ordner als gedacht.</li>
       <li><strong>Backslash-Falle (Windows):</strong> In <code class="inline">"C:\neu\test.txt"</code> wird das <code class="inline">\n</code> vor <code class="inline">eu</code> als Zeilenumbruch missverstanden. Nutze Schrägstriche <code class="inline">/</code> oder ein <code class="inline">r</code> davor: <code class="inline">r"C:\neu\test.txt"</code>.</li>
-      <li><strong>Dateiendung vergessen:</strong> Die Endung wie <code class="inline">.txt</code> gehört in den Pfad, sonst weiß das System nicht, wie es die Datei behandeln soll.</li>
+      <li><strong>Dateiendung vergessen:</strong> Die Endung wie <code class="inline">.txt</code> ist Teil des Dateinamens. Fehlt sie im Pfad, findet Python die Datei nicht (<code class="inline">FileNotFoundError</code>).</li>
     </ul>
   </div>
 

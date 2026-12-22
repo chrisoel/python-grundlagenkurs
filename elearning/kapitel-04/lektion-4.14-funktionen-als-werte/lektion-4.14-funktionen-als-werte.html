@@ -276,14 +276,14 @@ zaehler = get_zaehler(<span class="n">10</span>)
 <span class="b">print</span>(zaehler())
 <span class="out">11
 12</span></div>
-  <p>Das Schlüsselwort <code class="inline">nonlocal</code> ist der kleine Bruder von <code class="inline">global</code> aus Lektion 4.7: Ohne es dürfte die innere Funktion <code class="inline">stand</code> nur lesen, das Verändern gäbe einen UnboundLocalError. Closures sind ein leichtgewichtiger Ersatz für Mini-Klassen mit nur einer Methode, und das Getriebe unter den Decorators, die gleich kommen.</p>
+  <p>Das Schlüsselwort <code class="inline">nonlocal</code> ist der kleine Bruder von <code class="inline">global</code> aus Lektion 4.7: Ohne es dürfte die innere Funktion <code class="inline">stand</code> nur lesen, die Zeile <code class="inline">stand = stand + 1</code> gäbe einen UnboundLocalError. Closures sind ein leichtgewichtiger Ersatz für Mini-Klassen mit nur einer Methode, und das Getriebe unter den Decorators, die gleich kommen.</p>
 
   <div class="pitfall">
     <strong>Eine berühmte Falle:</strong> Closures merken sich die <em>Variable</em>, nicht ihren Wert im Moment der Definition. <code class="inline">funktionen = [lambda: x for x in range(3)]</code> liefert drei Funktionen, die alle 2 zurückgeben, denn alle teilen sich dasselbe x nach Schleifenende. Der übliche Ausweg bindet den Wert als Standardparameter: <code class="inline">lambda x=x: x</code>, dann kommt wie erwartet 0, 1, 2 heraus.
   </div>
 
   <h2>2. Decorators: Funktionen aufrüsten</h2>
-  <p>Ein <span class="glossar" data-term="Decorator"><strong>Decorator</strong></span> ist eine Funktion, die eine andere Funktion einpackt und ihr Fähigkeiten dazugibt. Du erkennst ihn am <code class="inline">@</code> über der Definition. Das eindrucksvollste Beispiel kennst du aus 4.11: Die Fibonacci-Rekursion war elegant, aber quälend langsam. Eine Zeile ändert das:</p>
+  <p>Ein <span class="glossar" data-term="Decorator"><strong>Decorator</strong></span> ist eine Funktion, die eine andere Funktion einpackt und ihr Fähigkeiten dazugibt. Du erkennst ihn am <code class="inline">@</code> über der Definition. Das eindrucksvollste Beispiel ist die Fibonacci-Funktion aus Lektion 0.3.6: Als Rekursion (4.11) ist sie elegant, aber quälend langsam, weil sie dieselben Werte immer wieder neu berechnet. Eine Zeile ändert das:</p>
   <div class="code"><span class="k">from</span> functools <span class="k">import</span> lru_cache
 
 <span class="k">@lru_cache</span>
@@ -294,7 +294,7 @@ zaehler = get_zaehler(<span class="n">10</span>)
 
 <span class="b">print</span>(fib(<span class="n">80</span>))
 <span class="out">23416728348467685</span></div>
-  <p>Ohne die <code class="inline">@lru_cache</code>-Zeile bräuchte dieser Aufruf rund 10<sup>17</sup> Funktionsaufrufe, selbst auf einem schnellen Rechner Jahrhunderte an Rechenzeit. Mit ihr merkt sich die Funktion jedes Ergebnis und ist sofort fertig. Diese Technik heißt <span class="glossar" data-term="Memoization"><strong>Memoization</strong></span> (Lektion 4.13 lässt grüßen).</p>
+  <p>Ohne die <code class="inline">@lru_cache</code>-Zeile bräuchte dieser Aufruf rund 10<sup>17</sup> Funktionsaufrufe, selbst auf einem schnellen Rechner viele Jahrzehnte an Rechenzeit. Mit ihr merkt sich die Funktion ihre Ergebnisse (standardmäßig die letzten 128, unbegrenzt mit <code class="inline">@cache</code>) und ist sofort fertig. Diese Technik heißt <span class="glossar" data-term="Memoization"><strong>Memoization</strong></span> (Lektion 4.13 lässt grüßen).</p>
 
   <h2>3. Einen eigenen Decorator schreiben</h2>
   <p>Ein Decorator ist eine Funktion, die eine Funktion nimmt und eine verpackte Version zurückgibt. Die Hülle nutzt <code class="inline">*args</code> und <code class="inline">**kwargs</code> aus Lektion 4.9, damit sie auf jede Funktion passt, und sie ist eine Closure, denn sie merkt sich <code class="inline">funktion</code>:</p>
@@ -313,7 +313,7 @@ zaehler = get_zaehler(<span class="n">10</span>)
 addiere(<span class="n">3</span>, <span class="n">4</span>)
 <span class="out">Aufruf von addiere mit (3, 4)
 Ergebnis: 7</span></div>
-  <p>Die Zeile <code class="inline">@protokolliere</code> ist nur Kurzschrift für <code class="inline">addiere = protokolliere(addiere)</code>. Dieselbe @-Schreibweise begegnet dir später im Kurs wieder: bei <code class="inline">@classmethod</code> und <code class="inline">@property</code> in Kapitel 10 und <code class="inline">@dataclass</code> in Lektion 10.9 (die sind intern keine Hüllen-Funktionen wie hier, aber die Anwendung per @ funktioniert genauso). Ab jetzt weißt du, was dahintersteckt.</p>
+  <p>Die Zeile <code class="inline">@protokolliere</code> ist nur Kurzschrift für <code class="inline">addiere = protokolliere(addiere)</code>. Dieselbe @-Schreibweise begegnet dir später im Kurs wieder: bei <code class="inline">@classmethod</code> und <code class="inline">@property</code> in Kapitel 10 und <code class="inline">@dataclass</code> in Lektion 10.9 (die sind intern keine Hüllen-Funktionen wie hier, aber die Anwendung per @ funktioniert genauso). In echtem Code schreibt man über <code class="inline">def huelle</code> noch <code class="inline">@wraps(funktion)</code> aus <code class="inline">functools</code>, damit Name und Docstring der Originalfunktion erhalten bleiben. Ab jetzt weißt du, was dahintersteckt.</p>
 
   <h2>4. map, filter, reduce und partial</h2>
   <p>Die klassischen Werkzeuge der funktionalen Programmierung behandeln Funktionen als Werte, genau wie <code class="inline">sorted(key=...)</code> aus 4.10:</p>
@@ -332,7 +332,7 @@ basis_zwei = partial(<span class="b">int</span>, base=<span class="n">2</span>) 
   <p><code class="inline">reduce</code> verrechnet eine Liste zu einem einzigen Wert (hier: 1 mal 2 mal 3 mal 4). <code class="inline">partial</code> fixiert Argumente einer bestehenden Funktion und erzeugt so Spezialversionen. Ehrliche Einordnung: Für map und filter sind die Comprehensions aus Kapitel 9 meist die lesbarere Wahl, aber in fremdem Code und in anderen Sprachen begegnen dir alle drei ständig.</p>
 
   <div class="note">
-    <strong>Probier es aus:</strong> Alles Standard-Python. Schreib einen Decorator <code class="inline">@stoppuhr</code>, der misst, wie lange eine Funktion läuft (<code class="inline">time.perf_counter()</code> vor und nach dem Aufruf), und häng ihn an deine Sortierfunktion aus 4.12. Buchempfehlung zum Vertiefen: Brett Slatkin, „Effective Python", 90 kurze, konkrete Ratschläge, viele genau zu den Konzepten dieser Lektion.
+    <strong>Probier es aus:</strong> Alles Standard-Python. Schreib einen Decorator <code class="inline">@stoppuhr</code>, der misst, wie lange eine Funktion läuft (<code class="inline">time.perf_counter()</code> vor und nach dem Aufruf), und häng ihn an deine Sortierfunktion aus 4.12. Buchempfehlung zum Vertiefen: Brett Slatkin, „Effective Python" (3. Auflage), 125 kurze, konkrete Ratschläge, viele genau zu den Konzepten dieser Lektion.
   </div>
 
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
@@ -355,7 +355,7 @@ basis_zwei = partial(<span class="b">int</span>, base=<span class="n">2</span>) 
     <div class="tf-quiz" data-correct="true">
       <p class="quiz-question">Ohne <code>nonlocal</code> kann die innere Funktion die Variable der äußeren nur lesen, nicht neu zuweisen.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
-      <div class="quiz-feedback quiz-feedback-wrong">Neu zuweisen ohne nonlocal gibt einen UnboundLocalError, das Gegenstück zu global aus 4.7. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-wrong">Eine Zuweisung ohne nonlocal legt nur eine neue lokale Variable an, die äußere bleibt unverändert. Wird der alte Wert dabei gelesen (stand = stand + 1), gibt es einen UnboundLocalError. Die richtige Antwort ist „Wahr“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
     </div>
     <div class="tf-quiz" data-correct="true">

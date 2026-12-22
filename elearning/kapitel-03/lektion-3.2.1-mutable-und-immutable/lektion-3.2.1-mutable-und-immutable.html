@@ -358,7 +358,7 @@ y = y + <span class="s">"!"</span>      <span class="c"># erzeugt ein NEUES Stri
   <p>Da ein String nicht in place geändert werden kann, erzeugt <code class="inline">y + "!"</code> ein neues Objekt, und nur <code class="inline">y</code> wird darauf umgebogen. <code class="inline">x</code> zeigt weiter auf das alte, unveränderte <code class="inline">"Hallo"</code>. Das ist der praktische Unterschied: Bei veränderbaren Objekten wirken Änderungen auf alle Namen, die darauf verweisen, bei unveränderbaren nicht.</p>
 
   <div class="callout">
-    <strong>Wirklich kopieren:</strong> Brauchst du eine echte, unabhängige Kopie einer Liste, nutzt du <code class="inline">b = a.copy()</code> (oder <code class="inline">list(a)</code> bzw. <code class="inline">a[:]</code>). Dann verändert <code class="inline">b.append(4)</code> die Liste <code class="inline">a</code> nicht mehr.
+    <strong>Wirklich kopieren:</strong> Brauchst du eine echte, unabhängige Kopie einer Liste, nutzt du <code class="inline">b = a.copy()</code> (oder <code class="inline">list(a)</code> bzw. <code class="inline">a[:]</code>). Dann verändert <code class="inline">b.append(4)</code> die Liste <code class="inline">a</code> nicht mehr. Das gilt für die Liste selbst: Stecken in ihr weitere Listen oder Dictionaries, teilen sich beide Kopien diese inneren Objekte (<em>flache Kopie</em>). Dann hilft <code class="inline">copy.deepcopy(a)</code> aus dem Modul <code class="inline">copy</code> (7.4).
   </div>
 
   <div class="callout">

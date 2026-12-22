@@ -276,7 +276,7 @@
     <ul>
       <li><strong>Die „w“-Falle:</strong> <code class="inline">"w"</code> steht nicht für „weiterarbeiten“, es löscht alles Vorherige. Zum Ergänzen immer <code class="inline">"a"</code> (vgl. 8.2).</li>
       <li><strong>Zusammengeklebte Wörter:</strong> Ohne <code class="inline">\n</code> kleben deine Texte aneinander: <code class="inline">"HalloWelt"</code> statt <code class="inline">"Hallo"</code> und <code class="inline">"Welt"</code> untereinander.</li>
-      <li><strong>Fehlendes Encoding:</strong> Ohne <code class="inline">encoding="utf-8"</code> sehen Umlaute später oft wie Hieroglyphen aus.</li>
+      <li><strong>Fehlendes Encoding:</strong> Bis Python 3.14 sehen Umlaute ohne <code class="inline">encoding="utf-8"</code> später oft wie Hieroglyphen aus. Gib es deshalb immer an (8.2).</li>
       <li><strong>Datei blockiert:</strong> Öffnest du ohne <code class="inline">with</code> und schließt nicht, hält Python die Datei fest, du kannst sie evtl. nicht verschieben oder löschen.</li>
     </ul>
   </div>

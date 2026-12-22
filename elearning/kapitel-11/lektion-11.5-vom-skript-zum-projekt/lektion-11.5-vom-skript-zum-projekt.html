@@ -246,7 +246,7 @@
   </div>
 
   <h2>1. Die Anatomie eines echten Projekts</h2>
-  <p>Öffne ein beliebiges Python-Projekt auf GitHub, und du findest fast immer dieselbe Grundstruktur:</p>
+  <p>Kleine Python-Projekte auf GitHub haben meist diese Grundstruktur:</p>
   <div class="code">mein-projekt/
     README.md            <span class="c"># was ist das, wie benutzt man es</span>
     LICENSE              <span class="c"># unter welchen Bedingungen</span>
@@ -254,7 +254,7 @@
     .gitignore           <span class="c"># was nicht in die Versionskontrolle gehört</span>
     mein_projekt.py      <span class="c"># der Code, ggf. auf Module verteilt</span>
     test_mein_projekt.py <span class="c"># die Tests</span></div>
-  <p>Neu ist vor allem die Gewohnheit, all das von Anfang an zusammenzuhalten, und die <span class="glossar" data-term="Versionskontrolle">Versionskontrolle</span> mit <strong>git</strong>, dem Werkzeug, mit dem Teams weltweit an Code zusammenarbeiten.</p>
+  <p>Neu ist vor allem die Gewohnheit, all das von Anfang an zusammenzuhalten, und die <span class="glossar" data-term="Versionskontrolle">Versionskontrolle</span> mit <strong>git</strong>, dem Werkzeug, mit dem Teams weltweit an Code zusammenarbeiten. Größere Projekte legen Code und Tests in eigene Ordner und beschreiben ihre Abhängigkeiten in der <code class="inline">pyproject.toml</code> (7.3).</p>
 
   <h2>2. Qualität absichern wie die Profis</h2>
   <ul>
@@ -281,16 +281,16 @@
 
 <span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
     unittest.main()</div>
-  <p>Statt des schlichten assert von pytest gibt es benannte Prüfmethoden: <code class="inline">assertEqual</code>, <code class="inline">assertTrue</code>, <code class="inline">assertIn</code>, und <code class="inline">assertRaises</code> als with-Block. Test-Methoden müssen mit <code class="inline">test_</code> beginnen, damit sie gefunden werden; <code class="inline">setUp</code> und <code class="inline">tearDown</code> räumen vor und nach jedem Test auf. Welches Framework besser ist, ist Geschmackssache: pytest gilt als knapper, unittest ist überall ohne Installation dabei.</p>
+  <p>Statt des schlichten assert von pytest gibt es benannte Prüfmethoden: <code class="inline">assertEqual</code>, <code class="inline">assertTrue</code>, <code class="inline">assertIn</code>, und <code class="inline">assertRaises</code> als with-Block. Test-Methoden müssen mit <code class="inline">test</code> beginnen (üblich ist <code class="inline">test_</code>), damit sie gefunden werden; <code class="inline">setUp</code> und <code class="inline">tearDown</code> räumen vor und nach jedem Test auf. Welches Framework besser ist, ist Geschmackssache: pytest gilt als knapper, unittest ist überall ohne Installation dabei.</p>
 
   <h2>4. Refactoring üben mit Coding Katas</h2>
-  <p>Sauberen Code schreibt man nicht durch Lesen, sondern durch Üben. <span class="glossar" data-term="Coding Kata"><strong>Coding Katas</strong></span> sind kleine, absichtlich verkorkste Programme mit vorhandenen Tests, die man aufräumt, ohne das Verhalten zu ändern. Die berühmteste ist die Gilded-Rose-Kata: eine unübersichtliche Methode voller verschachtelter Bedingungen, an der man Methodenlänge, Duplikate und Benennung übt, genau die Themen aus 11.1 bis 11.3. Die Tests sind dein Sicherheitsnetz: Solange sie grün bleiben, hast du nichts kaputt gemacht.</p>
+  <p>Sauberen Code schreibt man nicht durch Lesen, sondern durch Üben. <span class="glossar" data-term="Coding Kata"><strong>Coding Katas</strong></span> sind kleine Übungsaufgaben, die man mehrfach löst. Bei <em>Refactoring-Katas</em> räumst du ein absichtlich verkorkstes Programm auf, ohne sein Verhalten zu ändern. Die berühmteste ist die Gilded-Rose-Kata: eine unübersichtliche Methode voller verschachtelter Bedingungen, an der man Methodenlänge, Duplikate und Benennung übt, genau die Themen aus 11.1 bis 11.3. Schreib zuerst die Tests, dann räum auf. Sie sind dein Sicherheitsnetz: Solange sie grün bleiben, hast du nichts kaputt gemacht.</p>
 
   <h2>5. Weitergeben: drei Stufen</h2>
   <ul>
     <li><strong>GitHub-Repository:</strong> Für Mitprogrammierer reicht ein sauberes Repo mit gutem README und requirements.txt. Ein <code class="inline">pip install -r requirements.txt</code>, und es läuft.</li>
     <li><strong>Installierbares Paket:</strong> Mit einer Datei <code class="inline">pyproject.toml</code>, die Name, Version und Abhängigkeiten beschreibt, wird dein Projekt zu einem echten Paket, das man mit <code class="inline">pip install .</code> installiert und importiert.</li>
-    <li><strong>Fertige Anwendung:</strong> <code class="inline">pyinstaller --onefile quiz_app.py</code> packt deine Quiz-App aus Kapitel 10 in eine einzige ausführbare Datei, die auch ohne Python-Installation startet, das perfekte Geschenk an Freunde ohne Programmierkenntnisse.</li>
+    <li><strong>Fertige Anwendung:</strong> <code class="inline">pyinstaller --onefile quiz_app.py</code> packt deine Quiz-App aus Kapitel 10 in eine einzige ausführbare Datei, die auch ohne Python-Installation startet, das perfekte Geschenk an Freunde ohne Programmierkenntnisse. Sie läuft nur auf dem Betriebssystem, auf dem du sie gebaut hast: Für Windows-Freunde baust du unter Windows. <code class="inline">pyinstaller</code> installierst du vorher mit pip.</li>
   </ul>
 
   <div class="funfact">
@@ -326,7 +326,7 @@
       <div class="quiz-feedback quiz-feedback-right">Richtig. Prüfung vor dem Lauf.</div>
     </div>
     <div class="tf-quiz" data-correct="true">
-      <p class="quiz-question">unittest-Testmethoden müssen mit test_ beginnen, damit sie gefunden werden.</p>
+      <p class="quiz-question">unittest-Testmethoden müssen mit test beginnen (üblich: test_), damit sie gefunden werden.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
       <div class="quiz-feedback quiz-feedback-wrong">Sonst übersieht der Test-Runner sie stillschweigend. Die richtige Antwort ist „Wahr“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
@@ -369,7 +369,7 @@
   // ---------- Glossar ----------
   var glossarData = {
     "Versionskontrolle": "Ein System (meist git), das jede Änderung am Code nachvollziehbar speichert: Wer hat wann was geändert, und jeder Stand lässt sich wiederherstellen. Grundlage jeder Team-Arbeit.",
-    "Coding Kata": "Eine kleine, wiederholbare Programmier-Übung, oft ein absichtlich unordentliches Programm mit fertigen Tests, das man aufräumt, ohne das Verhalten zu ändern.",
+    "Coding Kata": "Eine kleine, wiederholbare Programmier-Übung, z. B. ein absichtlich unordentliches Programm, das man mit Tests absichert und dann aufräumt, ohne das Verhalten zu ändern.",
     "Linter": "Ein Werkzeug, das Quellcode automatisch auf Stilverstöße und verdächtige Muster prüft (und oft gleich formatiert), z. B. ruff für PEP 8."
   };
   var overlay = null;

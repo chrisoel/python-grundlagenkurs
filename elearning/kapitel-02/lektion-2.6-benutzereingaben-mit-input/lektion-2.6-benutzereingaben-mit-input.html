@@ -216,6 +216,9 @@
   <p>Die eingebaute Funktion <code class="inline">input()</code> hält dein Programm an und wartet. Erst wenn der Nutzer etwas eintippt und mit <strong>Enter</strong> bestätigt, läuft der Code weiter. Damit klar ist, was eingegeben werden soll, übergibst du einen erklärenden Text, den <span class="glossar" data-term="Prompt">Prompt</span>. Die Eingabe weist du einer Variablen zu, um später damit zu arbeiten:</p>
   <div class="code">name = <span class="b">input</span>(<span class="s">"Wie heißt du? "</span>)
 <span class="b">print</span>(<span class="s">"Hallo"</span>, name)</div>
+  <div class="note">
+    <strong>In VS Code:</strong> Führst du <code class="inline">input()</code> in einem Notebook aus, öffnet sich das Eingabefeld oben in der Mitte des Fensters, nicht unter der Zelle. Tippe dort und bestätige mit Enter. Scheint eine Zelle ewig zu laufen, wartet sie oft nur auf deine Eingabe.
+  </div>
 
   <h2>Die größte Anfänger-Falle: Alles ist Text</h2>
   <p>Das ist der wichtigste Punkt dieser Lektion, und genau der, auf den schon frühere Lektionen vorausgewiesen haben: <strong><code class="inline">input()</code> liefert immer einen String.</strong> Auch wenn der Nutzer scheinbar eine Zahl wie <code class="inline">12</code> eintippt, kommt sie als Text <code class="inline">"12"</code> an. Wandelst du sie nicht um, scheitern alle Rechnungen.</p>
@@ -273,6 +276,7 @@ temperatur = <span class="b">float</span>(<span class="b">input</span>(<span cla
       <li><strong>Fehlende Umwandlung:</strong> Du versuchst, mit dem eingelesenen String zu rechnen → Absturz.</li>
       <li><strong>Ungültige Zeichen (ValueError):</strong> Du nutzt <code class="inline">int(input(...))</code>, aber der Nutzer tippt „zwölf“. Daraus kann Python keine Zahl machen → Fehler. Ein <code class="inline">ValueError</code> ist eine Fehlermeldung von Python: Der Wert passt nicht zum gewünschten Format. Wie du solche Fehler abfängst, lernst du in Kapitel 6.</li>
       <li><strong>Unlogische Werte:</strong> Die Umwandlung klappt, aber inhaltlich ergibt die Eingabe keinen Sinn (z.&nbsp;B. Alter <code class="inline">-10</code>). Solche Fälle muss dein Code später abfangen.</li>
+      <li><strong>Komma statt Punkt:</strong> Tippt jemand „21,5“, scheitert <code class="inline">float()</code> mit einem <code class="inline">ValueError</code>, denn auch in der Eingabe erwartet Python den Punkt (21.5). Abhilfe: <code class="inline">float(input("Temperatur? ").replace(",", "."))</code> ersetzt das Komma vor der Umwandlung.</li>
       <li><strong>Eingabe nicht zugewiesen:</strong> Du rufst <code class="inline">input()</code> ohne Variable links davon auf, die Eingabe ist sofort verloren.</li>
     </ul>
   </div>
@@ -315,9 +319,9 @@ temperatur = <span class="b">float</span>(<span class="b">input</span>(<span cla
     </div>
 
     <div class="tf-quiz" data-correct="true">
-      <p class="quiz-question">Damit eine Eingabe weiterverwendet werden kann, muss sie einer Variablen zugewiesen werden.</p>
+      <p class="quiz-question">Damit du eine Eingabe später im Programm noch verwenden kannst, weist du sie einer Variablen zu.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
-      <div class="quiz-feedback quiz-feedback-wrong">Ohne Variable links vom <code>=</code> ist die Eingabe sofort verloren. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-wrong">Rufst du <code>input()</code> allein in einer Zeile auf, ist die Eingabe sofort verloren. Die richtige Antwort ist „Wahr“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
     </div>
   </div>

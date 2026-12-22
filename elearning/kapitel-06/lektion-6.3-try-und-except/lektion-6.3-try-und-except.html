@@ -258,6 +258,9 @@
     </div>
   </div>
   <p class="figcaption">Abbildung 1: Interaktiver try-except-Simulator. Sieh, wie ein abgefangener Fehler den Ablauf umlenkt.</p>
+  <div class="note">
+    <strong>An die Meldung kommen mit <code class="inline">as</code>:</strong> <code class="inline">except ValueError as fehler:</code> legt den Fehler unter dem Namen <code class="inline">fehler</code> ab. <code class="inline">print(fehler)</code> zeigt dann zum Beispiel <code class="inline">invalid literal for int() with base 10: 'abc'</code>.
+  </div>
   <div class="funfact">
     <strong>Mehrere Fehler gruppieren:</strong> Willst du auf zwei Fehlerarten identisch reagieren, fasst du sie in einem Tupel zusammen: <code class="inline">except (ValueError, TypeError):</code>. Seit Python 3.14 darfst du die Klammern weglassen: <code class="inline">except ValueError, TypeError:</code>. Das gilt nur ohne <code class="inline">as</code>. Mit <code class="inline">as fehler</code> dahinter bleiben die Klammern Pflicht, und mit Klammern läuft dein Code auch in älteren Versionen.
   </div>

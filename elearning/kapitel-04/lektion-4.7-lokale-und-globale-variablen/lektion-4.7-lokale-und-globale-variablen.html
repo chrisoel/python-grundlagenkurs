@@ -264,7 +264,7 @@ zeige_stadt()</div>
   <p class="figcaption">Abbildung 1: Interaktive Scope-Demo. Sieh, welche Variablen lokal und welche global sichtbar sind.</p>
 
   <div class="pitfall">
-    <strong>Achtung Stolperfalle:</strong> Weist du <em>innerhalb</em> einer Funktion einer Variablen einen Wert zu (<code class="inline">stadt = "Hamburg"</code>), erstellt Python eine <strong>neue lokale</strong> Variable mit diesem Namen. Die globale draußen bleibt unberührt. Eine „magische Verbindung“ gibt es ohne das (seltene) Schlüsselwort <code class="inline">global</code> nicht. So sähe die bewusste Ausnahme aus, und so selten solltest du sie brauchen:
+    <strong>Achtung Stolperfalle:</strong> Weist du <em>innerhalb</em> einer Funktion einer Variablen einen Wert zu (<code class="inline">stadt = "Hamburg"</code>), erstellt Python eine <strong>neue lokale</strong> Variable mit diesem Namen. Die globale draußen bleibt unberührt. Eine „magische Verbindung“ gibt es ohne das (seltene) Schlüsselwort <code class="inline">global</code> nicht. Das gilt für Zuweisungen: Eine globale Liste oder ein Dictionary kann eine Funktion auch ohne <code class="inline">global</code> verändern, z. B. mit <code class="inline">liste.append(...)</code>, denn dabei wird kein Name neu belegt (vgl. 4.3). So sähe die bewusste Ausnahme aus, und so selten solltest du sie brauchen:
     <div class="code" style="margin-top:10px;">stadt = <span class="s">"Berlin"</span>
 
 <span class="k">def</span> umziehen():

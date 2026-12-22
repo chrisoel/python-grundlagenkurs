@@ -258,7 +258,7 @@
 begruesse(<span class="s">"  basti  "</span>)   <span class="c"># Hallo, Basti!</span>
 begruesse(<span class="s">"   "</span>)         <span class="c"># ValueError: name darf nicht leer sein.</span></div>
   <div class="note">
-    <strong>Faustregel:</strong> Wirf nie das generische <code class="inline">raise Exception("...")</code>. Damit kann die aufrufende Stelle nicht gezielt reagieren, ihr bleibt nur das breite <code class="inline">except Exception</code>, vor dem 6.3 gewarnt hat. Der passendste eingebaute Typ ist fast immer die richtige Wahl.
+    <strong>Faustregel:</strong> Wirf nie das generische <code class="inline">raise Exception("...")</code>. Damit kann die aufrufende Stelle nicht gezielt reagieren, ihr bleibt nur das breite <code class="inline">except Exception</code>, das laut 6.3 nur die Notlösung sein soll. Der passendste eingebaute Typ ist fast immer die richtige Wahl.
   </div>
 
   <h2>4. Wer wirft, wer fängt: raise in Funktionen</h2>

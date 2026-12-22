@@ -263,8 +263,9 @@ zweite.append(<span class="s">"Cem"</span>)
   <div class="code">echte_kopie = original.copy()   <span class="c"># oder original[:]</span>
 echte_kopie.append(<span class="s">"Dana"</span>)
 <span class="b">print</span>(original)            <span class="c"># bleibt unverändert</span></div>
+  <p>Achtung: Kopiert wird nur die äußere Liste. Enthält sie selbst Listen oder Dictionaries (9.3), teilen sich beide Kopien diese inneren Objekte weiterhin. Dann hilft <code class="inline">copy.deepcopy()</code> aus dem Modul <code class="inline">copy</code> (7.4).</p>
   <div class="note">
-    <strong>Warum das so ist:</strong> Eine Variable speichert bei Listen nicht die Liste selbst, sondern einen Verweis (eine <span class="glossar" data-term="Referenz">Referenz</span>) darauf. <code class="inline">=</code> kopiert nur den Verweis, nicht den Inhalt. Genau deshalb übergibt man Listen als Funktions-Parameter (aus Kapitel 4), statt sie global zu verändern.
+    <strong>Warum das so ist:</strong> Eine Variable speichert bei Listen nicht die Liste selbst, sondern einen Verweis (eine <span class="glossar" data-term="Referenz">Referenz</span>) darauf. <code class="inline">=</code> kopiert nur den Verweis, nicht den Inhalt. Dasselbe gilt für Funktions-Parameter (4.3): Die Funktion bekommt den Verweis, ein <code class="inline">append()</code> darin ändert also auch deine Original-Liste.
   </div>
 
   <h2>6. Mitzählen und paaren: enumerate und zip</h2>

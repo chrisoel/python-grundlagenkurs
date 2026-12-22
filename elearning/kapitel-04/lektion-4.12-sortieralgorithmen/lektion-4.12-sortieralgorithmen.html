@@ -472,11 +472,11 @@ dauer = timeit.<span class="b">timeit</span>(
 <span class="c"># Beispielausgabe:</span>
 <span class="c"># 312 ns ± 7 ns per loop (mean ± std. dev. of 7 runs, 1000000 loops each)</span></div>
   <div class="funfact">
-    <strong>Warum timeit zuverlässiger ist:</strong> Es führt den Code sehr oft hintereinander aus und misst die Gesamtzeit, und es schaltet dabei Störfaktoren wie die automatische Speicherbereinigung ab. Wer mehrere Messreihen will, nimmt <code class="inline">timeit.repeat()</code> und wertet das Minimum; das <code class="inline">%timeit</code> unten zeigt Mittelwert und Streuung von 7 Läufen. Zum Vergleichen zweier Code-Varianten ist timeit deshalb die erste Wahl.
+    <strong>Warum timeit zuverlässiger ist:</strong> Es führt den Code sehr oft hintereinander aus und misst die Gesamtzeit, und es schaltet dabei Störfaktoren wie die automatische Speicherbereinigung ab. Wer mehrere Messreihen will, nimmt <code class="inline">timeit.repeat()</code> und wertet das Minimum; das <code class="inline">%timeit</code> oben zeigt Mittelwert und Streuung von 7 Läufen. Zum Vergleichen zweier Code-Varianten ist timeit deshalb die erste Wahl.
   </div>
 
   <h2>8. In der Praxis: einfach sorted()</h2>
-  <p>Die gute Nachricht: Du musst das alles nie selbst bauen. Python bringt mit <code class="inline">sorted()</code> (liefert eine neue Liste) und <code class="inline">.sort()</code> (verändert die vorhandene Liste) eine hochoptimierte Sortierung mit. Sie nutzt intern <span class="glossar" data-term="Timsort">Timsort</span>, ein cleveres O(n log n)-Verfahren.</p>
+  <p>Die gute Nachricht: Du musst das alles nie selbst bauen. Python bringt mit <code class="inline">sorted()</code> (liefert eine neue Liste) und <code class="inline">.sort()</code> (verändert die vorhandene Liste) eine hochoptimierte Sortierung mit. Sie nutzt intern <span class="glossar" data-term="Timsort">Timsort</span>, ein cleveres O(n log n)-Verfahren. Außerdem ist sie <strong>stabil</strong>: Elemente mit gleichem Sortierschlüssel behalten ihre ursprüngliche Reihenfolge.</p>
   <div class="code">zahlen = [<span class="n">5</span>, <span class="n">2</span>, <span class="n">8</span>, <span class="n">1</span>, <span class="n">9</span>]
 
 <span class="b">print</span>(<span class="b">sorted</span>(zahlen))                 <span class="c"># [1, 2, 5, 8, 9]</span>

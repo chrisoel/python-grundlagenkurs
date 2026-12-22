@@ -247,7 +247,7 @@
     <span class="k">def</span> __eq__(<span class="self">self</span>, andere):
         <span class="k">return</span> <span class="self">self</span>.name == andere.name <span class="k">and</span> <span class="self">self</span>.alter == andere.alter</div>
 
-  <p>Elf Zeilen, und keine einzige enthält eine echte Entscheidung: Jede Zeile folgt mechanisch aus „eine Person hat name und alter". Solchen Code nennt man <span class="glossar" data-term="Boilerplate">Boilerplate</span>, und wo Menschen mechanisch tippen, passieren Tippfehler.</p>
+  <p>Acht Zeilen Code, und keine einzige enthält eine echte Entscheidung: Jede Zeile folgt mechanisch aus „eine Person hat name und alter". Solchen Code nennt man <span class="glossar" data-term="Boilerplate">Boilerplate</span>, und wo Menschen mechanisch tippen, passieren Tippfehler.</p>
 
   <h2>2. <code style="font-size:0.85em">@dataclass</code>: eine Zeile statt drei Methoden</h2>
   <p>Das Modul <code class="inline">dataclasses</code> aus der Standardbibliothek (Kapitel 7) erledigt das Muster für dich. Du zählst nur noch die Felder auf, jeweils mit einem Typ-Hinweis dahinter (die Schreibweise <code class="inline">name: str</code> lernst du in 11.4 genauer kennen, hier ist sie die Zutatenliste der Klasse):</p>
@@ -263,7 +263,7 @@ p = <span class="b">Person</span>(<span class="s">"Mila"</span>, <span class="n"
 <span class="b">print</span>(p)                          <span class="c"># Person(name='Mila', alter=28)   <- __repr__ geschenkt</span>
 <span class="b">print</span>(p == <span class="b">Person</span>(<span class="s">"Mila"</span>, <span class="n">28</span>))   <span class="c"># True                            <- __eq__ geschenkt</span></div>
 
-  <p>Die Zeile <code class="inline">@dataclass</code> direkt über der Klasse ist ein Decorator, wie du ihn aus 10.4 (<code class="inline">@classmethod</code>) und 10.7 (<code class="inline">@property</code>) kennst. Er baut dir aus der Feldliste automatisch <code class="inline">__init__</code>, <code class="inline">__repr__</code> und <code class="inline">__eq__</code>, exakt die drei Methoden von oben, nur ohne Tippfehler-Risiko. Eigene Methoden darfst du trotzdem jederzeit ergänzen, eine dataclass ist eine ganz normale Klasse.</p>
+  <p>Die Zeile <code class="inline">@dataclass</code> direkt über der Klasse ist ein Decorator, wie du ihn aus 10.4 (<code class="inline">@classmethod</code>) und 10.7 (<code class="inline">@property</code>) kennst. Er baut dir aus der Feldliste automatisch <code class="inline">__init__</code>, <code class="inline">__repr__</code> und <code class="inline">__eq__</code>, also die drei Methoden von oben, nur ohne Tippfehler-Risiko (und ihr <code class="inline">==</code> verträgt sogar den Vergleich mit einem fremden Typ). Eigene Methoden darfst du trotzdem jederzeit ergänzen, eine dataclass ist eine ganz normale Klasse.</p>
 
   <h2>3. Standardwerte</h2>
   <p>Felder können Standardwerte haben, genau wie Funktionsparameter (4.5), und mit derselben Regel: Felder mit Standardwert stehen hinter den Pflichtfeldern.</p>
@@ -278,7 +278,7 @@ m = <span class="b">Messpunkt</span>(<span class="s">"Halle A"</span>, <span cla
 <span class="b">print</span>(m)                       <span class="c"># Messpunkt(sensor='Halle A', wert=21.5, einheit='°C')</span></div>
 
   <div class="funfact">
-    <strong>Eingefroren:</strong> Mit <code class="inline">@dataclass(frozen=True)</code> wird die Klasse unveränderlich: Jeder Zuweisungsversuch nach dem Erzeugen löst einen Fehler aus, wie bei einem Tupel (3.2.3). Das ist praktisch für Werte, die sich nie ändern sollen, etwa Konfigurationen oder Koordinaten. Und es löst noch ein zweites Problem: Eine eingefrorene dataclass ist <em>hashbar</em> und darf damit in Sets (3.2.5) und als Dictionary-Schlüssel, das ist der <code class="inline">__eq__</code>/<code class="inline">__hash__</code>-Vertrag aus 10.8. Dataclasses gibt es übrigens erst seit Python 3.7 (2018), vorher haben Entwickler das Muster jahrzehntelang von Hand getippt.
+    <strong>Eingefroren:</strong> Mit <code class="inline">@dataclass(frozen=True)</code> wird die Klasse unveränderlich: Jeder Zuweisungsversuch nach dem Erzeugen löst einen Fehler aus, wie bei einem Tupel (3.2.3). Das ist praktisch für Werte, die sich nie ändern sollen, etwa Konfigurationen oder Koordinaten. Und es löst noch ein zweites Problem: Eine eingefrorene dataclass ist <em>hashbar</em>, solange auch alle Feldwerte hashbar sind (also keine Liste als Feld), und darf damit in Sets (3.2.5) und als Dictionary-Schlüssel, das ist der <code class="inline">__eq__</code>/<code class="inline">__hash__</code>-Vertrag aus 10.8. Eingefroren ist dabei nur die Zuweisung: Eine Liste in einem Feld ließe sich weiter verändern. Dataclasses gibt es übrigens erst seit Python 3.7 (2018), vorher haben Entwickler das Muster jahrzehntelang von Hand getippt.
   </div>
 
   <h2>4. namedtuple: der kleine Vorläufer</h2>
@@ -292,7 +292,7 @@ p = <span class="b">Punkt</span>(<span class="n">3</span>, y=<span class="n">4</
 <span class="b">print</span>(p)              <span class="c"># Punkt(x=3, y=4)</span>
 <span class="b">print</span>(p.x + p[<span class="n">1</span>])     <span class="c"># 7  <- Zugriff per Name UND per Index</span></div>
 
-  <p>Ein namedtuple bleibt in allem ein Tupel: Du kannst es entpacken, vergleichen und als Dictionary-Schlüssel verwenden, nur ändern kannst du es nicht.</p>
+  <p>Ein namedtuple bleibt in allem ein Tupel: Du kannst es entpacken, vergleichen und (mit hashbaren Werten) als Dictionary-Schlüssel verwenden, nur ändern kannst du es nicht.</p>
 
   <h2>5. Wann nehme ich was?</h2>
   <table class="cmp">
@@ -309,7 +309,7 @@ p = <span class="b">Punkt</span>(<span class="n">3</span>, y=<span class="n">4</
     <strong>Typische Fehler und Missverständnisse:</strong>
     <ul>
       <li><strong>Typ-Hinweis vergessen:</strong> <code class="inline">name = ""</code> ohne <code class="inline">: str</code> ist für die dataclass <em>kein</em> Feld, es fehlt dann einfach im Konstruktor. Die Schreibweise <code class="inline">name: str</code> ist Pflicht.</li>
-      <li><strong>Veränderliche Standardwerte:</strong> <code class="inline">noten: list = []</code> verbietet Python mit einer Fehlermeldung, sonst würden sich alle Instanzen eine Liste teilen (das Mutable-Problem aus 3.2.1). Der richtige Weg: <code class="inline">noten: list = field(default_factory=list)</code>.</li>
+      <li><strong>Veränderliche Standardwerte:</strong> <code class="inline">noten: list = []</code> verbietet Python mit einer Fehlermeldung, sonst würden sich alle Instanzen eine Liste teilen (das Mutable-Problem aus 3.2.1). Der richtige Weg: <code class="inline">noten: list = field(default_factory=list)</code>, dazu <code class="inline">from dataclasses import dataclass, field</code>.</li>
       <li><strong>Reihenfolge:</strong> Ein Pflichtfeld nach einem Feld mit Standardwert ist ein Fehler, wie bei Funktionsparametern (4.5).</li>
       <li><strong>dataclass für alles:</strong> Steckt die eigentliche Arbeit in Methoden und Regeln, bleibt die normale Klasse mit handgeschriebenem <code class="inline">__init__</code> die richtige Wahl.</li>
     </ul>

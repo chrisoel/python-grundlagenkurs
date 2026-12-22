@@ -275,7 +275,7 @@ darf_rein = (alter &gt;= <span class="n">18</span> <span class="k">or</span> hat
 <span class="b">print</span>(darf_rein)  <span class="c"># True</span></div>
 
   <div class="callout">
-    <strong>Vorrangregeln:</strong> Ohne Klammern wertet Python zuerst <code class="inline">not</code> aus, dann <code class="inline">and</code>, dann <code class="inline">or</code>. Das kann zu Überraschungen führen, setze lieber eine Klammer zu viel als eine zu wenig.
+    <strong>Vorrangregeln:</strong> Ohne Klammern bindet <code class="inline">not</code> am stärksten, dann <code class="inline">and</code>, dann <code class="inline">or</code>: <code class="inline">a or b and c</code> bedeutet <code class="inline">a or (b and c)</code>. Ausgewertet wird trotzdem von links nach rechts. Das kann zu Überraschungen führen, setze lieber eine Klammer zu viel als eine zu wenig.
   </div>
 
   <div class="funfact">
@@ -329,9 +329,9 @@ darf_rein = (alter &gt;= <span class="n">18</span> <span class="k">or</span> hat
     </div>
 
     <div class="tf-quiz" data-correct="true">
-      <p class="quiz-question">Runde Klammern legen fest, welcher Teil eines logischen Ausdrucks zuerst ausgewertet wird.</p>
+      <p class="quiz-question">Runde Klammern legen fest, welche Teile eines logischen Ausdrucks zusammengehören.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
-      <div class="quiz-feedback quiz-feedback-wrong">Wie in der Mathematik werden Klammern zuerst ausgewertet. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-wrong">Klammern gruppieren wie in der Mathematik: <code>(a or b) and c</code> ist etwas anderes als <code>a or b and c</code>. Die richtige Antwort ist „Wahr“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
     </div>
 

@@ -295,7 +295,7 @@ build-backend = <span class="s">"setuptools.build_meta"</span></div>
   <p>Bevor du teilst, installierst du das Paket auf deinem eigenen Rechner, im Projektordner (dort, wo die <code class="inline">pyproject.toml</code> liegt):</p>
   <div class="code"><span class="c"># Im TERMINAL, im Projektordner:</span>
 <span class="term">pip install -e .</span>     <span class="c"># der Punkt heißt "dieses Verzeichnis"</span></div>
-  <p>Das <code class="inline">-e</code> steht für „editierbar“: Änderungen an deinem Code wirken sofort, ohne neu zu installieren. Danach funktioniert <code class="inline">import meinpaket</code> in jedem Skript auf deinem System.</p>
+  <p>Das <code class="inline">-e</code> steht für „editierbar“: Änderungen an deinem Code wirken sofort, ohne neu zu installieren. Danach funktioniert <code class="inline">import meinpaket</code> in jedem Skript, das mit derselben Python-Umgebung läuft (am besten mit einer virtuellen, siehe 7.6).</p>
 
   <h3>Schritt 4: Eine verteilbare Datei bauen</h3>
   <p>Um das Paket weiterzugeben, baust du daraus fertige Installationsdateien:</p>
@@ -311,7 +311,7 @@ build-backend = <span class="s">"setuptools.build_meta"</span></div>
   </ul>
   <div class="code"><span class="term">pip install twine</span>       <span class="c"># Upload-Werkzeug</span>
 <span class="term">twine upload dist/*</span>     <span class="c"># lädt alles aus dist/ zu PyPI hoch</span></div>
-  <p>Für den Upload brauchst du ein kostenloses PyPI-Konto. Tipp: Zum Üben gibt es <a href="https://test.pypi.org" target="_blank" rel="noopener">TestPyPI</a>, eine Spielwiese, auf der du das Hochladen gefahrlos ausprobieren kannst, ohne das echte Verzeichnis vollzumüllen.</p>
+  <p>Für den Upload brauchst du ein kostenloses PyPI-Konto und einen API-Token, den du dort in den Kontoeinstellungen erzeugst und bei <code class="inline">twine</code> eingibst. Außerdem muss der Paketname auf PyPI noch frei sein. Tipp: Zum Üben gibt es <a href="https://test.pypi.org" target="_blank" rel="noopener">TestPyPI</a>, eine Spielwiese, auf der du das Hochladen gefahrlos ausprobieren kannst, ohne das echte Verzeichnis vollzumüllen.</p>
 
   <div class="note">
     <strong>Merksatz:</strong> Ordner + <code class="inline">__init__.py</code> = ein Paket, das <em>du</em> importieren kannst. Erst <code class="inline">pyproject.toml</code> + bauen + hochladen macht daraus ein Paket, das <em>alle</em> installieren können.

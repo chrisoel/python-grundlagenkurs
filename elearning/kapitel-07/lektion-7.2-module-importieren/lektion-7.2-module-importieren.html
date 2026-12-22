@@ -346,7 +346,7 @@ Hallo aus werkzeug</div>
     <strong>Das musst du bei <code class="inline">lazy</code> beachten:</strong>
     <ul>
       <li><strong>Fehler kommen später:</strong> Vertippst du dich im Modulnamen, meldet ein normaler Import das sofort in der Import-Zeile. Ein Lazy Import meldet den <code class="inline">ModuleNotFoundError</code> erst an der Stelle, an der du den Namen zum ersten Mal benutzt.</li>
-      <li><strong>Nur ganz außen in der Datei:</strong> <code class="inline">lazy import</code> steht auf oberster Ebene, also nicht eingerückt. In einer Funktion, in einer Klasse oder in einem <code class="inline">try</code>-Block ist es ein <code class="inline">SyntaxError</code>.</li>
+      <li><strong>Nur ganz außen in der Datei:</strong> <code class="inline">lazy import</code> ist nur auf Modulebene erlaubt, am besten uneingerückt am Dateianfang. In einer Funktion, in einer Klasse oder in einem <code class="inline">try</code>-Block ist es ein <code class="inline">SyntaxError</code>.</li>
       <li><strong>Kein Stern:</strong> <code class="inline">lazy from modul import *</code> ist verboten.</li>
       <li><strong>Verschobene Nebenwirkungen:</strong> Gibt ein Modul beim Laden etwas aus oder legt es etwas an, passiert auch das erst beim ersten Zugriff.</li>
     </ul>

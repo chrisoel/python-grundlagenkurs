@@ -290,7 +290,7 @@
       <li><strong>open() liest nicht selbst:</strong> Es liefert ein <span class="glossar" data-term="Dateiobjekt">Dateiobjekt</span> (das du in <code class="inline">datei</code> speicherst) und stellt nur die Verbindung her. Den Text holst du damit über <code class="inline">.read()</code> oder <code class="inline">.readlines()</code> (Kapitel 8.3).</li>
       <li><strong>FileNotFoundError:</strong> Im Modus <code class="inline">"r"</code> muss die Datei exakt existieren. Prüfe Pfad und Schreibweise (auch Groß-/Kleinschreibung, vgl. 8.1).</li>
       <li><strong>Die „w“-Falle:</strong> Nutze <code class="inline">"w"</code> nie, wenn du nur ergänzen willst, der gesamte alte Inhalt wird unwiderruflich gelöscht. Zum Ergänzen ist <code class="inline">"a"</code> da.</li>
-      <li><strong>UnicodeDecodeError:</strong> Tritt auf, wenn das Encoding nicht zum Inhalt passt, fast immer hilft <code class="inline">encoding="utf-8"</code>.</li>
+      <li><strong>UnicodeDecodeError:</strong> Tritt auf, wenn das Encoding nicht zum Inhalt passt. Bis Python 3.14 hilft oft <code class="inline">encoding="utf-8"</code>. Kommt der Fehler trotz UTF-8, wurde die Datei anders gespeichert, unter Windows häufig als <code class="inline">encoding="cp1252"</code>.</li>
     </ul>
   </div>
 

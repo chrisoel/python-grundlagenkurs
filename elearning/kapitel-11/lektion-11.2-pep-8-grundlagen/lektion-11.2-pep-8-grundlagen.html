@@ -235,23 +235,26 @@
   </div>
 
   <h2>1. Luft zum Atmen: Leerzeichen und Zeilenlänge</h2>
-  <p>Code braucht Platz, um zu wirken. Ist alles zusammengequetscht, übersieht man leicht Fehler. PEP 8 empfiehlt Leerzeichen rund um Operatoren und nach Kommas, und Zeilen, die nicht endlos lang werden (Richtwert 79 Zeichen, nach Teamabsprache bis 99, damit zwei Dateien nebeneinander passen):</p>
+  <p>Code braucht Platz, um zu wirken. Ist alles zusammengequetscht, übersieht man leicht Fehler. PEP 8 empfiehlt Leerzeichen rund um Zuweisungen, Vergleiche und Rechenoperatoren und nach Kommas, und Zeilen, die nicht endlos lang werden (Richtwert 79 Zeichen, nach Teamabsprache bis 99, damit zwei Dateien nebeneinander passen):</p>
 
   <div class="code"><span class="c"># Gequetscht, schwer zu lesen</span>
-<span class="bad">ergebnis=preis*anzahl+steuer-rabatt</span>
+<span class="bad">ergebnis=preis+steuer-rabatt</span>
 
 <span class="c"># Mit „Luft" um die Operatoren, klar lesbar</span>
-<span class="good">ergebnis = preis * anzahl + steuer - rabatt</span></div>
+<span class="good">ergebnis = preis + steuer - rabatt</span></div>
+
+  <p>Zwei Feinheiten: Bei gemischten Rechenoperatoren empfiehlt PEP 8, die stärker bindenden zusammenzuziehen, z. B. <code class="inline">preis*anzahl + steuer</code> (viele Formatierer setzen trotzdem überall Leerzeichen). Und bei Standardwerten und benannten Argumenten steht das <code class="inline">=</code> <em>ohne</em> Leerzeichen: <code class="inline">def begruesse(name="Gast")</code>, <code class="inline">print(a, sep="-")</code>. Nur mit Typannotation (11.4) schreibt man <code class="inline">name: str = "Gast"</code>.</p>
 
   <div class="note">
     <strong>Die 4-Leerzeichen-Regel:</strong> Python nutzt Einrückung, um Blöcke zu definieren (aus 11.1). PEP 8 sagt klar: immer vier Leerzeichen pro Ebene, und niemals Tabulatoren und Leerzeichen mischen, das führt zu fiesen, kaum sichtbaren <code class="inline">IndentationError</code>n.
   </div>
 
   <h2>2. Namen mit System: snake_case und PascalCase</h2>
-  <p>Schon an der Schreibweise eines Namens erkennt man in Python, worum es geht. Es gibt zwei zentrale Konventionen:</p>
+  <p>Schon an der Schreibweise eines Namens erkennt man in Python, worum es geht. Es gibt drei zentrale Konventionen:</p>
   <ul>
     <li><strong>Variablen und Funktionen:</strong> alles klein, Wörter mit Unterstrichen, <span class="glossar" data-term="snake_case">snake_case</span>, z. B. <code class="inline">berechne_gesamtpreis</code>.</li>
     <li><strong>Klassen:</strong> jedes Wort groß beginnen, keine Unterstriche, <span class="glossar" data-term="PascalCase">PascalCase</span>, z. B. <code class="inline">BankKonto</code>.</li>
+    <li><strong>Konstanten</strong> (Werte, die sich nie ändern sollen): GROSSBUCHSTABEN mit Unterstrichen, z. B. <code class="inline">MAX_VERSUCHE = 3</code>.</li>
   </ul>
 
   <div class="code"><span class="c"># Variable (snake_case)</span>
@@ -290,7 +293,7 @@ benutzer_name = <span class="s">"Mila"</span>
       <caption>Tabelle 1: Häufige Lesbarkeitsprobleme mit ungünstiger und PEP-8-konformer Schreibweise.</caption>
     <thead><tr><th>Problem</th><th>Ungünstig</th><th>Besser (PEP 8)</th></tr></thead>
     <tbody>
-      <tr><td>Operatoren</td><td><code class="x">a+b*c</code></td><td><code class="ok">a + b * c</code></td></tr>
+      <tr><td>Operatoren</td><td><code class="x">x=a+b</code></td><td><code class="ok">x = a + b</code></td></tr>
       <tr><td>Listen</td><td><code class="x">[1,2,3]</code></td><td><code class="ok">[1, 2, 3]</code></td></tr>
       <tr><td>Funktionen</td><td><code class="x">def MachWas():</code></td><td><code class="ok">def mach_was():</code></td></tr>
       <tr><td>Klassen</td><td><code class="x">class email_manager:</code></td><td><code class="ok">class EmailManager:</code></td></tr>

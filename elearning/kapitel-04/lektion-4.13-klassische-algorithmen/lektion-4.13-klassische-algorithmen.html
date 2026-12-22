@@ -278,7 +278,7 @@ zahlen = <span class="b">list</span>(<span class="b">range</span>(<span class="n
         <span class="k">if</span> wert == ziel:
             <span class="k">return</span> i      <span class="c"># gefunden: Position zurückgeben</span>
     <span class="k">return</span> -<span class="n">1</span>             <span class="c"># nicht gefunden</span></div>
-  <p>Das <code class="inline">-1</code> ist dabei ein verabredeter Signalwert für „nicht gefunden“: Als Index kann es nie ein reguläres Suchergebnis sein, deshalb eignet es sich als Fehlanzeige (die binäre Suche oben nutzt denselben Trick).</p>
+  <p>Das <code class="inline">-1</code> ist dabei ein verabredeter Signalwert für „nicht gefunden“: Die Suche selbst liefert nur Positionen ab 0, deshalb eignet es sich als Fehlanzeige (die binäre Suche oben nutzt denselben Trick). Aber Vorsicht: <code class="inline">liste[-1]</code> ist in Python erlaubt und liefert das letzte Element (3.2.2). Prüfe das Ergebnis deshalb immer erst auf <code class="inline">-1</code>, bevor du es als Index benutzt.</p>
 
   <h2>2. Die Kernbotschaft: Größenordnungen statt Prozente</h2>
   <p>Fachleute beschreiben Laufzeitverhalten mit der sogenannten <span class="glossar" data-term="O-Notation"><strong>O-Notation</strong></span>: Die naive Suche wächst <em>linear</em> mit der Datenmenge (doppelt so viele Daten, doppelt so viele Vergleiche, geschrieben O(n)). Die binäre Suche wächst nur <em>logarithmisch</em> (doppelt so viele Daten, genau <em>ein</em> Vergleich mehr, geschrieben O(log n)). Diese Denkweise, „wie wächst der Aufwand mit den Daten?", ist wichtiger als jede einzelne Formel.</p>

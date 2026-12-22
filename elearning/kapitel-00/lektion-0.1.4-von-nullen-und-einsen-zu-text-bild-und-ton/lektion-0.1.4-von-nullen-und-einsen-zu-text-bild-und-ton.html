@@ -214,7 +214,7 @@
   </section>
 
   <h2>Text: jedes Zeichen hat eine feste Bitfolge</h2>
-  <p>Damit aus Binärcode lesbarer Text wird, gibt es feste Abbildungsregeln: Standards wie <span class="glossar" data-term="UTF-8">UTF-8</span> oder <span class="glossar" data-term="ASCII">ASCII</span>. In diesen „Wörterbüchern“ ist jedem Zeichen eine eindeutige Bitfolge zugeordnet. Dem Buchstaben „A“ etwa ist die 8-Bit-Folge <code class="inline">01000001</code> zugeordnet. Ein Texteditor liest die Nullen und Einsen, schlägt sie in der Tabelle nach und zeigt das passende Zeichen an.</p>
+  <p>Damit aus Binärcode lesbarer Text wird, gibt es feste Abbildungsregeln: Standards wie <span class="glossar" data-term="UTF-8">UTF-8</span> oder <span class="glossar" data-term="ASCII">ASCII</span>. In diesen „Wörterbüchern“ ist jedem Zeichen eine eindeutige Bitfolge zugeordnet. Dem Buchstaben „A“ etwa ist die 8-Bit-Folge <code class="inline">01000001</code> zugeordnet. Solche Grundzeichen passen in 8 Bit (1 Byte); Umlaute, das Eurozeichen oder Emojis belegen in UTF-8 zwei bis vier Byte. Ein Texteditor liest die Nullen und Einsen, schlägt sie in der Tabelle nach und zeigt das passende Zeichen an.</p>
 
   <div class="demo">
     <p class="demo-title">Ausprobieren · Zeichen → Bits</p>
@@ -256,7 +256,7 @@
       <div><span class="lbl">Binär (R/G/B):</span> <span class="val" id="binOut">01001110 10101110 01000010</span></div>
     </div>
   </div>
-  <p class="figcaption">Abbildung 2: Interaktiver RGB-Mischer. Die drei Regler steuern die Helligkeit von Rot, Grün und Blau; daraus ergeben sich Vorschau, HEX- und Binärcode.</p>
+  <p class="figcaption">Abbildung 2: Interaktiver RGB-Mischer. Die drei Regler steuern die Helligkeit von Rot, Grün und Blau; daraus ergeben sich Vorschau, HEX- und Binärcode. HEX ist eine Kurzschrift: Zwei Zeichen (0 bis 9, A bis F) stehen für 8 Bit, hier 4E für 78.</p>
 
   <div class="note">
     <strong>Kontext entscheidet:</strong> Woher weiß der Computer, ob eine Bitfolge ein Buchstabe oder ein Pixel ist? Aus dem Programm, das sie öffnet. Ein Bildprogramm liest die Bits als Farben, ein Texteditor versucht, dieselben Bits als Zeichen zu deuten, und erzeugt dann oft nur Zeichensalat.

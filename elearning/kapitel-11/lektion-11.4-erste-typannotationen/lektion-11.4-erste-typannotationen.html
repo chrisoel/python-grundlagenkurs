@@ -254,7 +254,7 @@
 <span class="c">#   Ergebnis → wieder eine Kommazahl</span></div>
 
   <div class="note">
-    <strong>Schreibweise merken:</strong> Parameter-Annotation: <code class="inline">name: typ</code>. Rückgabe-Annotation: <code class="inline">def funktion(...) -&gt; typ:</code>. Für den Einstieg reichen die einfachen Typen <code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code> und <code class="inline">bool</code> (aus Kapitel 2).
+    <strong>Schreibweise merken:</strong> Parameter-Annotation: <code class="inline">name: typ</code>. Rückgabe-Annotation: <code class="inline">def funktion(...) -&gt; typ:</code>. Gibt eine Funktion nichts zurück, schreibst du <code class="inline">-&gt; None</code>. Für den Einstieg reichen die einfachen Typen <code class="inline">int</code>, <code class="inline">float</code>, <code class="inline">str</code> und <code class="inline">bool</code> (aus Kapitel 2).
   </div>
 
   <h2>2. Modern statt umständlich</h2>
@@ -272,7 +272,7 @@
   </table>
 
   <h2>3. Hinweis, kein Zwang</h2>
-  <p>Das wichtigste Missverständnis: Python <em>erzwingt</em> die Typen nicht. Übergibst du trotz Annotation einen falschen Typ, läuft das Programm trotzdem, dem Interpreter sind die Hinweise zur Laufzeit egal. Sie sind Dokumentation für dich, dein Team und Werkzeuge wie VS Code, die dich <em>warnen</em>. Probier es aus (Abbildung 1):</p>
+  <p>Das wichtigste Missverständnis: Python <em>erzwingt</em> die Typen nicht. Übergibst du trotz Annotation einen falschen Typ, läuft das Programm trotzdem, dem Interpreter sind die Hinweise zur Laufzeit egal. Sie sind Dokumentation für dich, dein Team und Werkzeuge wie VS Code, die dich <em>warnen</em>. In VS Code musst du die Prüfung dafür einmal einschalten: in den Einstellungen nach „Type Checking Mode“ suchen und <code class="inline">basic</code> wählen. Probier es aus (Abbildung 1):</p>
 
   <div class="al">
     <div class="al-bar">annotations_labor.ipynb</div>

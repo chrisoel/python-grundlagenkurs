@@ -252,9 +252,10 @@ statistik.py: error: argument -b: not allowed with argument -a</span></div>
   <h2>3. subprocess: andere Programme fernsteuern</h2>
   <p>Das zweite Standbein der Automatisierung: <code class="inline">subprocess</code> startet beliebige Programme aus Python heraus und liest ihre Ausgabe ein:</p>
   <div class="code"><span class="k">import</span> subprocess
+<span class="k">import</span> sys        <span class="c"># sys.executable = genau das Python, das gerade läuft</span>
 <span class="k">import</span> platform   <span class="c"># Standardbibliothek: verrät das Betriebssystem</span>
 
-lauf = subprocess.run([<span class="s">"python3"</span>, <span class="s">"--version"</span>], capture_output=<span class="k">True</span>, text=<span class="k">True</span>)
+lauf = subprocess.run([sys.executable, <span class="s">"--version"</span>], capture_output=<span class="k">True</span>, text=<span class="k">True</span>)
 <span class="b">print</span>(lauf.returncode)        <span class="c"># 0 bedeutet Erfolg</span>
 <span class="b">print</span>(lauf.stdout.strip())
 
@@ -271,7 +272,7 @@ editor.wait()                 <span class="c"># blockierend warten, bis er endet
   <div class="pitfall">
     <strong>Typische Fehler und Missverständnisse:</strong>
     <ul>
-      <li><strong>Kommando als ein String:</strong> <code class="inline">subprocess.run("python3 --version")</code> scheitert (oder wird mit shell=True zum Sicherheitsrisiko). Immer die Liste nehmen: <code class="inline">["python3", "--version"]</code>.</li>
+      <li><strong>Kommando als ein String:</strong> <code class="inline">subprocess.run("python3 --version")</code> scheitert (oder wird mit shell=True zum Sicherheitsrisiko). Immer die Liste nehmen: <code class="inline">[sys.executable, "--version"]</code>.</li>
       <li><strong>input() und argparse mischen:</strong> Ein Tool sollte alle Eingaben als Argumente nehmen, sonst blockiert es in Automatisierungen.</li>
       <li><strong>Vergessen, dass type=int prüft:</strong> Die Umwandlung von Hand nach parse_args ist unnötig, argparse hat sie schon erledigt.</li>
     </ul>

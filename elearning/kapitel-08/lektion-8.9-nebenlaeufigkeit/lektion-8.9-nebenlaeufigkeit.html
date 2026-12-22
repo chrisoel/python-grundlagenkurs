@@ -285,7 +285,7 @@ threads = []
 <span class="b">print</span>(ergebnisse)
 <span class="out">[1, 4, 9, 16]</span>
   </div>
-  <p>Das with-Statement aus 8.5, hier sorgt es für das saubere Beenden der Threads. Neben <code class="inline">map</code> gibt es <code class="inline">submit</code>, das ein Future zurückgibt: einen Platzhalter für ein Ergebnis, das erst noch entsteht. Threads sind hier ideal, weil das Herunterladen vor allem Warten ist. Fürs reine Rechnen bremst dagegen der GIL, der Global Interpreter Lock, der Python-Threads nicht wirklich parallel rechnen lässt (siehe Vergleichstabelle oben). Genau dafür gibt es den nächsten Abschnitt.</p>
+  <p>Das with-Statement aus 8.5, hier sorgt es für das saubere Beenden der Threads. Neben <code class="inline">map</code> gibt es <code class="inline">submit</code>, das ein Future zurückgibt: einen Platzhalter für ein Ergebnis, das erst noch entsteht. Die Funktion <code class="inline">quadrat</code> ist hier nur ein einfacher Platzhalter: Ideal ist der Thread-Pool, wenn die Aufgabe vor allem wartet, etwa beim Herunterladen. Fürs reine Rechnen bremst dagegen der GIL, der Global Interpreter Lock, der Python-Threads nicht wirklich parallel rechnen lässt (siehe Vergleichstabelle oben). Genau dafür gibt es den nächsten Abschnitt.</p>
 
   <h2>6. multiprocessing: echte Parallelität</h2>
   <p>Für rechenintensive Arbeit tauschst du den Pool aus, gleiche Schnittstelle, echte Parallelität auf allen Kernen. Nur eine neue Regel kommt hinzu:</p>

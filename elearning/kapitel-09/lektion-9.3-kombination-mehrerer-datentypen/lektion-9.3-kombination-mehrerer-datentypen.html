@@ -211,7 +211,7 @@
 ]
 <span class="b">print</span>(adressen[<span class="n">0</span>][<span class="s">"name"</span>])   <span class="c"># Ausgabe: DeepL SE</span></div>
   <div class="funfact">
-    <strong>Das Format der Web-Welt:</strong> Datenbanken und Internet-Schnittstellen (APIs) senden Daten fast immer als „Liste von Dictionaries“ an Python zurück. Genau diese Struktur entsteht auch, wenn du eine JSON-Datei mit <code class="inline">json.load</code> einliest (aus 8.8). Wer das beherrscht, kann Daten aus dem ganzen Web verarbeiten.
+    <strong>Das Format der Web-Welt:</strong> Internet-Schnittstellen (APIs) liefern Daten sehr oft als „Liste von Dictionaries“, meist im JSON-Format. Liest du eine solche JSON-Datei mit <code class="inline">json.load</code> ein (aus 8.8), bekommst du genau diese Struktur. Wer das beherrscht, kann Daten aus dem ganzen Web verarbeiten.
   </div>
 
   <p>Der eigentliche Alltag beginnt aber erst, wenn du die Tabelle <strong>durchläufst</strong>. Mit einer <code class="inline">for</code>-Schleife (aus 3.3) holst du aus jedem Datensatz die Felder, hier Bastis Teilnehmerliste:</p>

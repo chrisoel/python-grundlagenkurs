@@ -236,8 +236,9 @@
   <div class="code">alter = <span class="n">25</span>
 <span class="k">assert</span> alter >= <span class="n">0</span>                              <span class="c"># still, weil wahr</span>
 
-<span class="k">assert</span> alter < <span class="n">0</span>, <span class="s">"Alter darf nicht negativ sein"</span>   <span class="c"># AssertionError + Meldung</span></div>
-  <p>Die Meldung nach dem Komma ist optional, aber sehr empfehlenswert: Sie erscheint im <span class="glossar" data-term="AssertionError">AssertionError</span> und erklärt sofort, welche Annahme verletzt wurde.</p>
+alter = <span class="n">-3</span>
+<span class="k">assert</span> alter >= <span class="n">0</span>, <span class="s">"Alter darf nicht negativ sein"</span>   <span class="c"># AssertionError + Meldung</span></div>
+  <p>Hinter <code class="inline">assert</code> steht immer die Bedingung, die gelten <em>muss</em>, nicht der Fehlerfall. Die Meldung nach dem Komma ist optional, aber sehr empfehlenswert: Sie erscheint im <span class="glossar" data-term="AssertionError">AssertionError</span> und erklärt sofort, welche Annahme verletzt wurde.</p>
 
   <h2>3. Annahmen in Funktionen absichern</h2>
   <p>Am häufigsten steht <code class="inline">assert</code> am Anfang einer Funktion und prüft, ob die übergebenen Werte überhaupt sinnvoll sind. So dokumentierst du deine Annahme direkt im Code:</p>
@@ -301,7 +302,7 @@ python -O programm.py</div>
 
   <h2>7. Wofür assert wirklich gut ist</h2>
   <p>Richtig eingesetzt ist <code class="inline">assert</code> ein starkes Werkzeug:</p>
-  <p>Beim <strong>Debugging</strong> hilft es, Annahmen festzunageln und Bugs früh dort zu fangen, wo sie entstehen, statt erst später an einer ganz anderen Stelle. Es <strong>dokumentiert</strong> nebenbei, was an einer Stelle gelten muss, lesbar direkt im Code. Im professionellen Umfeld ist es außerdem das Herzstück des automatisierten Software-Testens. Das ist allerdings ein fortgeschrittenes Thema und wird in diesem Einsteigerkurs nicht weiter behandelt.</p>
+  <p>Beim <strong>Debugging</strong> hilft es, Annahmen festzunageln und Bugs früh dort zu fangen, wo sie entstehen, statt erst später an einer ganz anderen Stelle. Es <strong>dokumentiert</strong> nebenbei, was an einer Stelle gelten muss, lesbar direkt im Code. Im professionellen Umfeld ist es außerdem das Herzstück des automatisierten Software-Testens. Das ist allerdings ein fortgeschrittenes Thema; einen ersten Einblick in Tests gibt dir die Zusatzlektion 11.5.</p>
 
   <div class="pitfall">
     <strong>Typische Fehler:</strong>

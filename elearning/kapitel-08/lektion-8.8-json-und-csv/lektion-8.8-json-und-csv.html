@@ -232,11 +232,11 @@ teilnehmerin = {
 }
 
 <span class="c"># Speichern: dump schreibt direkt in die geöffnete Datei</span>
-<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>, <span class="s">"w"</span>) <span class="k">as</span> datei:
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
     json.dump(teilnehmerin, datei, indent=<span class="n">2</span>, ensure_ascii=<span class="k">False</span>)
 
 <span class="c"># Laden: load liest die Datei und baut das Dictionary wieder auf</span>
-<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>) <span class="k">as</span> datei:
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
     geladen = json.load(datei)
 
 <span class="b">print</span>(geladen[<span class="s">"name"</span>], geladen[<span class="s">"punkte"</span>])

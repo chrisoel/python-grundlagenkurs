@@ -260,7 +260,7 @@
     </div>
   </div>
   <p class="figcaption">Abbildung 1: Live-Simulation eines Notiz-Programms. Speichere und durchsuche Notizen wie in einer echten Datei.</p>
-  <p style="font-size:0.84rem;color:var(--grey-muted);">Dahinter steckt: <code class="inline">with open("notizen.txt", modus) as datei: datei.write(notiz + "\n")</code> zum Speichern und <code class="inline">for zeile in datei: if suche in zeile</code> zum Durchsuchen.</p>
+  <p style="font-size:0.84rem;color:var(--grey-muted);">Dahinter steckt: <code class="inline">with open("notizen.txt", modus, encoding="utf-8") as datei: datei.write(notiz + "\n")</code> zum Speichern und <code class="inline">for zeile in datei: if suche in zeile</code> zum Durchsuchen.</p>
 
   <h2>2. Protokoll-Meister: Logdateien führen</h2>
   <p>Ein Log ist das Tagebuch deines Programms. Da Ereignisse über Tage gesammelt werden, ist Modus <code class="inline">"a"</code> hier unverzichtbar, sonst wäre nach jedem Start alles Bisherige weg:</p>

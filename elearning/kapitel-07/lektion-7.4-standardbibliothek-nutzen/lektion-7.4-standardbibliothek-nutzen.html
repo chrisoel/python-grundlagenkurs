@@ -305,7 +305,7 @@ locale.setlocale(locale.LC_TIME, <span class="s">""</span>)   <span class="c"># 
       <tr><td>string</td><td>Konstanten wie ascii_letters und digits, dazu Template-Strings für einfache Textbausteine.</td></tr>
       <tr><td>&#11088; re</td><td>Reguläre Ausdrücke: Suchen und Ersetzen nach Mustern statt festem Text. Deine Lektion 5.4.</td></tr>
       <tr><td>difflib</td><td>Vergleicht Texte und zeigt Unterschiede, die Technik hinter „Diff“-Ansichten. Lohnt für eigene Vergleichs-Werkzeuge.</td></tr>
-      <tr><td>&#11088; textwrap</td><td>Bricht Text auf Zeilenbreite um, rückt ein, kürzt mit „&hellip;“. Der schnellste Weg zu ordentlicher Konsolen-Ausgabe.</td></tr>
+      <tr><td>&#11088; textwrap</td><td>Bricht Text auf Zeilenbreite um, rückt ein, kürzt mit „[...]“. Der schnellste Weg zu ordentlicher Konsolen-Ausgabe.</td></tr>
       <tr><td>unicodedata</td><td>Fragt die Unicode-Datenbank ab, z. B. um Akzente zu entfernen (Namen normalisieren!).</td></tr>
       <tr><td>stringprep, readline, rlcompleter</td><td>Spezialfälle: Internet-Namensregeln und Kommandozeilen-Eingabehistorie.</td></tr>
     </tbody>
@@ -408,7 +408,7 @@ locale.setlocale(locale.LC_TIME, <span class="s">""</span>)   <span class="c"># 
   <table class="atlas">
     <thead><tr><th>Modul</th><th>Wozu es gut ist &middot; wann sich der Blick lohnt</th></tr></thead>
     <tbody>
-      <tr><td>&#11088; hashlib</td><td>Hash-Funktionen (SHA-256 &amp; Co.): Prüfsummen für Dateien, Grundlage der Passwort-Regeln aus 10.7.</td></tr>
+      <tr><td>&#11088; hashlib</td><td>Hash-Funktionen (SHA-256 &amp; Co.): Prüfsummen für Dateien. Für Passwörter nur die langsamen Verfahren daraus, z. B. scrypt (10.7).</td></tr>
       <tr><td>hmac</td><td>Hashes mit Schlüssel, um Nachrichten gegen Manipulation zu sichern.</td></tr>
       <tr><td>&#11088; secrets</td><td>Kryptografisch sichere Zufallswerte für Passwörter und Tokens. Merksatz: random für Spiele, secrets für Sicherheit.</td></tr>
     </tbody>
@@ -434,7 +434,7 @@ locale.setlocale(locale.LC_TIME, <span class="s">""</span>)   <span class="c"># 
       <tr><td>&#11088; argparse</td><td>Argumente, Schalter und Gratis-Hilfeseite für eigene Tools, deine Lektion 7.7.</td></tr>
       <tr><td>&#11088; getpass</td><td>Passwörter verdeckt einlesen, ohne Echo auf dem Bildschirm (10.7).</td></tr>
       <tr><td>cmd, fileinput, curses (+ Unterpakete)</td><td>Eigene interaktive Kommando-Interpreter, Zeilen-Ströme und Text-Oberflächen im Terminal.</td></tr>
-      <tr><td>optparse, getopt</td><td>Die Vorgänger von argparse, nur noch in altem Code, nicht mehr verwenden.</td></tr>
+      <tr><td>optparse, getopt</td><td>Ältere Alternativen zu argparse. Für neue Tools nimmst du argparse, optparse nur noch in Spezialfällen.</td></tr>
     </tbody>
   </table>
 

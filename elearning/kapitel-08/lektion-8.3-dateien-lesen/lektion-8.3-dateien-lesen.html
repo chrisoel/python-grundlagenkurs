@@ -271,7 +271,7 @@ Milch
   </div>
 
   <div class="callout">
-    <strong>Ausblick:</strong> Dateien lassen sich auch gezielt an einer bestimmten Position lesen. Mit <code class="inline">datei.seek(7)</code> springst du zu Zeichen 7, mit <code class="inline">datei.tell()</code> fragst du die aktuelle Position ab. Und wer keine Texte, sondern rohe Bytes verarbeiten will, etwa bei Bildern, öffnet die Datei im Binärmodus <code class="inline">"rb"</code>. Beides brauchst du in diesem Kurs nicht, aber es ist gut zu wissen, dass es diese Werkzeuge gibt.
+    <strong>Ausblick:</strong> Dateien lassen sich auch gezielt an einer bestimmten Position lesen. Mit <code class="inline">datei.tell()</code> merkst du dir die aktuelle Position, mit <code class="inline">datei.seek(position)</code> springst du dorthin zurück, mit <code class="inline">datei.seek(0)</code> an den Anfang. (Die Position zählt keine Zeichen: Umlaute belegen in UTF-8 zwei Bytes.) Und wer keine Texte, sondern rohe Bytes verarbeiten will, etwa bei Bildern, öffnet die Datei im Binärmodus <code class="inline">"rb"</code>. Beides brauchst du in diesem Kurs nicht, aber es ist gut zu wissen, dass es diese Werkzeuge gibt.
   </div>
   <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/io.html" target="_blank" rel="noopener">Python-Doku: io, Streams (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/06_004.html" target="_blank" rel="noopener">OpenBook Kap. 6.4.2–6.4.3 „Methoden des Dateiobjekts, seek()“ (dt.)</a></p>
 

@@ -244,7 +244,7 @@
     </tbody>
   </table>
 
-  <p><strong>Zusatz:</strong> Die letzte Spalte übersetzt die Konvention ins UML-Klassendiagramm aus 10.2: <code class="inline">+</code> heißt öffentlich, <code class="inline">-</code> privat. UML kennt zusätzlich <code class="inline">#</code> (geschützt) und <code class="inline">~</code> (paketweit), die dir vor allem in Java-lastigen Lehrbüchern begegnen; für Python reichen Plus und Minus.</p>
+  <p><strong>Zusatz:</strong> Die letzte Spalte übersetzt die Konvention ins UML-Klassendiagramm aus 10.2: <code class="inline">+</code> heißt öffentlich, <code class="inline">#</code> geschützt (intern, auch für Kindklassen gedacht), <code class="inline">-</code> privat. UML kennt zusätzlich <code class="inline">~</code> (paketweit), das dir vor allem in Java-lastigen Lehrbüchern begegnet.</p>
 
   <div class="note">
     <strong>Bitte statt Zaun:</strong> Der einfache Unterstrich <code class="inline">_kontostand</code> ist kein technisches Schloss, sondern eine Vereinbarung unter Programmierern: „Das ist intern, fass es nicht direkt an." Python vertraut darauf, dass alle Beteiligten erwachsen genug sind, sich daran zu halten. So beschreibt es auch die offizielle Python-Dokumentation im Abschnitt <a href="https://docs.python.org/3/tutorial/classes.html#private-variables" target="_blank" rel="noopener">Private Variables</a> (englisch), dort ist auch das Name Mangling mit <code class="inline">__</code> erklärt.
@@ -258,7 +258,7 @@
         <span class="self">self</span>._kontostand = start        <span class="c"># intern: bitte nur über Methoden ändern</span>
 
     <span class="k">def</span> auszahlen(<span class="self">self</span>, betrag):
-        <span class="k">if</span> betrag &lt; <span class="n">0</span>:
+        <span class="k">if</span> betrag &lt;= <span class="n">0</span>:
             <span class="b">print</span>(<span class="s">"Abgelehnt: Betrag muss positiv sein."</span>)
         <span class="k">elif</span> betrag &gt; <span class="self">self</span>._kontostand:
             <span class="b">print</span>(<span class="s">"Abgelehnt: Deckung reicht nicht."</span>)
@@ -282,7 +282,7 @@
           <h4>✓ Über Methode (geprüft)</h4>
           <p class="sub">konto.auszahlen(betrag)</p>
           <div class="kp-row">
-            <input id="kpBetrag" type="number" value="40" min="0">
+            <input id="kpBetrag" type="number" value="40" min="1">
             <button class="kp-act" id="kpAuszahlen">auszahlen()</button>
           </div>
           <div class="kp-fb idle" id="kpFbSafe">Die Methode lehnt zu hohe Beträge ab.</div>
@@ -303,7 +303,7 @@
   <p class="figcaption">Abbildung 1: Interaktiver Kapselungs-Demonstrator. Sieh, wie Unterstriche interne von öffentlichen Attributen abgrenzen.</p>
 
   <div class="funfact">
-    <strong>Was <code class="inline">__</code> wirklich tut (Name Mangling):</strong> Schreibst du <code class="inline">self.__pin</code> in einer Klasse <code class="inline">Konto</code>, benennt Python das Attribut intern in <code class="inline">_Konto__pin</code> um. Von außen führt <code class="inline">obj.__pin</code> dann zu einem Fehler. Echte „Unknackbarkeit" ist das aber nicht, wer <code class="inline">obj._Konto__pin</code> schreibt, käme weiterhin heran. Es ist eine Hürde, kein Tresor.
+    <strong>Was <code class="inline">__</code> wirklich tut (Name Mangling):</strong> Schreibst du <code class="inline">self.__pin</code> in einer Klasse <code class="inline">Konto</code>, benennt Python das Attribut intern in <code class="inline">_Konto__pin</code> um. Liest du von außen <code class="inline">obj.__pin</code>, gibt es einen <code class="inline">AttributeError</code>. Schreiben legt dagegen still ein neues Attribut <code class="inline">__pin</code> an, das echte bleibt unverändert. Echte „Unknackbarkeit" ist das aber nicht, wer <code class="inline">obj._Konto__pin</code> schreibt, käme weiterhin heran. Es ist eine Hürde, kein Tresor.
   </div>
 
   <div class="note">
@@ -315,7 +315,7 @@
 
   <div class="code"><span class="k">class</span> <span class="b">Konto</span>:
     <span class="k">def</span> __init__(<span class="self">self</span>, stand):
-        <span class="self">self</span>._stand = stand             <span class="c"># intern, per Konvention</span>
+        <span class="self">self</span>.stand = stand              <span class="c"># läuft schon über den geprüften Setter</span>
 
     <span class="k">@property</span>
     <span class="k">def</span> stand(<span class="self">self</span>):                   <span class="c"># Lesen: konto.stand (ohne Klammern)</span>
@@ -352,6 +352,7 @@ passwort = getpass(<span class="s">"Passwort: "</span>)              <span class
 passwort_hash = bcrypt.hashpw(passwort.encode(), bcrypt.gensalt())
 
 <span class="c"># Beim Login: Eingabe gegen den gespeicherten Hash prüfen</span>
+eingabe = getpass(<span class="s">"Passwort: "</span>)
 <span class="k">if</span> bcrypt.checkpw(eingabe.encode(), passwort_hash):
     <span class="b">print</span>(<span class="s">"Login erfolgreich"</span>)</div>
   <div class="funfact">
@@ -458,8 +459,8 @@ passwort_hash = bcrypt.hashpw(passwort.encode(), bcrypt.gensalt())
 
   document.getElementById('kpAuszahlen').addEventListener('click', function(){
     var b = parseInt(document.getElementById('kpBetrag').value, 10);
-    if (isNaN(b) || b < 0){
-      fbSafe.className = 'kp-fb no'; fbSafe.textContent = 'auszahlen() erwartet einen Betrag ≥ 0.';
+    if (isNaN(b) || b <= 0){
+      fbSafe.className = 'kp-fb no'; fbSafe.textContent = 'Abgelehnt: Betrag muss positiv sein.';
       return;
     }
     if (b > stand){

@@ -358,7 +358,7 @@ person[<span class="s">"stadt"</span>] = <span class="s">"Berlin"</span>  <span 
   </div>
 
   <div class="note">
-    <strong>Neu ab Python 3.15 (frozendict):</strong> Soll sich ein Dictionary nach dem Erstellen nicht mehr ändern lassen, nimm ein <code class="inline">frozendict</code>. Lesen funktioniert wie gewohnt, jeder Änderungsversuch löst einen <code class="inline">TypeError</code> aus. Das passt zum Beispiel für feste Einstellungen. In älteren Versionen gibt es den Namen nicht, dort erscheint ein <code class="inline">NameError</code>.
+    <strong>Neu ab Python 3.15 (frozendict):</strong> Soll sich ein Dictionary nach dem Erstellen nicht mehr ändern lassen, nimm ein <code class="inline">frozendict</code>. Lesen funktioniert wie gewohnt, eine Zuweisung löst einen <code class="inline">TypeError</code> aus, und ändernde Methoden wie <code class="inline">update()</code> oder <code class="inline">pop()</code> gibt es gar nicht erst (<code class="inline">AttributeError</code>). Das passt zum Beispiel für feste Einstellungen. In älteren Versionen gibt es den Namen nicht, dort erscheint ein <code class="inline">NameError</code>.
   </div>
   <div class="code">einstellungen = <span class="b">frozendict</span>(sprache=<span class="s">"de"</span>, version=<span class="n">2</span>)
 <span class="b">print</span>(einstellungen[<span class="s">"sprache"</span>])   <span class="c"># de</span>
@@ -380,7 +380,7 @@ einstellungen[<span class="s">"version"</span>] = <span class="n">3</span>      
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
   <section class="quellen">
     <p>&#128214; <a href="https://docs.python.org/3/tutorial/datastructures.html#dictionaries" target="_blank" rel="noopener">Python-Dokumentation: Dictionaries (Tutorial)</a></p>
-    <p>&#128214; <a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" target="_blank" rel="noopener">Python-Dokumentation: Mapping Types – dict (Bibliotheksreferenz)</a></p>
+    <p>&#128214; <a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict-frozendict" target="_blank" rel="noopener">Python-Dokumentation: Mapping Types – dict (Bibliotheksreferenz)</a></p>
     <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/14_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 14.1: Dictionary – dict</a></p>
   </section>
 

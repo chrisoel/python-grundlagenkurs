@@ -298,7 +298,7 @@
         <td><a class="doclink" href="https://www.anaconda.com/" target="_blank" rel="noopener">Anaconda</a></td>
         <td>Eine Distribution: Python plus hunderte vorinstallierte Pakete (v.&nbsp;a. für Datenanalyse) plus eigene Werkzeuge.</td>
         <td>Alles aus einer Hand, beliebt in Data Science und Lehre.</td>
-        <td>Sehr großer Download (mehrere GB), deutlich mehr, als Einsteiger brauchen; für größere Firmen gelten eigene Lizenzbedingungen.</td>
+        <td>Großer Download (rund 1 GB, installiert deutlich mehr), weit mehr, als Einsteiger brauchen; für größere Firmen gelten eigene Lizenzbedingungen.</td>
       </tr>
       <tr>
         <td><a class="doclink" href="https://www.anaconda.com/docs/getting-started/miniconda/main" target="_blank" rel="noopener">Miniconda</a></td>
@@ -334,7 +334,7 @@
 
   <p>So sieht VS Code mit einem geöffneten Notebook aus (Abbildung 1):</p>
   <figure>
-    <div class="ide" role="img" aria-label="VS Code mit geöffnetem Notebook: links die Aktivitätsleiste und der Dateibrowser mit erste_schritte.ipynb, in der Mitte das Notebook mit einer Markdown-Zelle und einer Code-Zelle samt Ausgabe, oben rechts der ausgewählte Kernel Python 3.14.">
+    <div class="ide" role="img" aria-label="VS Code mit geöffnetem Notebook: links die Aktivitätsleiste und der Dateibrowser mit erste_schritte.ipynb, in der Mitte das Notebook mit einer Markdown-Zelle und einer Code-Zelle samt Ausgabe, oben rechts der ausgewählte Kernel Python 3.15.">
       <div class="ide-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">erste_schritte.ipynb · Visual Studio Code</span></div>
       <div class="ide-body">
         <div class="ide-act"><span class="on">&#9776;</span><span>&#9906;</span><span>&#11042;</span><span>&#9655;</span><span>&#9638;</span></div>
@@ -344,7 +344,7 @@
           <div class="f active"><span class="ic">&#9636;</span>erste_schritte.ipynb</div>
         </div>
         <div class="ide-main">
-          <div class="ide-tabs"><span class="ide-tab"><span class="ic">&#9636;</span>erste_schritte.ipynb</span><span class="ide-kernel"><span class="kdot"></span>Python 3.14</span></div>
+          <div class="ide-tabs"><span class="ide-tab"><span class="ic">&#9636;</span>erste_schritte.ipynb</span><span class="ide-kernel"><span class="kdot"></span>Python 3.15</span></div>
           <div class="ide-editor">
             <div class="ide-c"><span class="run"></span><div class="body"><div class="md"><h4>Erste Schritte</h4><p>Mein erstes Notebook in VS Code.</p></div></div></div>
             <div class="ide-c"><span class="run">&#9655;</span><div class="body"><div class="src"><span class="b">print</span>(<span class="s">"Hallo Welt"</span>)</div><div class="out">Hallo Welt</div></div></div>
@@ -352,7 +352,7 @@
         </div>
       </div>
     </div>
-    <figcaption class="figcaption">Abbildung 1: VS Code direkt mit geöffnetem Notebook. Links die Aktivitätsleiste und der Dateibrowser mit erste_schritte.ipynb, in der Mitte das Notebook, oben rechts der ausgewählte Kernel (Python 3.14).</figcaption>
+    <figcaption class="figcaption">Abbildung 1: VS Code direkt mit geöffnetem Notebook. Links die Aktivitätsleiste und der Dateibrowser mit erste_schritte.ipynb, in der Mitte das Notebook, oben rechts der ausgewählte Kernel (Python 3.15).</figcaption>
   </figure>
 
   <h2>Ein Notebook besteht aus Zellen</h2>
@@ -360,7 +360,7 @@
 
   <figure>
     <div class="nb" role="img" aria-label="Notebook mit einer Markdown-Zelle und zwei Code-Zellen samt Ausgaben Hallo Welt und 7">
-      <div class="nb-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">erste_schritte.ipynb</span><span class="kernel"><span class="kdot"></span>Python 3.14</span></div>
+      <div class="nb-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">erste_schritte.ipynb</span><span class="kernel"><span class="kdot"></span>Python 3.15</span></div>
       <div class="nb-body">
         <div class="cell md"><div class="gutter"></div><div class="box"><h4>Erste Schritte</h4><p>Mein erstes Notebook in VS Code.</p></div></div>
         <div class="cell code"><div class="gutter">[1]:</div><div class="box"><div class="src"><span class="b">print</span>(<span class="s">"Hallo Welt"</span>)</div><div class="out">Hallo Welt</div></div></div>
@@ -385,15 +385,16 @@ ergebnis</div><div class="out">7</div></div></div>
   </div>
 
   <h2>Variablen bleiben erhalten</h2>
-  <p>Ein wichtiger Punkt: Alles, was du in einer Zelle definierst, bleibt im Kernel erhalten und steht den folgenden Zellen zur Verfügung. Das gilt zum Beispiel für Variablen. Du erinnerst dich an Kapitel 0: Eine Variable ist ein benannter Merkzettel für einen Wert. In Abbildung 2 merkt sich die Variable <code class="inline">ergebnis</code> den Wert <code class="inline">7</code>; eine dritte Zelle könnte einfach <code class="inline">print(ergebnis)</code> aufrufen und würde weiterhin <code class="inline">7</code> ausgeben. (Ausführlich üben wir Variablen in Kapitel 2.)</p>
+  <p>Ein wichtiger Punkt: Alles, was du in einer Zelle definierst, bleibt im Kernel erhalten und steht den folgenden Zellen zur Verfügung. Das gilt zum Beispiel für Variablen. Du erinnerst dich an Kapitel 0: Eine Variable ist ein Namensschild, das auf einen Wert zeigt. In Abbildung 2 merkt sich die Variable <code class="inline">ergebnis</code> den Wert <code class="inline">7</code>; eine dritte Zelle könnte einfach <code class="inline">print(ergebnis)</code> aufrufen und würde weiterhin <code class="inline">7</code> ausgeben. (Ausführlich üben wir Variablen in Kapitel 2.)</p>
 
   <div class="note">
-    <strong>Gut zu wissen:</strong> Dieser Zustand bleibt erhalten, bis der Kernel neu gestartet wird. Ein <em>Kernel-Neustart</em> setzt alles zurück, alle Variablen sind dann wieder leer, als hättest du gerade erst begonnen. Das ist nützlich, wenn du „bei null" anfangen möchtest.
+    <strong>Gut zu wissen:</strong> Dieser Zustand bleibt erhalten, bis der Kernel neu gestartet wird. Ein <em>Kernel-Neustart</em> setzt alles zurück, alle Variablen sind dann verschwunden, als hättest du gerade erst begonnen. Greifst du auf eine zu, meldet Python einen <code class="inline">NameError</code>, bis du ihre Zelle erneut ausführst. Das ist nützlich, wenn du „bei null" anfangen möchtest.
   </div>
 
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
   <section class="quellen">
-    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/02_002.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 2.2: „Die Installation von Python“</a></p>
+    <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/02_002.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Abschnitt 2.2: „Die Installation von Python“</a> (beschreibt nur die Anaconda-Variante)</p>
+    <p>&#128214; <a href="https://docs.python.org/3/using/index.html" target="_blank" rel="noopener">Python-Dokumentation: Python Setup and Usage</a> (Installation von python.org, englisch)</p>
     <p>&#128214; <a href="https://openbook.rheinwerk-verlag.de/python/03_001.html" target="_blank" rel="noopener">OpenBook Python 3 (Rheinwerk), Kapitel 3: „Erste Schritte im interaktiven Modus“</a></p>
   </section>
 
@@ -426,7 +427,7 @@ ergebnis</div><div class="out">7</div></div></div>
     <div class="tf-quiz" data-correct="false">
       <p class="quiz-question">Nach einem Kernel-Neustart stehen alle vorher definierten Variablen weiterhin zur Verfügung.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
-      <div class="quiz-feedback quiz-feedback-wrong">Ein Kernel-Neustart setzt alles zurück: Alle Variablen sind danach wieder leer, als hättest du gerade erst begonnen. Die richtige Antwort ist „Falsch“.</div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ein Kernel-Neustart setzt alles zurück: Alle Variablen sind danach verschwunden, als hättest du gerade erst begonnen. Die richtige Antwort ist „Falsch“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig. Ein Neustart setzt den Zustand zurück.</div>
     </div>
   </div>

@@ -300,7 +300,7 @@ weg            <span class="c"># in der Konsole: Laenge(5, 'cm')</span></div>
   </table>
 
   <div class="note">
-    <strong>Faustregel, <code class="inline">__repr__</code> zuerst:</strong> Definierst du nur <code class="inline">__repr__</code>, nutzt Python es auch für <code class="inline">print()</code>. Umgekehrt klappt das nicht: Nur <code class="inline">__str__</code> lässt die Konsolen-Darstellung hässlich. Wenn du dich für eine Methode entscheidest, nimm also <code class="inline">__repr__</code>, sie deckt beide Fälle ab.
+    <strong>Faustregel, <code class="inline">__repr__</code> zuerst:</strong> Definierst du nur <code class="inline">__repr__</code>, nutzt Python es auch für <code class="inline">print()</code>. Umgekehrt klappt das nicht: Nur <code class="inline">__str__</code> lässt die Konsolen-Darstellung hässlich. Wenn du dich für eine Methode entscheidest, nimm also <code class="inline">__repr__</code>, sie deckt beide Fälle ab. Auch <code class="inline">print(liste)</code> zeigt die Elemente einer Liste mit <code class="inline">__repr__</code>, selbst wenn <code class="inline">__str__</code> definiert ist.
   </div>
 
   <div class="funfact">
@@ -319,9 +319,13 @@ weg            <span class="c"># in der Konsole: Laenge(5, 'cm')</span></div>
         <span class="k">return</span> <span class="s">f"Laenge({</span><span class="self">self</span><span class="s">.wert}, '{</span><span class="self">self</span><span class="s">.einheit}')"</span>
 
     <span class="k">def</span> __eq__(<span class="self">self</span>, andere):              <span class="c"># definiert ==</span>
+        <span class="k">if not</span> <span class="b">isinstance</span>(andere, <span class="b">Laenge</span>):
+            <span class="k">return</span> NotImplemented             <span class="c"># fremder Typ: Vergleich ergibt False</span>
         <span class="k">return</span> <span class="self">self</span>.wert == andere.wert <span class="k">and</span> <span class="self">self</span>.einheit == andere.einheit
 
     <span class="k">def</span> __add__(<span class="self">self</span>, andere):             <span class="c"># definiert +</span>
+        <span class="k">if</span> <span class="self">self</span>.einheit != andere.einheit:
+            <span class="k">raise</span> ValueError(<span class="s">"Einheiten passen nicht zusammen"</span>)
         <span class="k">return</span> <span class="b">Laenge</span>(<span class="self">self</span>.wert + andere.wert, <span class="self">self</span>.einheit)
 
 <span class="b">print</span>(<span class="b">Laenge</span>(<span class="n">5</span>, <span class="s">'cm'</span>) == <span class="b">Laenge</span>(<span class="n">5</span>, <span class="s">'cm'</span>))   <span class="c"># True, dank __eq__</span>

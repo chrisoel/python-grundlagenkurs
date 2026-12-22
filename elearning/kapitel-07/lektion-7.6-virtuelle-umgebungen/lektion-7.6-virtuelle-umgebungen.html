@@ -277,6 +277,7 @@
     <strong>Typische Fehler:</strong>
     <ul>
       <li><strong>Erstellt, aber nicht aktiviert:</strong> Der häufigste Fehler. Ohne Aktivierung installiert <code class="inline">pip</code> weiter global. Schau immer auf das <code class="inline">(.venv)</code> im Terminal!</li>
+      <li><strong>PowerShell blockiert das Aktivieren:</strong> Meldet Windows, dass die Ausführung von Skripts deaktiviert ist, nimm die Eingabeaufforderung (cmd). Oder erlaube lokale Skripte für dein Konto: <code class="inline">Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>. Das ändert eine Sicherheitseinstellung, frag auf einem Firmen- oder Schulrechner vorher nach.</li>
       <li><strong>venv-Ordner mitkopieren:</strong> Schick beim Teilen nicht den <code class="inline">.venv</code>-Ordner mit (groß, systemspezifisch). Schick stattdessen eine <code class="inline">requirements.txt</code> mit der Paketliste (wie man sie mit <code class="inline">pip freeze</code> erzeugt, steht im Zusatzwissen von 7.5).</li>
       <li><strong>Code vs. Terminal:</strong> Die venv-Befehle sind kein Python-Code, sie gehören in die Shell, nicht in die <code class="inline">.py</code>-Datei (wie schon bei pip, 7.5).</li>
       <li><strong>Immer neu erstellen?</strong> Nein, einmal pro Projekt erstellen, aber in jedem neuen Terminal-Fenster neu <em>aktivieren</em>.</li>
@@ -310,9 +311,9 @@
     </div>
 
     <div class="tf-quiz" data-correct="true">
-      <p class="quiz-question">Eine Umgebung muss nach dem Erstellen auch noch aktiviert werden, damit pip dort installiert.</p>
+      <p class="quiz-question">Damit ein einfaches <code>pip install</code> in der Umgebung landet, muss sie nach dem Erstellen noch aktiviert werden.</p>
       <div class="quiz-buttons"><button class="quiz-btn" data-answer="true">Wahr</button><button class="quiz-btn" data-answer="false">Falsch</button></div>
-      <div class="quiz-feedback quiz-feedback-wrong">Ohne Aktivierung landet alles weiter global. Die richtige Antwort ist „Wahr“.</div>
+      <div class="quiz-feedback quiz-feedback-wrong">Ohne Aktivierung landet ein einfaches <code>pip install</code> weiter global. Die richtige Antwort ist „Wahr“.</div>
       <div class="quiz-feedback quiz-feedback-right">Richtig.</div>
     </div>
 
