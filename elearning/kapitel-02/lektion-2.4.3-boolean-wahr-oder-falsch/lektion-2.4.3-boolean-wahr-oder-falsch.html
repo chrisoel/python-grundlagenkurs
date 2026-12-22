@@ -378,8 +378,9 @@ bestanden = punktzahl &gt;= <span class="n">10</span>  <span class="c"># Ist 12 
     else if (o === '<') r = (a < b);
     else if (o === '>=') r = (a >= b);
     else r = (a <= b);
-    vres.textContent = r ? 'True' : 'False';
-    vres.className = 'vsim-result ' + (r ? 't' : 'f');
+    var leer = isNaN(a) || isNaN(b);
+    vres.textContent = leer ? '–' : (r ? 'True' : 'False');
+    vres.className = 'vsim-result ' + (leer ? '' : (r ? 't' : 'f'));
     var aTxt = isNaN(a) ? '?' : (Number.isInteger(a) ? a : a);
     var bTxt = isNaN(b) ? '?' : (Number.isInteger(b) ? b : b);
     vexpr.textContent = 'print(' + aTxt + ' ' + o + ' ' + bTxt + ')';

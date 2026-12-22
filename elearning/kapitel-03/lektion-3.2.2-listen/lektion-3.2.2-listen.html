@@ -453,9 +453,9 @@ zahlen.<span class="b">sort</span>()               <span class="c"># zahlen ist 
     lexExpr.textContent = expr; lexRes.textContent = res;
   }
   var modes = {
-    i0:  { idx:[0], expr:'farben[0]', res:'"rot"' },
-    i2:  { idx:[2], expr:'farben[2]', res:'"gruen"' },
-    in1: { idx:[3], expr:'farben[-1]', res:'"gelb"' },
+    i0:  { idx:[0], expr:'farben[0]', res:"'rot'" },
+    i2:  { idx:[2], expr:'farben[2]', res:"'gruen'" },
+    in1: { idx:[3], expr:'farben[-1]', res:"'gelb'" },
     s13: { idx:[1,2], expr:'farben[1:3]', res:"['blau', 'gruen']" },
     srev:{ idx:[0,1,2,3], expr:'farben[::-1]', res:"['gelb', 'gruen', 'blau', 'rot']" }
   };
@@ -497,12 +497,12 @@ zahlen.<span class="b">sort</span>()               <span class="c"># zahlen ist 
   var fsDemos = {
     append: function () {
       fsExpr.textContent = '>>> fruechte.append("🍓")';
-      fsRes.textContent = '["🍎", "🍌", "🍊", "🍓"]';
+      fsRes.textContent = "['🍎', '🍌', '🍊', '🍓']";
       fsAfter(220, function () { fsTrain.appendChild(fsMakeCell('🍓', true)); fsReindex(); });
     },
     insert: function () {
       fsExpr.textContent = '>>> fruechte.insert(1, "🍇")';
-      fsRes.textContent = '["🍎", "🍇", "🍌", "🍊"]';
+      fsRes.textContent = "['🍎', '🍇', '🍌', '🍊']";
       fsAfter(220, function () {
         var cells = fsTrain.querySelectorAll('.fruit-cell');
         fsTrain.insertBefore(fsMakeCell('🍇', true), cells[1]);
@@ -511,14 +511,14 @@ zahlen.<span class="b">sort</span>()               <span class="c"># zahlen ist 
     },
     extend: function () {
       fsExpr.textContent = '>>> fruechte.extend(["🍓", "🍑"])';
-      fsRes.textContent = '["🍎", "🍌", "🍊", "🍓", "🍑"]';
+      fsRes.textContent = "['🍎', '🍌', '🍊', '🍓', '🍑']";
       ['🍓', '🍑'].forEach(function (e, k) {
         fsAfter(220 + k * 200, function () { fsTrain.appendChild(fsMakeCell(e, true)); fsReindex(); });
       });
     },
     remove: function () {
       fsExpr.textContent = '>>> fruechte.remove("🍌")';
-      fsRes.textContent = '["🍎", "🍊"]';
+      fsRes.textContent = "['🍎', '🍊']";
       fsAfter(220, function () {
         var cells = fsTrain.querySelectorAll('.fruit-cell');
         var target = cells[1];
@@ -529,7 +529,7 @@ zahlen.<span class="b">sort</span>()               <span class="c"># zahlen ist 
     },
     pop: function () {
       fsExpr.textContent = '>>> fruechte.pop()';
-      fsRes.innerHTML = '["🍎", "🍌"]  <span class="ret">gibt "🍊" zurück</span>';
+      fsRes.innerHTML = "['🍎', '🍌']  <span class=\"ret\">gibt '🍊' zurück</span>";
       fsAfter(220, function () {
         var cells = fsTrain.querySelectorAll('.fruit-cell');
         var target = cells[cells.length - 1];
@@ -567,6 +567,7 @@ zahlen.<span class="b">sort</span>()               <span class="c"># zahlen ist 
 
   // ---------- Glossar ----------
   var glossarData = {
+    "Methode": "Eine Funktion, die fest zu einem Objekt gehört. Du rufst sie mit einem Punkt am Objekt auf, z. B. fruechte.append(…).",
     "Index": "Die Positionsnummer eines Elements in einer Liste. Python zählt ab 0; negative Indizes zählen von hinten (-1 = letztes Element).",
     "Slicing": "Technik, um mit liste[start:ende] ein Teilstück auszuschneiden. Der Ende-Index ist exklusiv. Mit Schrittweite: liste[start:ende:schritt].",
     "mutable": "Veränderbar: Das Objekt kann nach der Erstellung direkt im Speicher geändert werden (z. B. Liste)."

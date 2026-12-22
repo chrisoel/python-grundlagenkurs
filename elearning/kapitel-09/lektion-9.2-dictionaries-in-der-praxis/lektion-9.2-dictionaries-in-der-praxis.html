@@ -368,6 +368,7 @@ zaehler = {}
       diResult.innerHTML = 'person["' + k + '"]  →  ' + person[k];
     });
   });
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   document.getElementById('diBracket').addEventListener('click', function () {
     var k = diInput.value.trim();
     if (person.hasOwnProperty(k)) {
@@ -375,7 +376,7 @@ zaehler = {}
       diResult.innerHTML = 'person["' + k + '"]  →  ' + person[k];
     } else {
       diResult.className = 'di-result err';
-      diResult.innerHTML = 'person["' + k + '"]  →  ✕ KeyError: \'' + k + '\'';
+      diResult.innerHTML = 'person["' + esc(k) + '"]  →  ✕ KeyError: \'' + esc(k) + '\'';
     }
   });
   document.getElementById('diGet').addEventListener('click', function () {
@@ -385,7 +386,7 @@ zaehler = {}
       diResult.innerHTML = 'person.get("' + k + '")  →  ' + person[k];
     } else {
       diResult.className = 'di-result none';
-      diResult.innerHTML = 'person.get("' + k + '")  →  None  (kein Absturz!)';
+      diResult.innerHTML = 'person.get("' + esc(k) + '")  →  None  (kein Absturz!)';
     }
   });
 

@@ -410,7 +410,7 @@ gesamt = preis + anzahl   <span class="c"># 13 statt 30, aber kein Absturz!</spa
       }
       detScore.textContent = 'Gelöst: ' + solved + ' / ' + faelle.length;
       detNext.disabled = (idx >= faelle.length - 1);
-      if (idx >= faelle.length - 1) detNext.textContent = '✓ Alle Fälle gelöst';
+      if (idx >= faelle.length - 1) detNext.textContent = '✓ Alle Fälle bearbeitet';
     });
   });
   detNext.addEventListener('click', function () { if (idx < faelle.length - 1) { idx++; loadFall(); } });

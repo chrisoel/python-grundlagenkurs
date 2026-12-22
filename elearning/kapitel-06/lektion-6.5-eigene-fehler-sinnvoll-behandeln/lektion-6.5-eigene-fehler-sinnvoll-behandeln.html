@@ -409,25 +409,36 @@ begruesse(<span class="s">"   "</span>)         <span class="c"># ValueError: na
   function acctIntro() {
     acctRender([{ c: 'muted', t: '# Stell einen Betrag ein und klick auf „ausführen“.' }]);
   }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // Kommazahl so darstellen, wie Python sie ausgibt (5.0, 1e-05, 1e+16)
+  function pyFloat(f) {
+    if (Object.is(f, -0)) return '-0.0';
+    var a = Math.abs(f);
+    if (a !== 0 && (a < 1e-4 || a >= 1e16)) {
+      return f.toExponential().replace(/e([+-])(\d)$/, function (m, s, d) { return 'e' + s + '0' + d; });
+    }
+    return Number.isInteger(f) ? f + '.0' : String(f);
+  }
   function acctRun() {
     var stand = 100;
     var v = acctBetrag.value.trim();
     var isNum = /^[+-]?\d+(\.\d+)?$/.test(v);
     var lines = [];
 
-    var raised = null, msg = '';
+    var raised = null, msg = '', zeig = String;
     if (!isNum) {
-      lines.push({ c: 'prompt', t: '>>> abheben(100, "' + v + '")' });
+      lines.push({ c: 'prompt', t: '>>> abheben(100, "' + esc(v) + '")' });
       raised = 'TypeError'; msg = 'betrag muss eine Zahl sein.';
     } else {
       var betrag = Number(v);
-      lines.push({ c: 'prompt', t: '>>> abheben(100, ' + betrag + ')' });
+      zeig = v.indexOf('.') >= 0 ? pyFloat : String;
+      lines.push({ c: 'prompt', t: '>>> abheben(100, ' + zeig(betrag) + ')' });
       if (betrag <= 0) { raised = 'ValueError'; msg = 'Der Betrag muss gr\u00f6\u00dfer als 0 sein.'; }
-      else if (betrag > stand) { raised = 'ValueError'; msg = 'Es fehlen ' + (betrag - stand) + ' Euro.'; }
+      else if (betrag > stand) { raised = 'ValueError'; msg = 'Es fehlen ' + zeig(betrag - stand) + ' Euro.'; }
     }
 
     if (!raised) {
-      lines.push({ c: 'ok', t: '\u2713 ' + Number(v) + ' Euro abgehoben. Neuer Stand: ' + (stand - Number(v)) + ' Euro.' });
+      lines.push({ c: 'ok', t: '\u2713 ' + zeig(Number(v)) + ' Euro abgehoben. Neuer Stand: ' + zeig(stand - Number(v)) + ' Euro.' });
     } else {
       lines.push({ c: 'raise', t: 'raise ' + raised + '("' + msg + '")' });
       if (acctSel === 'none') {

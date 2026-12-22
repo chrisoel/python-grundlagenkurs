@@ -412,6 +412,12 @@ mein_hund = <span class="b">Hund</span>(<span class="s">"Bello"</span>, <span cl
   var elParams = document.getElementById('kwParams');
   var elAccess = document.getElementById('kwAccess');
 
+  // Text so darstellen wie Pythons repr(): einfache Anführungszeichen, außer der Text enthält selbst welche
+  function pyRepr(s) {
+    s = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + s + '"';
+    return "'" + s.replace(/'/g, "\\'") + "'";
+  }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
   // Code-Zeilen mit hervorhebbaren Zeilen-IDs
@@ -484,7 +490,7 @@ mein_hund = <span class="b">Hund</span>(<span class="s">"Bello"</span>, <span cl
       elParams.textContent = 'Parameter sind nach __init__ verschwunden, die Attribute bleiben.';
       elStep.innerHTML = '<b>Fertig.</b> Das Objekt trägt seine eigenen Daten. Zugriff per Punkt-Operator:';
       elAccess.classList.add('show');
-      elAccess.innerHTML = '<span class="q">&gt;&gt;&gt;</span> mein_hund.name\n'+nm;
+      elAccess.innerHTML = '<span class="q">&gt;&gt;&gt;</span> mein_hund.name\n'+esc(pyRepr(nameVal));
       elGo.textContent = 'Fertig ✓';
     }
   }

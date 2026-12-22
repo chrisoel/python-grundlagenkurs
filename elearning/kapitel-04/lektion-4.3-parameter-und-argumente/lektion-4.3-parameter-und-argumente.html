@@ -370,25 +370,29 @@ veraendere(werte, n)
   var argMode = 'pos';
   function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   // Nicht-numerische Werte als String-Literal anzeigen, damit der gezeigte Aufruf gueltiges Python bleibt
-  function lit(s){ return (s === '?' || s.trim() === '' || isNaN(Number(s))) ? '"' + esc(s) + '"' : esc(s); }
+  function str(s){ return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+  function lit(s){ return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s) ? s : str(s); }
   function renderArg() {
     var v1 = argV1.value || '?', v2 = argV2.value || '?';
-    var name, alter, callStr;
+    var name, alter, nameLit, alterLit, callStr;
     if (argMode === 'pos') {
       name = v1; alter = v2;
-      callStr = 'stelle_vor("' + esc(v1) + '", ' + lit(v2) + ')';
+      nameLit = str(v1); alterLit = lit(v2);
+      callStr = 'stelle_vor(' + nameLit + ', ' + alterLit + ')';
     } else if (argMode === 'posrev') {
       // Werte in umgekehrter Reihenfolge übergeben: erstes->name, zweites->alter
       name = v2; alter = v1;
-      callStr = 'stelle_vor(' + lit(v2) + ', "' + esc(v1) + '")';
+      nameLit = lit(v2); alterLit = str(v1);
+      callStr = 'stelle_vor(' + nameLit + ', ' + alterLit + ')';
     } else { // kw
       name = v1; alter = v2;
-      callStr = 'stelle_vor(alter=' + lit(v2) + ', name="' + esc(v1) + '")';
+      nameLit = str(v1); alterLit = lit(v2);
+      callStr = 'stelle_vor(alter=' + alterLit + ', name=' + nameLit + ')';
     }
     argCall.textContent = callStr;
     argMap.innerHTML =
-      '<span class="arg-pair">name <span class="ar">←</span> "' + esc(name) + '"</span>' +
-      '<span class="arg-pair">alter <span class="ar">←</span> ' + lit(alter) + '</span>';
+      '<span class="arg-pair">name <span class="ar">←</span> ' + esc(nameLit) + '</span>' +
+      '<span class="arg-pair">alter <span class="ar">←</span> ' + esc(alterLit) + '</span>';
     var sense = (isNaN(Number(alter)) || alter === '?') ? true : false; // alter sollte Zahl sein
     var warn = '';
     if (argMode === 'posrev') warn = '<span class="warn">⚠ Position vertauscht, technisch ok, inhaltlich Unsinn!</span>';

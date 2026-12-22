@@ -254,7 +254,7 @@
         <div class="nb-content" id="nbContent"></div>
       </div>
       <div class="nb-search">
-        <input type="text" id="nbSearch" placeholder="Notizen durchsuchen (z. B. Python)...">
+        <input type="text" id="nbSearch" placeholder="Notizen durchsuchen (Groß-/Kleinschreibung zählt)">
         <span class="res" id="nbRes"></span>
       </div>
     </div>
@@ -384,7 +384,7 @@ anzahl = <span class="n">0</span>
     } else {
       nbContent.innerHTML = notizen.map(function (z) {
         var safe = escapeHtml(z);
-        if (suche && z.toLowerCase().indexOf(suche.toLowerCase()) !== -1) {
+        if (suche && z.indexOf(suche) !== -1) {
           return '<span class="hit">' + safe + '</span>';
         }
         return safe;
@@ -393,7 +393,7 @@ anzahl = <span class="n">0</span>
     nbCount.textContent = notizen.length + (notizen.length === 1 ? ' Zeile' : ' Zeilen');
     // Suchergebnis
     if (suche) {
-      var treffer = notizen.filter(function (z) { return z.toLowerCase().indexOf(suche.toLowerCase()) !== -1; }).length;
+      var treffer = notizen.filter(function (z) { return z.indexOf(suche) !== -1; }).length;
       nbRes.textContent = "'" + suche + "': " + treffer + (treffer === 1 ? ' Treffer' : ' Treffer');
     } else {
       nbRes.textContent = '';

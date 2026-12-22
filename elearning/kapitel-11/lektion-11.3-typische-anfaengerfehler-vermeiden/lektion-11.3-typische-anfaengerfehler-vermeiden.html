@@ -401,6 +401,7 @@ x = <span class="n">1</span>
       code: '<span class="b">sum</span> = <span class="n">0</span>\n<span class="c"># ... später:</span>\ngesamt = <span class="b">sum</span>([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>])',
       err: 'TypeError: \'int\' object is not callable',
       correct: 'Namensklau',
+      nah: { o: 'TypeError', text: 'Stimmt, die Meldung ist ein <code>TypeError</code>. Das ist aber nur das Symptom. Welche Ursache steckt dahinter?' },
       fix: 'Die Variable <code>sum</code> hat die eingebaute Funktion <code>sum()</code> überschrieben. Anders benennen.<span class="fixcode">summe = 0\ngesamt = sum([1, 2, 3])</span>'
     }
   ];
@@ -439,6 +440,10 @@ x = <span class="n">1</span>
       fdFix.classList.add('show');
       if (idx < faelle.length - 1) fdNext.disabled = false;
       else { fdNext.textContent = 'Alle gelöst ✓'; fdNext.disabled = true; }
+    } else if (f.nah && btn.dataset.o === f.nah.o) {
+      btn.disabled = true;
+      fdFix.innerHTML = f.nah.text;
+      fdFix.classList.add('show');
     } else {
       btn.classList.add('wrong'); btn.disabled = true;
     }

@@ -368,11 +368,15 @@ zeige_profil(name=<span class="s">"Mia"</span>, alter=<span class="n">19</span>,
   var packCall = document.getElementById('packCall'), packArgs = document.getElementById('packArgs'), packKwargs = document.getElementById('packKwargs');
   function renderPack() {
     var parts = packInput.value.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    var args = [], kwargs = [], shown = [], seenKw = false, syntaxErr = false;
+    var args = [], kwargs = [], shown = [], seenKw = false, syntaxErr = false, nameErr = '', names = [];
     parts.forEach(function (p) {
       if (p.indexOf('=') >= 0) {
         seenKw = true;
-        var kv = p.split('=');
+        var pos = p.indexOf('=');
+        var kv = [p.slice(0, pos).trim(), p.slice(pos + 1)];
+        if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(kv[0])) nameErr = nameErr || 'SyntaxError (kein gültiger Parametername: ' + kv[0] + ')';
+        else if (names.indexOf(kv[0]) >= 0) nameErr = nameErr || 'SyntaxError: keyword argument repeated: ' + kv[0];
+        names.push(kv[0]);
         kwargs.push("'" + kv[0].trim() + "': " + formatVal(kv[1].trim()));
         shown.push(kv[0].trim() + '=' + formatVal(kv[1].trim()));
       } else {
@@ -384,16 +388,38 @@ zeige_profil(name=<span class="s">"Mia"</span>, alter=<span class="n">19</span>,
     packCall.textContent = 'alleskoenner(' + shown.join(', ') + ')';
     if (syntaxErr) {
       packArgs.textContent = 'SyntaxError: positional argument follows keyword argument';
-      packKwargs.textContent = '(Positionsargumente muessen vor Keyword-Argumenten stehen)';
+      packKwargs.textContent = '(Positionsargumente müssen vor Keyword-Argumenten stehen)';
+      return;
+    }
+    if (nameErr) {
+      packArgs.textContent = nameErr;
+      packKwargs.textContent = '(Python startet den Aufruf gar nicht erst)';
       return;
     }
     packArgs.textContent = 'args = (' + args.join(', ') + (args.length === 1 ? ',' : '') + ')';
     packKwargs.textContent = 'kwargs = {' + kwargs.join(', ') + '}';
   }
+  // Kommazahl so darstellen, wie Python sie ausgibt (5.0, 1e-05, 1e+16)
+  function pyFloat(f) {
+    if (Object.is(f, -0)) return '-0.0';
+    var a = Math.abs(f);
+    if (a !== 0 && (a < 1e-4 || a >= 1e16)) {
+      return f.toExponential().replace(/e([+-])(\d)$/, function (m, s, d) { return 'e' + s + '0' + d; });
+    }
+    return Number.isInteger(f) ? f + '.0' : String(f);
+  }
+  // Text so darstellen wie Pythons repr(): einfache Anführungszeichen, außer der Text enthält selbst welche
+  function pyRepr(s) {
+    s = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + s + '"';
+    return "'" + s.replace(/'/g, "\\'") + "'";
+  }
   function formatVal(v) {
-    if (v === 'True' || v === 'False') return v;
-    if (!isNaN(Number(v)) && v !== '') return v;
-    return "'" + v + "'";
+    if (/^(True|False|None)$/.test(v)) return v;
+    if (/^-?(0|[1-9]\d*)$/.test(v)) return v;
+    if (/^-?(\d+\.\d*|\.\d+)$/.test(v)) return pyFloat(Number(v));
+    var m = /^(["'])(.*)\1$/.exec(v);   // schon in Anführungszeichen getippt
+    return pyRepr(m ? m[2] : v);
   }
   packInput.addEventListener('input', renderPack);
   renderPack();

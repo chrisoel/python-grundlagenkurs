@@ -446,8 +446,8 @@ weg            <span class="c"># in der Konsole: Laenge(5, 'cm')</span></div>
 
     // Code-Panel
     var classHead = '<span class="k">class</span> <span class="b">Person</span>:\n    <span class="k">def</span> __init__(<span class="self">self</span>, name, alter): ...';
-    var strLines = '    <span class="k">def</span> __str__(<span class="self">self</span>):\n        <span class="k">return</span> <span class="s">f"{name} ({alter} Jahre alt)"</span>';
-    var reprLines = '    <span class="k">def</span> __repr__(<span class="self">self</span>):\n        <span class="k">return</span> <span class="s">f"Person(\'{name}\', {alter})"</span>';
+    var strLines = '    <span class="k">def</span> __str__(<span class="self">self</span>):\n        <span class="k">return</span> <span class="s">f"{self.name} ({self.alter} Jahre alt)"</span>';
+    var reprLines = '    <span class="k">def</span> __repr__(<span class="self">self</span>):\n        <span class="k">return</span> <span class="s">f"Person(\'{self.name}\', {self.alter})"</span>';
     dvCode.innerHTML = classHead + '\n' +
       '<span class="'+(hasStr?'':'dim')+'">' + strLines + '</span>\n' +
       '<span class="'+(hasRepr?'':'dim')+'">' + reprLines + '</span>';

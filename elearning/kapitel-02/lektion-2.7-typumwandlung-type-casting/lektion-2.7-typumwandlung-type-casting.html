@@ -365,12 +365,28 @@ zahl = <span class="b">int</span>(eingabe)  <span class="c"># Jetzt eine echte Z
   // ---------- Casting-Werkstatt ----------
   var castInput = document.getElementById('castInput');
   var castResults = document.getElementById('castResults');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // Kommazahl so darstellen, wie Python sie ausgibt (5.0, 1e-05, 1e+16)
+  function pyFloat(f) {
+    if (Object.is(f, -0)) return '-0.0';
+    var a = Math.abs(f);
+    if (a !== 0 && (a < 1e-4 || a >= 1e16)) {
+      return f.toExponential().replace(/e([+-])(\d)$/, function (m, s, d) { return 'e' + s + '0' + d; });
+    }
+    return Number.isInteger(f) ? f + '.0' : String(f);
+  }
+  // Text so darstellen wie Pythons repr(): einfache Anführungszeichen, außer der Text enthält selbst welche
+  function pyRepr(s) {
+    s = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + s + '"';
+    return "'" + s.replace(/'/g, "\\'") + "'";
+  }
   function toInt(s) {
     var t = s.trim();
     // wie echtes int(): optionales Vorzeichen, Unterstriche zwischen Ziffern erlaubt
-    if (/^[+-]?\d+(_\d+)*$/.test(t)) return { ok:true, val: String(parseInt(t.replace(/_/g, ''), 10)) };
+    if (/^[+-]?\d+(_\d+)*$/.test(t)) return { ok:true, val: String(BigInt(t.replace(/_/g, ''))) };
     // Kommazahl-Strings kann int() nicht direkt umwandeln -> ValueError (wie in echtem Python)
-    return { ok:false, msg:"ValueError: invalid literal for int() with base 10: '" + s + "'" };
+    return { ok:false, msg:"ValueError: invalid literal for int() with base 10: " + pyRepr(s) };
   }
   function toFloat(s) {
     var t = s.trim();
@@ -380,7 +396,7 @@ zahl = <span class="b">int</span>(eingabe)  <span class="c"># Jetzt eine echte Z
     if (/^[+-]?(\d+(_\d+)*(\.(\d+(_\d+)*)?)?|\.\d+(_\d+)*)([eE][+-]?\d+(_\d+)*)?$/.test(t)) {
       var f = parseFloat(t.replace(/_/g, ''));
       if (!isFinite(f)) return { ok:true, val: (f > 0 ? 'inf' : '-inf') };
-      return { ok:true, val: (Number.isInteger(f) ? f + '.0' : String(f)) };
+      return { ok:true, val: pyFloat(f) };
     }
     return { ok:false };
   }
@@ -395,7 +411,7 @@ zahl = <span class="b">int</span>(eingabe)  <span class="c"># Jetzt eine echte Z
       { fn:'bool(...)', ok:true, val: truthy ? 'True' : 'False' }
     ];
     castResults.innerHTML = cards.map(function (c) {
-      return '<div class="cast-card"><div class="fn">' + c.fn + '</div><div class="rv' + (c.ok ? '' : ' err') + '">' + c.val + '</div></div>';
+      return '<div class="cast-card"><div class="fn">' + c.fn + '</div><div class="rv' + (c.ok ? '' : ' err') + '">' + esc(c.val) + '</div></div>';
     }).join('');
   }
   castInput.addEventListener('input', render);

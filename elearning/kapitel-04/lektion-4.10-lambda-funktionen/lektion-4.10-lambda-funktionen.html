@@ -385,9 +385,20 @@ verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span>
 <script>
   // ---------- Lambda-Tester ----------
   var lamIn = document.getElementById('lamIn'), lamOut = document.getElementById('lamOut');
+  // Kommazahl so darstellen, wie Python sie ausgibt (5.0, 1e-05, 1e+16)
+  function pyFloat(f) {
+    if (Object.is(f, -0)) return '-0.0';
+    var a = Math.abs(f);
+    if (a !== 0 && (a < 1e-4 || a >= 1e16)) {
+      return f.toExponential().replace(/e([+-])(\d)$/, function (m, s, d) { return 'e' + s + '0' + d; });
+    }
+    return Number.isInteger(f) ? f + '.0' : String(f);
+  }
   document.getElementById('lamRun').addEventListener('click', function () {
     var z = Number(lamIn.value) || 0;
-    lamOut.textContent = 'verdoppeln(' + z + ')  →  ' + (z * 2);
+    var komma = /[.e]/i.test(lamIn.value);   // Kommazahl rein, Kommazahl raus
+    var zeig = function (x) { return komma ? pyFloat(x) : String(x); };
+    lamOut.textContent = 'verdoppeln(' + zeig(z) + ')  →  ' + zeig(z * 2);
   });
   lamOut.textContent = 'verdoppeln(5)  →  10';
 

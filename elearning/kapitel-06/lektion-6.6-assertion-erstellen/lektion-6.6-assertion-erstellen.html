@@ -395,12 +395,21 @@ python -O programm.py</div>
   function asrtIntro() {
     asrtRender([{ c: 'muted', t: '# Stell einen Prozentwert ein und klick auf „ausführen“.' }]);
   }
+  // Kommazahl so darstellen, wie Python sie ausgibt (5.0, 1e-05, 1e+16)
+  function pyFloat(f) {
+    if (Object.is(f, -0)) return '-0.0';
+    var a = Math.abs(f);
+    if (a !== 0 && (a < 1e-4 || a >= 1e16)) {
+      return f.toExponential().replace(/e([+-])(\d)$/, function (m, s, d) { return 'e' + s + '0' + d; });
+    }
+    return Number.isInteger(f) ? f + '.0' : String(f);
+  }
   function asrtRun() {
     var prozent = parseInt(asrtVal.value, 10);
     if (isNaN(prozent)) prozent = 0;
     var lines = [{ c: 'prompt', t: '>>> preis_nach_rabatt(100, ' + prozent + ')' }];
     if (prozent >= 0 && prozent <= 100) {
-      var ergebnis = (100 * (1 - prozent / 100)).toFixed(1);
+      var ergebnis = pyFloat(100 * (1 - prozent / 100));
       lines.push({ c: 'ok', t: '\u2713 assert erf\u00fcllt, die Funktion l\u00e4uft weiter' });
       lines.push({ c: 'prompt', t: '\u2192 ' + ergebnis });
     } else {

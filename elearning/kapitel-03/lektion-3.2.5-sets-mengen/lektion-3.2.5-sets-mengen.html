@@ -495,17 +495,18 @@ farben.<span class="b">remove</span>(<span class="s">"blau"</span>)  <span class
 <script>
   // ---------- Duplikat-Filter ----------
   var dupInput = document.getElementById('dupInput'), dupIn = document.getElementById('dupIn'), dupOut = document.getElementById('dupOut');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function runDup() {
     var raw = dupInput.value.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
     var seen = {};
     dupIn.innerHTML = raw.map(function (v) {
       var isDup = seen.hasOwnProperty(v);
       seen[v] = true;
-      return '<span class="chip ' + (isDup ? 'dupd' : 'in') + '">' + v + '</span>';
+      return '<span class="chip ' + (isDup ? 'dupd' : 'in') + '">' + esc(v) + '</span>';
     }).join('');
     var unique = [];
     raw.forEach(function (v) { if (unique.indexOf(v) < 0) unique.push(v); });
-    dupOut.innerHTML = unique.map(function (v) { return '<span class="chip out">' + v + '</span>'; }).join('');
+    dupOut.innerHTML = unique.map(function (v) { return '<span class="chip out">' + esc(v) + '</span>'; }).join('');
   }
   document.getElementById('dupBtn').addEventListener('click', runDup);
   dupInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') runDup(); });

@@ -374,6 +374,7 @@ alter = <span class="b">int</span>(teile[<span class="n">1</span>])     <span cl
   var sjList = document.getElementById('sjList'), sjResult = document.getElementById('sjResult');
   var sjSplitExpr = document.getElementById('sjSplitExpr'), sjJoinExpr = document.getElementById('sjJoinExpr');
   var currentList = [];
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function disp(s) { return s === ' ' ? '" "' : (s === '' ? '""' : '"' + s + '"'); }
   function update() {
     var t = sjText.value, sep = sjSplit.value;
@@ -383,7 +384,7 @@ alter = <span class="b">int</span>(teile[<span class="n">1</span>])     <span cl
     sjSplitExpr.textContent = 'text.split(' + (sep === '' ? '' : disp(sep)) + ')  →  Liste';
     sjList.innerHTML = currentList.map(function (item) {
       if (item === '') return '<span class="sj-item empty">"" (leer)</span>';
-      return '<span class="sj-item">"' + item + '"</span>';
+      return '<span class="sj-item">"' + esc(item) + '"</span>';
     }).join('');
     var jsep = sjJoin.value;
     sjJoinExpr.textContent = disp(jsep) + '.join(liste)  →  String';

@@ -373,7 +373,7 @@ umziehen()
     } else { // outside
       scopeGlobal.innerHTML = '<span class="scope-var global">print(name) <span style="color:#E06C75">→ ?</span></span>';
       scopeLocal.innerHTML = '<span class="scope-var local hidden">name = "Mia"</span>';
-      scopeOut.innerHTML = '<span class="err">NameError: name is not defined</span>';
+      scopeOut.innerHTML = '<span class="err">NameError: name \'name\' is not defined</span>';
       scopeMsg.textContent = 'Von außen ist die lokale Variable unsichtbar, der Zugriff scheitert mit einem NameError.';
     }
   }

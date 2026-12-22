@@ -259,7 +259,7 @@
   </div>
   <p class="figcaption">Abbildung 1: Interaktiver try-except-Simulator. Sieh, wie ein abgefangener Fehler den Ablauf umlenkt.</p>
   <div class="funfact">
-    <strong>Mehrere Fehler gruppieren:</strong> Willst du auf zwei Fehlerarten identisch reagieren, fasst du sie in einem Tupel zusammen: <code class="inline">except (ValueError, TypeError):</code>.
+    <strong>Mehrere Fehler gruppieren:</strong> Willst du auf zwei Fehlerarten identisch reagieren, fasst du sie in einem Tupel zusammen: <code class="inline">except (ValueError, TypeError):</code>. Seit Python 3.14 darfst du die Klammern weglassen: <code class="inline">except ValueError, TypeError:</code>. Das gilt nur ohne <code class="inline">as</code>. Mit <code class="inline">as fehler</code> dahinter bleiben die Klammern Pflicht, und mit Klammern läuft dein Code auch in älteren Versionen.
   </div>
 
   <h2>3. Warum „bewusste“ Fehlerbehandlung wichtig ist</h2>
@@ -348,10 +348,20 @@
   function clearRows() {
     Object.keys(rows).forEach(function (k) { rows[k].classList.remove('active-ok','active-err','dim'); });
   }
+  // Kommazahl so darstellen, wie Python sie ausgibt (5.0, 1e-05, 1e+16)
+  function pyFloat(f) {
+    if (Object.is(f, -0)) return '-0.0';
+    var a = Math.abs(f);
+    if (a !== 0 && (a < 1e-4 || a >= 1e16)) {
+      return f.toExponential().replace(/e([+-])(\d)$/, function (m, s, d) { return 'e' + s + '0' + d; });
+    }
+    return Number.isInteger(f) ? f + '.0' : String(f);
+  }
   function run() {
     clearRows();
     var v = teInput.value.trim();
     var isNum = /^[+-]?\d+(_\d+)*$/.test(v);
+    var roh = v;
     v = v.replace(/_/g, '');
     if (!isNum) {
       // ValueError
@@ -359,7 +369,7 @@
       rows.ex1head.classList.add('active-err'); rows.ex1body.classList.add('active-err');
       rows.tryprint.classList.add('dim'); rows.ex2head.classList.add('dim'); rows.ex2body.classList.add('dim');
       teOut.innerHTML = '<span class="err">Fehler: Du musst eine Zahl eingeben!</span>';
-      tePath.textContent = 'int("' + v + '") scheitert → ValueError → erster except-Block fängt ihn ab.';
+      tePath.textContent = 'int("' + roh + '") scheitert → ValueError → erster except-Block fängt ihn ab.';
     } else if (Number(v) === 0) {
       // ZeroDivisionError
       rows.tryhead.classList.add('active-err'); rows.trybody.classList.add('active-err');
@@ -372,7 +382,7 @@
       rows.tryhead.classList.add('active-ok'); rows.trybody.classList.add('active-ok'); rows.tryprint.classList.add('active-ok');
       rows.ex1head.classList.add('dim'); rows.ex1body.classList.add('dim'); rows.ex2head.classList.add('dim'); rows.ex2body.classList.add('dim');
       var erg = (10 / Number(v));
-      var ergText = Number.isInteger(erg) ? erg.toFixed(1) : String(erg);
+      var ergText = pyFloat(erg);
       teOut.innerHTML = '<span class="ok">Ergebnis: ' + ergText + '</span>';
       tePath.textContent = 'Kein Fehler → der try-Block läuft komplett durch, alle except-Blöcke werden übersprungen.';
     }

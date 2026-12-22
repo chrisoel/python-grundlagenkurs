@@ -355,6 +355,13 @@ temperatur = <span class="b">float</span>(<span class="b">input</span>(<span cla
     ioPrompt.textContent = ioModes[i].prompt;
     ioOut.classList.remove('show'); ioOutText.innerHTML = '';
   }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // Text so darstellen wie Pythons repr(): einfache Anführungszeichen, außer der Text enthält selbst welche
+  function pyRepr(s) {
+    s = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + s + '"';
+    return "'" + s.replace(/'/g, "\\'") + "'";
+  }
   function runIo() {
     var wert = ioInput.value;
     // wie echtes int(): optionales Vorzeichen, Unterstriche zwischen Ziffern erlaubt
@@ -362,19 +369,19 @@ temperatur = <span class="b">float</span>(<span class="b">input</span>(<span cla
     var html = '';
     if (ioMode === 0) {
       // ohne Umwandlung: immer String, Rechnung scheitert
-      html += "&gt;&gt;&gt; " + ioModes[0].prompt + " " + wert + "\n";
+      html += "&gt;&gt;&gt; " + ioModes[0].prompt + " " + esc(wert) + "\n";
       html += "&lt;class 'str'&gt;\n";
       html += '<span class="err">TypeError: can only concatenate str (not "int") to str</span>';
     } else {
       // mit int()
       if (istGanzzahl) {
-        var zahl = parseInt(wert.trim().replace(/_/g, ''), 10);
-        html += "&gt;&gt;&gt; " + ioModes[1].prompt + " " + wert + "\n";
+        var zahl = BigInt(wert.trim().replace(/_/g, ''));
+        html += "&gt;&gt;&gt; " + ioModes[1].prompt + " " + esc(wert) + "\n";
         html += "&lt;class 'int'&gt;\n";
-        html += '<span class="ok">' + (zahl + 5) + '</span>';
+        html += '<span class="ok">' + (zahl + 5n) + '</span>';
       } else {
-        html += "&gt;&gt;&gt; " + ioModes[1].prompt + " " + wert + "\n";
-        html += '<span class="err">ValueError: invalid literal for int() with base 10: \'' + wert + '\'</span>';
+        html += "&gt;&gt;&gt; " + ioModes[1].prompt + " " + esc(wert) + "\n";
+        html += '<span class="err">ValueError: invalid literal for int() with base 10: ' + esc(pyRepr(wert)) + '</span>';
       }
     }
     ioOutText.innerHTML = html; ioOut.classList.add('show');

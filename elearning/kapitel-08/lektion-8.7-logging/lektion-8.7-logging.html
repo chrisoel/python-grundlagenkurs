@@ -446,7 +446,7 @@ ZeroDivisionError: division by zero</div>
       logcOut.innerHTML = sichtbar.map(function (m) {
         var cls = 'd-' + m.name.toLowerCase();
         var text = ts
-          ? ('09:07:26  ' + (m.name + '        ').slice(0, 8) + '  ' + m.txt)
+          ? ('09:07:26  ' + m.name + '  ' + m.txt)
           : (m.name + ':root:' + m.txt);
         return '<span class="line ' + cls + '">' + text + '</span>';
       }).join('');
