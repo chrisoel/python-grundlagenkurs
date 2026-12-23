@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -188,7 +188,7 @@
 
 
   <div class="callout">
-    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code und im Berufsalltag ständig sehen.
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Du kannst sie ohne schlechtes Gewissen überspringen und später zurückkommen. Wenn du neugierig bist, lohnt sie sich: Diese Konzepte begegnen dir in fremdem Code und im Berufsalltag.
   </div>
 
   <section class="goals">
@@ -227,6 +227,7 @@ $ python3 gruss.py --help
 <span class="out">usage: gruss.py [-h] [--laut] name
 ...</span></div>
   <p>Die Hilfe-Ausgabe mit <code class="inline">--help</code> hast du nirgends programmiert, argparse baut sie aus deinen Beschreibungen zusammen. Falsche Aufrufe bekommen automatisch eine verständliche Fehlermeldung.</p>
+  <p><strong>So probierst du es aus:</strong> Speichere den Code als <code class="inline">gruss.py</code> und tippe den Aufruf ins Terminal, nicht in eine Notebook-Zelle, dort bricht <code class="inline">parse_args()</code> mit einem Fehler ab. Das <code class="inline">$</code> steht nur für die Eingabezeile, tippe es nicht mit. Unter Windows schreibst du <code class="inline">python</code> statt <code class="inline">python3</code>.</p>
 
   <h2>2. argparse in voller Ausstattung</h2>
   <p>Über Pflichtargument und Schalter hinaus kann argparse typisieren, Standardwerte setzen, Auswahlen erzwingen und Widersprüche verbieten:</p>
@@ -336,6 +337,9 @@ editor.wait()                 <span class="c"># blockierend warten, bis er endet
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -365,8 +369,16 @@ editor.wait()                 <span class="c"># blockierend warten, bis er endet
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 
 </script>

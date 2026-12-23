@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -83,7 +83,7 @@
   .cmp2-out pre { margin:0; white-space:pre-wrap; }
   .cmp2-ctrl { padding:12px 16px; text-align:center; border-top:1px solid var(--grey-line); background:var(--grey-bg); }
   .cmp2-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; margin:0 4px; }
-  .cmp2-ctrl .next { background:var(--green); color:var(--white); } .cmp2-ctrl .next:hover { background:#429537; }
+  .cmp2-ctrl .next { background:#2F6E27; color:var(--white); } .cmp2-ctrl .next:hover { background:#255A1F; }
   .cmp2-ctrl .next:disabled { opacity:0.4; cursor:default; }
   .cmp2-ctrl .reset { background:var(--white); color:var(--navy); border:1px solid var(--grey-border); }
   .cmp2-note { text-align:center; font-size:0.82rem; color:var(--grey-muted); margin-top:8px; min-height:18px; }
@@ -248,6 +248,16 @@
     <span class="k">if</span> zahl % <span class="n">2</span> == <span class="n">0</span>:    <span class="c"># gerade? (Modulo-Trick aus 2.5.1)</span>
         <span class="k">continue</span>          <span class="c"># Rest dieser Runde überspringen</span>
     <span class="b">print</span>(<span class="s">"Ungerade:"</span>, zahl)</div>
+
+  <p>Im Alltag filterst du damit unbrauchbare Daten heraus. Ein Sensor meldet zum Beispiel -999, wenn eine Messung ausgefallen ist:</p>
+  <div class="code">messwerte = [<span class="n">21.5</span>, -<span class="n">999</span>, <span class="n">22.0</span>]
+gueltig = []
+<span class="k">for</span> wert <span class="k">in</span> messwerte:
+    <span class="k">if</span> wert == -<span class="n">999</span>:
+        <span class="k">continue</span>          <span class="c"># Ausfall: diesen Wert auslassen</span>
+    gueltig.append(wert)
+<span class="b">print</span>(gueltig)            <span class="c"># [21.5, 22.0]</span></div>
+  <p>Der Sonderfall ist oben abgehakt, darunter steht nur noch der Normalfall.</p>
 
   <h2>3. Direkt vergleichen</h2>
   <p>Dieselbe Schleife über die Zahlen 1 bis 5, einmal mit <code class="inline">break</code> bei der 3, einmal mit <code class="inline">continue</code> bei der 3. Klick dich Schritt für Schritt durch und sieh den Unterschied (Abbildung 1):</p>
@@ -431,6 +441,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';

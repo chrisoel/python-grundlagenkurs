@@ -47,10 +47,10 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .optional { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .optional strong { color:#8A6D2F; }
+  .optional strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -71,15 +71,15 @@
   .lam-col { padding:0; }
   .lam-col.l { border-right:1px solid var(--grey-line); }
   .lam-col .head { font-size:0.8rem; font-weight:700; padding:8px 12px; text-align:center; font-family:"Courier New",monospace; color:var(--white); }
-  .lam-col.l .head { background:var(--slate); } .lam-col.r .head { background:var(--green); }
+  .lam-col.l .head { background:var(--slate); } .lam-col.r .head { background:#2F6E27; }
   .lam-col .body { background:var(--code-bg); color:var(--code-text); font-family:"Courier New",monospace; font-size:0.8rem; padding:12px; line-height:1.6; white-space:pre; min-height:80px; }
   .lam-col .body .k { color:var(--code-keyword); } .lam-col .body .b { color:var(--code-builtin); } .lam-col .body .n { color:var(--code-number); }
   .lam-test { padding:14px 16px; }
   .lam-test .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .lam-test label { font-family:"Courier New",monospace; font-size:0.88rem; color:var(--navy-dark); }
   .lam-test input { width:90px; padding:8px 10px; border:2px solid var(--grey-border); border-radius:8px; font-family:"Courier New",monospace; font-size:0.9rem; text-align:center; }
-  .lam-test button { background:var(--green); color:var(--white); border:none; border-radius:8px; padding:8px 16px; font-weight:700; font-size:0.84rem; cursor:pointer; font-family:"Courier New",monospace; }
-  .lam-test button:hover { background:#429537; }
+  .lam-test button { background:#2F6E27; color:var(--white); border:none; border-radius:8px; padding:8px 16px; font-weight:700; font-size:0.84rem; cursor:pointer; font-family:"Courier New",monospace; }
+  .lam-test button:hover { background:#255A1F; }
   .lam-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:10px 14px; font-family:"Courier New",monospace; font-size:0.9rem; margin-top:10px; }
 
   /* sorted-Demo */
@@ -264,7 +264,7 @@ verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span>
     <div class="lam-test">
       <div class="row">
         <label>verdoppeln(</label>
-        <input type="number" id="lamIn" value="5">
+        <input type="number" id="lamIn" aria-label="Zahl für die Funktion" value="5">
         <label>)</label>
         <button id="lamRun">▶ Ausführen</button>
       </div>
@@ -305,6 +305,14 @@ verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span>
     </div>
   </div>
   <p class="figcaption">Abbildung 2: Interaktives Sortieren mit lambda als Schlüssel. Sortiere Wörter nach verschiedenen Kriterien.</p>
+  <p>Für die Wortlänge ginge es sogar noch kürzer, <code class="inline">key=len</code> genügt. Richtig gebraucht wird das Lambda, wenn jeder Eintrag aus mehreren Teilen besteht und nur einer davon zählt, hier die Note an Position 1:</p>
+  <div class="code">noten = [(<span class="s">"Mia"</span>, <span class="n">2.3</span>), (<span class="s">"Ben"</span>, <span class="n">1.7</span>), (<span class="s">"Lea"</span>, <span class="n">3.0</span>)]
+
+<span class="b">print</span>(<span class="b">sorted</span>(noten))
+<span class="c"># [('Ben', 1.7), ('Lea', 3.0), ('Mia', 2.3)]   nach Name</span>
+
+<span class="b">print</span>(<span class="b">sorted</span>(noten, key=<span class="k">lambda</span> eintrag: eintrag[<span class="n">1</span>]))
+<span class="c"># [('Ben', 1.7), ('Mia', 2.3), ('Lea', 3.0)]   nach Note</span></div>
 
   <div class="pitfall">
     <strong>Typische Fehler:</strong>
@@ -431,6 +439,9 @@ verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -460,8 +471,16 @@ verdoppeln = <span class="k">lambda</span> zahl: zahl * <span class="n">2</span>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

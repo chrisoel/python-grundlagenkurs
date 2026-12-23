@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -85,10 +85,10 @@
   .ident-id { font-size:0.76rem; font-family:"Courier New",monospace; color:var(--grey-muted); margin-bottom:12px; }
   .ident-id b { color:var(--navy-dark); }
   .ident-id.changed b { color:var(--red); }
-  .ident-id.same b { color:var(--green); }
+  .ident-id.same b { color:#2F6E27; }
   .ident-btn { width:100%; border:none; border-radius:8px; padding:9px; font-size:0.84rem; font-weight:700;
     cursor:pointer; font-family:"Courier New",monospace; }
-  .ident-btn.mut { background:var(--green); color:var(--white); } .ident-btn.mut:hover { background:#429537; }
+  .ident-btn.mut { background:#2F6E27; color:var(--white); } .ident-btn.mut:hover { background:#255A1F; }
   .ident-btn.imm { background:var(--slate); color:var(--white); } .ident-btn.imm:hover { background:#5d7d90; }
   .ident-note { font-size:0.78rem; margin-top:8px; min-height:18px; }
   .ident-note.same { color:#2F6E27; } .ident-note.changed { color:#A8333C; }
@@ -484,6 +484,9 @@ y = y + <span class="s">"!"</span>      <span class="c"># erzeugt ein NEUES Stri
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -517,8 +520,16 @@ y = y + <span class="s">"!"</span>      <span class="c"># erzeugt ein NEUES Stri
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

@@ -50,7 +50,7 @@
   .lvl { border:1px solid var(--grey-line); border-radius:12px; padding:16px 18px; background:var(--white); }
   .lvl .badge { display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:0.05em;
     text-transform:uppercase; padding:2px 10px; border-radius:6px; margin-bottom:8px; color:var(--white); }
-  .lvl.a .badge { background:var(--green); } .lvl.b .badge { background:var(--slate); } .lvl.c .badge { background:var(--navy); }
+  .lvl.a .badge { background:#2F6E27; } .lvl.b .badge { background:var(--slate); } .lvl.c .badge { background:var(--navy); }
   .lvl h3 { margin:0 0 4px; font-size:1rem; color:var(--navy-dark); }
   .lvl p { margin:0; font-size:0.9rem; color:var(--grey-muted); }
 
@@ -59,7 +59,7 @@
   .flow-step { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start;
     padding:16px 18px; background:var(--white); border:1px solid var(--grey-line); border-radius:12px;
     border-left:4px solid var(--green); }
-  .flow-step .num { width:34px; height:34px; border-radius:50%; background:var(--green); color:var(--white);
+  .flow-step .num { width:34px; height:34px; border-radius:50%; background:#2F6E27; color:var(--white);
     display:flex; align-items:center; justify-content:center; font-weight:700; }
   .flow-step h3 { margin:0 0 4px; font-size:1.05rem; color:var(--navy-dark); }
   .flow-step p { margin:0; font-size:0.95rem; }
@@ -223,7 +223,7 @@
       <div class="num">2</div>
       <div>
         <h3>Dann KI zur Unterstützung nutzen</h3>
-        <p>Kommst du nicht weiter, lass dir von der KI helfen: einen Tipp geben, einen Fehler erklären oder deinen eigenen Lösungsansatz kommentieren. So wird sie zum Lernpartner, nicht zum Ersatz fürs Denken.</p>
+        <p>Steckst du etwa 15 Minuten fest, hol dir Hilfe. Das ist kein Aufgeben, sondern gehört zum Programmieren dazu. Du kannst andere im Kurs fragen oder dir von der KI helfen lassen: einen Tipp geben, einen Fehler erklären oder deinen eigenen Lösungsansatz kommentieren. So wird sie zum Lernpartner, nicht zum Ersatz fürs Denken.</p>
       </div>
     </div>
     <div class="flow-step">
@@ -236,7 +236,7 @@
   </div>
 
   <div class="pitfall">
-    <strong>Die Falle:</strong> Wer von Anfang an nur Lösungen generieren lässt und sie übernimmt, lernt das Programmieren nicht, sondern nur das Kopieren. In der Prüfung und in echten Projekten musst du selbst denken können. Nutze KI also als Stütze, nicht als Krücke.
+    <strong>Die Falle:</strong> Wer von Anfang an nur Lösungen generieren lässt und sie übernimmt, lernt das Programmieren nicht, sondern nur das Kopieren. In der Prüfung und in echten Projekten hilft dir, was du selbst ausprobiert und verstanden hast. Hast du doch einmal eine fertige Lösung übernommen, ist nichts verloren: Geh sie Zeile für Zeile durch und schreib sie danach noch einmal ohne Vorlage.
   </div>
 
   <div class="note">
@@ -249,7 +249,7 @@
       <li><a class="doclink" href="https://docs.python.org/3/" target="_blank" rel="noopener">Offizielle Python-Dokumentation</a>: die verbindliche Referenz. Was hier steht, gilt (englisch).</li>
       <li><a class="doclink" href="https://openbook.rheinwerk-verlag.de/python/" target="_blank" rel="noopener">OpenBook „Python 3 – Das umfassende Handbuch“</a>: ausführliche Erklärungen auf Deutsch, frei online.</li>
     </ul>
-    Ein guter KI-Arbeitsablauf ist deshalb: selbst probieren → in der Doku nachschlagen → erst dann die KI fragen und ihre Antwort gegen die Doku prüfen.
+    Ein guter KI-Arbeitsablauf ist deshalb: selbst probieren → in der Lektion oder im deutschen OpenBook nachschlagen → erst dann die KI fragen und ihre Antwort prüfen, am sichersten mit der offiziellen Dokumentation.
   </div>
 
   <nav class="lesson-nav">
@@ -268,6 +268,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';

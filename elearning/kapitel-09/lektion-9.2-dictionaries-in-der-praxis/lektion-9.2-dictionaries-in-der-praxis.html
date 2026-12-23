@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -77,11 +77,11 @@
   .di-access input { width:130px; padding:7px 10px; border:2px solid var(--grey-border); border-radius:7px; font-family:"Courier New",monospace; font-size:0.84rem; }
   .di-access button { border:none; border-radius:7px; padding:7px 13px; font-size:0.78rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; color:#fff; }
   .di-btn-br { background:var(--slate); } .di-btn-br:hover { background:#5d7e91; }
-  .di-btn-get { background:var(--green); } .di-btn-get:hover { background:#429537; }
+  .di-btn-get { background:#2F6E27; } .di-btn-get:hover { background:#255A1F; }
   .di-result { font-family:"Courier New",monospace; font-size:0.84rem; border-radius:7px; padding:10px 13px; min-height:42px; display:flex; align-items:center; }
   .di-result.ok { background:var(--green-soft); color:#2F6E27; border:1px solid var(--green); }
   .di-result.err { background:var(--red-soft); color:#A8333C; border:1px solid var(--red); }
-  .di-result.none { background:#FBF3E0; color:#8A6D2F; border:1px solid var(--amber); }
+  .di-result.none { background:#FBF3E0; color:#7A5F24; border:1px solid var(--amber); }
   .di-result.idle { background:var(--white); color:var(--grey-muted); border:1px solid var(--grey-border); }
 
   .glossar { color:var(--navy); background:var(--grey-bg); border-bottom:2px dotted var(--green);
@@ -234,7 +234,7 @@
       <div class="di-access">
         <div class="row">
           <label>person[</label>
-          <input type="text" id="diInput" value="gehalt">
+          <input type="text" id="diInput" aria-label="Gesuchter Schlüssel" value="gehalt">
           <label>]</label>
           <button class="di-btn-br" id="diBracket">mit [ ]</button>
           <button class="di-btn-get" id="diGet">mit .get()</button>
@@ -273,6 +273,13 @@ zaehler = {}
 <span class="k">for</span> zeichen <span class="k">in</span> text:
     zaehler[zeichen] = zaehler.get(zeichen, <span class="n">0</span>) + <span class="n">1</span>
 <span class="b">print</span>(zaehler)   <span class="c"># {'b': 1, 'a': 2, 'n': 2, 'e': 1}</span></div>
+
+  <p>So wertest du Umfragen aus, zählst Fehlermeldungen in einer Logdatei oder findest das meistverkaufte Produkt. Weil das so oft vorkommt, gibt es den Zähler auch fertig im Modul <code class="inline">collections</code> (7.4):</p>
+  <div class="code"><span class="k">from</span> collections <span class="k">import</span> <span class="b">Counter</span>
+
+stimmen = [<span class="s">"Pizza"</span>, <span class="s">"Pasta"</span>, <span class="s">"Pizza"</span>]
+<span class="b">print</span>(<span class="b">Counter</span>(stimmen).most_common(<span class="n">1</span>))   <span class="c"># [('Pizza', 2)]</span></div>
+  <p><code class="inline">most_common(1)</code> liefert den häufigsten Eintrag mit seiner Anzahl.</p>
   <div class="note">
     <strong><code class="inline">.get()</code> mit Standardwert:</strong> <code class="inline">person.get("beruf", "unbekannt")</code> liefert den Wert, falls der Schlüssel existiert, sonst den zweiten Wert als Ersatz. Perfekt für optionale Felder, wie im Kapitelprojekt die fehlende E-Mail-Adresse.
   </div>
@@ -391,11 +398,19 @@ zaehler = {}
   });
 
   // ---------- Quiz ----------
+  // Bedienung per Tastatur
+  document.querySelectorAll('#diCards .di-card').forEach(function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  });
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -426,8 +441,16 @@ zaehler = {}
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

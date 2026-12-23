@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -69,13 +69,13 @@
   .rec-ctrl label { font-family:"Courier New",monospace; font-size:0.9rem; color:var(--navy-dark); }
   .rec-ctrl select { padding:7px 10px; border:2px solid var(--grey-border); border-radius:8px; font-family:"Courier New",monospace; font-size:0.9rem; }
   .rec-ctrl button { border:none; border-radius:8px; padding:8px 16px; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
-  .rec-ctrl .step { background:var(--green); color:var(--white); } .rec-ctrl .step:hover { background:#429537; }
+  .rec-ctrl .step { background:#2F6E27; color:var(--white); } .rec-ctrl .step:hover { background:#255A1F; }
   .rec-ctrl .step:disabled { opacity:0.4; cursor:default; }
   .rec-ctrl .reset { background:var(--grey-bg); color:var(--navy); }
   .rec-stack { display:flex; flex-direction:column; gap:6px; align-items:center; margin-bottom:12px; }
   .rec-frame { font-family:"Courier New",monospace; font-size:0.88rem; padding:8px 16px; border-radius:8px; border:2px solid var(--grey-border); background:var(--white); transition:all 0.25s ease; min-width:260px; text-align:center; }
   .rec-frame.calling { border-color:var(--slate); background:var(--grey-bg); }
-  .rec-frame.base { border-color:var(--amber); background:#FBF3E0; color:#8A6D2F; font-weight:700; }
+  .rec-frame.base { border-color:var(--amber); background:#FBF3E0; color:#7A5F24; font-weight:700; }
   .rec-frame.returning { border-color:var(--green); background:var(--green-soft); color:#2F6E27; font-weight:700; }
   .rec-phase { text-align:center; font-size:0.82rem; font-family:"Courier New",monospace; color:var(--grey-muted); margin-bottom:8px; min-height:18px; }
   .rec-msg { text-align:center; font-size:0.86rem; color:var(--grey-muted); min-height:22px; }
@@ -250,7 +250,7 @@
     <div class="rec-body">
       <div class="rec-ctrl">
         <label>fak(</label>
-        <select id="recN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        <select id="recN" aria-label="Startwert n"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
         <label>)</label>
         <button class="step" id="recStep">Nächster Schritt →</button>
         <button class="reset" id="recReset">Zurücksetzen</button>
@@ -284,6 +284,18 @@
     <li><strong>Hierarchische Daten (Bäume):</strong> Ordner mit Unterordnern durchsuchen oder einen Baum durchlaufen, jeder Knoten ruft die Funktion einfach für seine „Kinder“ erneut auf.</li>
     <li><strong>Verschachtelte Ausdrücke:</strong> Komplexe Rechnungen wie <code class="inline">((20 - 5) / 3) + (2 * 4)</code> werden Stück für Stück zerlegt, bis nur noch Zahlen übrig sind.</li>
   </ul>
+  <p>Ein kleines Beispiel: Diese Funktion addiert alle Zahlen, egal wie tief die Listen ineinander stecken. <code class="inline">isinstance(element, list)</code> fragt, ob das Element selbst eine Liste ist:</p>
+  <div class="code"><span class="k">def</span> summe(liste):
+    ergebnis = <span class="n">0</span>
+    <span class="k">for</span> element <span class="k">in</span> liste:
+        <span class="k">if</span> <span class="b">isinstance</span>(element, <span class="b">list</span>):
+            ergebnis = ergebnis + summe(element)   <span class="c"># Liste: ruf dich selbst auf</span>
+        <span class="k">else</span>:
+            ergebnis = ergebnis + element          <span class="c"># Zahl: einfach addieren</span>
+    <span class="k">return</span> ergebnis
+
+<span class="b">print</span>(summe([<span class="n">1</span>, [<span class="n">2</span>, <span class="n">3</span>], [<span class="n">4</span>, [<span class="n">5</span>, <span class="n">6</span>]]]))   <span class="c"># 21</span></div>
+  <p>Mit Schleifen allein bräuchtest du für jede Ebene eine weitere Schleife und müsstest vorher wissen, wie viele Ebenen es gibt. Der Basisfall steckt hier im <code class="inline">else</code>: Eine Zahl löst keinen weiteren Aufruf aus.</p>
   <div class="funfact">
     <strong>Profi-Tipp:</strong> Nutze Rekursion, wenn das Problem selbst eine verschachtelte Natur hat. Für einfaches Zählen oder Summieren ist eine Schleife meist die bessere Wahl.
   </div>
@@ -449,6 +461,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -479,8 +494,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

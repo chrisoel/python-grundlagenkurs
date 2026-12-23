@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -253,6 +253,16 @@ antwort = begruessung(<span class="s">"Mia"</span>)
 
 <span class="k">if</span> mein_wert <span class="k">is not</span> <span class="k">None</span>:
     <span class="b">print</span>(<span class="s">"Es ist ein Wert vorhanden."</span>)</div>
+
+  <p>Gebraucht wird das, wenn eine Suche leer ausgehen kann, zum Beispiel bei <code class="inline">get()</code> aus 3.2.4:</p>
+  <div class="code">kontakt = {<span class="s">"name"</span>: <span class="s">"Mia"</span>}
+telefon = kontakt.get(<span class="s">"telefon"</span>)
+
+<span class="k">if</span> telefon <span class="k">is</span> <span class="k">None</span>:
+    <span class="b">print</span>(<span class="s">"Keine Nummer hinterlegt."</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"Anrufen:"</span>, telefon)</div>
+  <p>So reagiert dein Programm auf die Lücke, statt mit „None“ weiterzuarbeiten.</p>
   <div class="funfact">
     <strong>Warum <code class="inline">is</code> und nicht <code class="inline">==</code>?</strong> <code class="inline">==</code> vergleicht, ob zwei Werte <em>inhaltlich</em> gleich sind. <code class="inline">is</code> prüft die <em>Identität im Speicher</em>, ob es exakt dasselbe Objekt ist. Da es nur ein einziges <code class="inline">None</code> gibt, ist <code class="inline">is None</code> sicherer und für Python auch schneller.
   </div>
@@ -349,7 +359,7 @@ antwort = begruessung(<span class="s">"Mia"</span>)
   <div class="section-done">
     <div class="check">✓</div>
     <h2>Datenstrukturen abgeschlossen</h2>
-    <p>Du kennst jetzt die wichtigsten Werkzeuge zum Verwalten von Daten: Listen, Tupel, Dictionaries, Sets, und den besonderen Wert None. Als Nächstes bringst du diese Sammlungen in Bewegung: mit Schleifen, die jedes Element durchgehen.</p>
+    <p>Du kennst jetzt die wichtigsten Werkzeuge zum Verwalten von Daten: Listen, Tupel, Dictionaries, Sets, und den besonderen Wert None. Es folgt noch eine freiwillige Bonus-Lektion über Enumerationen (3.2.7). Danach bringst du diese Sammlungen in Bewegung: mit Schleifen, die jedes Element durchgehen.</p>
   </div>
 
   <nav class="lesson-nav">
@@ -393,6 +403,9 @@ antwort = begruessung(<span class="s">"Mia"</span>)
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -422,8 +435,16 @@ antwort = begruessung(<span class="s">"Mia"</span>)
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

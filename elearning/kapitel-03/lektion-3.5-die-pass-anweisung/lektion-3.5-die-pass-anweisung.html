@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -74,8 +74,8 @@
   .blk-code .k { color:var(--code-keyword); } .blk-code .b { color:var(--code-builtin); } .blk-code .s { color:var(--code-string); } .blk-code .n { color:var(--code-number); }
   .blk-code .miss { background:rgba(224,108,117,0.25); border-radius:3px; padding:0 4px; color:#E06C75; font-style:italic; }
   .blk-run { display:flex; align-items:center; gap:12px; padding:10px 18px; background:var(--white); border-top:1px solid var(--grey-line); }
-  .blk-run button { background:var(--green); color:var(--white); border:none; border-radius:8px; padding:8px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; }
-  .blk-run button:hover { background:#429537; }
+  .blk-run button { background:#2F6E27; color:var(--white); border:none; border-radius:8px; padding:8px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; }
+  .blk-run button:hover { background:#255A1F; }
   .blk-out { background:#0F1A24; padding:0 18px; font-family:"Courier New",monospace; font-size:0.88rem;
     max-height:0; overflow:hidden; transition:max-height 0.25s ease, padding 0.25s ease; }
   .blk-out.show { max-height:160px; padding:14px 18px; }
@@ -341,7 +341,7 @@
   <div class="chapter-done">
     <div class="check">✓</div>
     <h2>Kapitel 3 abgeschlossen</h2>
-    <p>Du kannst jetzt den Ablauf von Programmen steuern, mit Entscheidungen (if/elif/else, match), Schleifen (for, while) und ihren Steuerbefehlen, und Daten in Listen, Tupeln, Dictionaries und Sets verwalten. Im nächsten Kapitel bündelst du Code in wiederverwendbare Bausteine: Funktionen.</p>
+    <p>Du kannst jetzt den Ablauf von Programmen steuern, mit Entscheidungen (if/elif/else, match), Schleifen (for, while) und ihren Steuerbefehlen, und Daten in Listen, Tupeln, Dictionaries und Sets verwalten. Wenn du magst, zeichnest du in der freiwilligen Zusatz-Lektion 3.6 solche Abläufe als Diagramm. Im nächsten Kapitel bündelst du Code in wiederverwendbare Bausteine: Funktionen.</p>
   </div>
 
   <nav class="lesson-nav">
@@ -392,6 +392,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';

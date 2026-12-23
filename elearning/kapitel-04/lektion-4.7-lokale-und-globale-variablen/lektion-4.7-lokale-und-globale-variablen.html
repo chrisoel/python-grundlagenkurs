@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -286,6 +286,13 @@ umziehen()
   <div class="note">
     <strong>Die goldene Regel:</strong> Übergib Informationen als Parameter (4.3) an die Funktion und hol dir Ergebnisse mit <code class="inline">return</code> (4.4) zurück. So bleibt der Datenfluss sauber, ganz ohne globale Variablen.
   </div>
+  <div class="code"><span class="k">def</span> punkte_dazu(stand, bonus):
+    <span class="k">return</span> stand + bonus
+
+punkte = <span class="n">10</span>
+punkte = punkte_dazu(punkte, <span class="n">5</span>)   <span class="c"># Ergebnis abholen und neu zuweisen</span>
+<span class="b">print</span>(punkte)                     <span class="c"># 15</span></div>
+  <p><strong>Kleiner Selbstversuch:</strong> Lass Parameter und <code class="inline">return</code> weg, schreib in die Funktion nur <code class="inline">punkte = punkte + 5</code> und ruf sie mit <code class="inline">punkte_dazu()</code> auf. Sag vorher, was passiert. Die Auflösung steht gleich unter „Typische Fehler“ beim <code class="inline">UnboundLocalError</code>.</p>
 
   <div class="pitfall">
     <strong>Typische Fehler:</strong>
@@ -391,6 +398,9 @@ umziehen()
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -422,8 +432,16 @@ umziehen()
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

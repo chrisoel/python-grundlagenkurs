@@ -6,6 +6,7 @@
 <title>Variablen, Python-Grundlagen</title>
 <style>
   :root {
+    --amber:#E5C07B;
     --navy:        #1E3A52;
     --navy-dark:   #16293B;
     --navy-darker: #12222F;
@@ -334,7 +335,7 @@
   .cs-ctrl button { border:none; border-radius:7px; padding:7px 14px; font-size:0.85rem; font-weight:700;
     cursor:pointer; background:var(--slate); color:var(--white); }
   .cs-ctrl button:hover { background:var(--navy); }
-  .cs-ctrl button.primary { background:var(--green); }
+  .cs-ctrl button.primary { background:#2F6E27; }
   .cs-ctrl button:disabled { opacity:0.4; cursor:default; }
   .figcaption { font-size:0.82rem; color:var(--grey-muted); font-style:italic; margin:-2px 0 22px; }
 
@@ -440,6 +441,12 @@ alter = <span class="n">18</span>
 <span class="c"># Erst dann wird 'alter' mit 23 überschrieben.</span>
 alter = alter + <span class="n">5</span>
   </div>
+  <p><strong>Kleiner Selbstversuch:</strong> Sag vorher, was dieses Programm ausgibt, und führe es dann aus:</p>
+  <div class="code">netto = <span class="n">100</span>
+brutto = netto * <span class="n">1.19</span>
+netto = <span class="n">200</span>
+<span class="b">print</span>(brutto)</div>
+  <p>Es kommt <code class="inline">119.0</code> heraus, nicht <code class="inline">238.0</code>. Eine Zuweisung rechnet genau einmal, in dem Moment, in dem ihre Zeile läuft. Anders als eine Formel in Excel aktualisiert sich <code class="inline">brutto</code> danach nicht von selbst. Willst du den neuen Wert, musst du die Zeile mit <code class="inline">brutto</code> noch einmal ausführen.</p>
 
   <h2>Wie Python deinen Code liest</h2>
   <p>Ein Grundprinzip, das für <em>jedes</em> Python-Programm gilt: Python arbeitet deinen Code <strong>von oben nach unten ab, eine Zeile nach der anderen</strong>. Erst wenn eine Zeile fertig ist, kommt die nächste an die Reihe. Die Reihenfolge im Code ist also genau die Reihenfolge, in der die Dinge passieren. Genau deshalb muss <code class="inline">alter = 18</code> weiter oben stehen als <code class="inline">alter = alter + 5</code>: Beim zweiten Befehl muss <code class="inline">alter</code> ja schon einen Wert haben.</p>
@@ -690,6 +697,9 @@ name = <span class="s">"Mia"</span>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -739,11 +749,17 @@ name = <span class="s">"Mia"</span>
   }
   function close() { if (overlay) overlay.classList.remove('visible'); }
 
-  document.querySelectorAll('.glossar').forEach(function (el) {
-    el.addEventListener('click', function () {
-      var term = el.dataset.term;
-      open(term, glossarData[term] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
-    });
+  document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
+    el.addEventListener('click',function(){ var t=el.dataset.term;
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

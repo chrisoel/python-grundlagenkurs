@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -72,8 +72,8 @@
   .nb-mode { border:2px solid var(--grey-border); background:var(--white); border-radius:8px; padding:9px 14px; font-family:"Courier New",monospace; font-size:0.82rem; font-weight:700; color:var(--navy); cursor:pointer; transition:all 0.15s ease; }
   .nb-mode:hover { border-color:var(--slate); background:var(--grey-bg); }
   .nb-mode.active { border-color:var(--navy); background:var(--navy); color:var(--white); }
-  .nb-save { border:none; border-radius:8px; padding:9px 18px; font-size:0.85rem; font-weight:700; cursor:pointer; background:var(--green); color:#fff; font-family:"Courier New",monospace; }
-  .nb-save:hover { background:#429537; }
+  .nb-save { border:none; border-radius:8px; padding:9px 18px; font-size:0.85rem; font-weight:700; cursor:pointer; background:#2F6E27; color:#fff; font-family:"Courier New",monospace; }
+  .nb-save:hover { background:#255A1F; }
   .nb-hint { font-size:0.78rem; color:var(--grey-muted); margin-bottom:14px; }
   .nb-file { border:1px solid var(--grey-line); border-radius:8px; overflow:hidden; margin-bottom:12px; }
   .nb-file .ftitle { background:var(--grey-bg); color:var(--navy-dark); padding:6px 12px; font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; display:flex; justify-content:space-between; }
@@ -241,7 +241,7 @@
     <div class="nb-bar">notizbuch.py · live-Simulation</div>
     <div class="nb-body">
       <div class="nb-row">
-        <input type="text" id="nbInput" placeholder="Notiz eingeben..." value="Python macht Spaß!">
+        <input type="text" id="nbInput" aria-label="Neue Notiz" placeholder="Notiz eingeben..." value="Python macht Spaß!">
         <div class="nb-modes">
           <div class="nb-mode active" data-m="a">"a" anhängen</div>
           <div class="nb-mode" data-m="w">"w" ersetzen</div>
@@ -254,7 +254,7 @@
         <div class="nb-content" id="nbContent"></div>
       </div>
       <div class="nb-search">
-        <input type="text" id="nbSearch" placeholder="Notizen durchsuchen (Groß-/Kleinschreibung zählt)">
+        <input type="text" id="nbSearch" aria-label="Notizen durchsuchen" placeholder="Notizen durchsuchen (Groß-/Kleinschreibung zählt)">
         <span class="res" id="nbRes"></span>
       </div>
     </div>
@@ -280,6 +280,21 @@ anzahl = <span class="n">0</span>
             <span class="b">print</span>(<span class="s">"Treffer:"</span>, zeile.strip())   <span class="c"># strip() entfernt das \n</span>
 <span class="b">print</span>(f<span class="s">"'{suche}' wurde {anzahl} mal gefunden."</span>)</div>
   <p>Für die Logdatei mit den drei Einträgen von oben findet das Programm alle drei „Ereignis“-Zeilen.</p>
+
+  <h2>4. Ein Programm mit Gedächtnis</h2>
+  <p>Jetzt lösen wir das Problem vom Kapitelanfang: laden, ändern, speichern. Das Programm zählt, wie oft es gestartet wurde. Beim allerersten Start fehlt die Datei noch, das fängt <code class="inline">except</code> ab (6.3):</p>
+  <div class="code"><span class="k">try</span>:
+    <span class="k">with</span> <span class="b">open</span>(<span class="s">"starts.txt"</span>, <span class="s">"r"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+        starts = <span class="b">int</span>(datei.read())     <span class="c"># Text wieder zur Zahl machen</span>
+<span class="k">except</span> FileNotFoundError:
+    starts = <span class="n">0</span>                         <span class="c"># erster Start, noch keine Datei</span>
+
+starts = starts + <span class="n">1</span>
+
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"starts.txt"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+    datei.write(<span class="b">str</span>(starts))
+<span class="b">print</span>(<span class="s">"Programmstart Nummer"</span>, starts)</div>
+  <p><strong>Kleiner Selbstversuch:</strong> Starte es dreimal und sag jedes Mal die Zahl vorher. Was passiert, wenn du <code class="inline">starts.txt</code> löschst? Hier ist <code class="inline">"w"</code> richtig, denn nur der neueste Stand zählt.</p>
 
   <h2>Welcher Modus für welche Aufgabe?</h2>
   <table class="cmp">
@@ -354,8 +369,8 @@ anzahl = <span class="n">0</span>
 
   <div class="chapter-done">
     <div class="check">✓</div>
-    <h2>Kapitel 8 abgeschlossen</h2>
-    <p>Deine Programme haben jetzt ein Gedächtnis: Du kennst Pfade und Datenpersistenz, öffnest Dateien im richtigen Modus, liest sie effizient aus, schreibst sicher hinein, nutzt <code style="color:#fff;background:none;">with</code> für robusten Zugriff und kombinierst all das zu echten Werkzeugen. Im nächsten Kapitel vertiefst du die Datenstrukturen aus Kapitel 3 für den praktischen Einsatz.</p>
+    <h2>Kapitel 8: Grundlagen geschafft</h2>
+    <p>Deine Programme haben jetzt ein Gedächtnis: Du kennst Pfade und Datenpersistenz, öffnest Dateien im richtigen Modus, liest sie effizient aus, schreibst sicher hinein, nutzt <code style="color:#fff;background:none;">with</code> für robusten Zugriff und kombinierst all das zu echten Werkzeugen. Eine wichtige Lektion fehlt noch: In 8.8 speicherst du strukturierte Daten als JSON und CSV, das brauchst du in Kapitel 9 wieder. Davor und danach warten zwei freiwillige Zusatz-Lektionen: Logging (8.7) und Nebenläufigkeit (8.9). Im nächsten Kapitel vertiefst du dann die Datenstrukturen aus Kapitel 3 für den praktischen Einsatz.</p>
   </div>
 
   <nav class="lesson-nav">
@@ -423,11 +438,19 @@ anzahl = <span class="n">0</span>
   renderFile();
 
   // ---------- Quiz ----------
+  // Bedienung per Tastatur
+  document.querySelectorAll('.nb-mode').forEach(function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  });
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -455,8 +478,16 @@ anzahl = <span class="n">0</span>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

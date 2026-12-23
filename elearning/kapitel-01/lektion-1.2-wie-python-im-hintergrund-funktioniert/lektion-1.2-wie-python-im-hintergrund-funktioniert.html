@@ -54,13 +54,13 @@
   .pipe { background:var(--grey-bg); border:1px solid var(--grey-line); border-radius:12px;
     padding:24px; margin:0 0 14px; }
   .pipe-title { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--green); font-weight:700; margin:0 0 16px; text-align:center; }
+    color:#2F6E27; font-weight:700; margin:0 0 16px; text-align:center; }
   .stages { display:flex; align-items:stretch; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
   .stage { flex:1; min-width:96px; border:2px solid var(--grey-border); border-radius:10px;
     background:var(--white); padding:12px 8px; text-align:center; cursor:pointer; transition:all 0.15s ease; }
   .stage:hover { border-color:var(--slate); }
   .stage.active { border-color:var(--navy); background:var(--navy); }
-  .stage .ic { font-family:"Courier New",monospace; font-weight:700; font-size:0.92rem; color:var(--green); margin-bottom:4px; }
+  .stage .ic { font-family:"Courier New",monospace; font-weight:700; font-size:0.92rem; color:#2F6E27; margin-bottom:4px; }
   .stage .nm { display:block; font-weight:700; font-size:0.84rem; color:var(--navy-dark); }
   .stage.active .nm { color:var(--white); }
   .stage-arrow { display:flex; align-items:center; color:var(--slate); font-weight:700; font-size:1.2rem; }
@@ -156,6 +156,7 @@
   .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
     background:var(--grey-bg); }
   @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+  .stage.active .ic { color:#8FD486; }
 </style>
 </head>
 <body>
@@ -336,11 +337,19 @@ dis.dis('print("Hallo Welt")')</div>
   selectStage(0);
 
   // ---------- Quiz ----------
+  // Bedienung per Tastatur
+  document.querySelectorAll('.stage').forEach(function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  });
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -373,8 +382,16 @@ dis.dis('print("Hallo Welt")')</div>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

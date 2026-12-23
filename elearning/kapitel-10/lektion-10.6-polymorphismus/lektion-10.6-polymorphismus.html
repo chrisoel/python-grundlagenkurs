@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -292,6 +292,14 @@ konten = [<span class="b">Girokonto</span>(), <span class="b">Nummernkonto</span
 <span class="k">for</span> k <span class="k">in</span> konten:
     k.zeige()           <span class="c"># jedes Konto zeigt sich auf seine Art</span></div>
 
+  <p>Was du davon hast, merkst du, wenn das Programm wächst. Kommt ein Sparkonto dazu, schreibst du nur die neue Klasse:</p>
+  <div class="code"><span class="k">class</span> <span class="b">Sparkonto</span>:
+    <span class="k">def</span> zeige(<span class="self">self</span>):
+        <span class="b">print</span>(<span class="s">"Sparkonto | Stand: 2.000€"</span>)
+
+konten.append(<span class="b">Sparkonto</span>())    <span class="c"># die Schleife oben bleibt, wie sie ist</span></div>
+  <p>Ohne Polymorphismus stünde in der Schleife eine <code class="inline">if</code>/<code class="inline">elif</code>-Kette über alle Kontotypen, und du müsstest sie an jeder Stelle im Programm erweitern.</p>
+
   <div class="funfact">
     <strong>In Python reicht oft die Methode allein:</strong> In manchen Sprachen brauchst du zwingend Vererbung für Polymorphismus. Python ist dank Duck-Typing lockerer, es genügt, dass die gleiche Methode existiert. Die Kombination mit Vererbung (10.5) ist trotzdem oft sauberer, weil sie die gemeinsame Schnittstelle an einer Stelle festschreibt.
   </div>
@@ -461,6 +469,9 @@ konten = [<span class="b">Girokonto</span>(), <span class="b">Nummernkonto</span
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -492,8 +503,16 @@ konten = [<span class="b">Girokonto</span>(), <span class="b">Nummernkonto</span
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

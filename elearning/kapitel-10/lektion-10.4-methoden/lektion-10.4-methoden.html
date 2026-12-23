@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -93,7 +93,7 @@
   .sm-card .ct { font-family:"Courier New",monospace; font-weight:700; color:var(--navy-dark); font-size:0.9rem; margin-bottom:8px; }
   .sm-card .row { font-family:"Courier New",monospace; font-size:0.84rem; padding:5px 9px; border-radius:6px; background:var(--grey-bg); }
   .sm-card .row .k { color:var(--navy); font-weight:700; }
-  .sm-card .row .v { color:var(--green); font-weight:700; }
+  .sm-card .row .v { color:#2F6E27; font-weight:700; }
   .sm-take { margin-top:12px; padding:10px 14px; border-radius:8px; background:var(--green-soft);
     border:1px solid var(--green); color:#2F6E27; font-size:0.84rem; display:none; }
   .sm-take.show { display:block; }
@@ -260,7 +260,7 @@ hund1.bellen()                <span class="c"># Bello bellt: Wuff!</span></div>
       <div class="sm-controls">
         <div class="sm-field">
           <label>betrag</label>
-          <input id="smBetrag" type="number" value="50" min="1" max="9999">
+          <input id="smBetrag" aria-label="Betrag" type="number" value="50" min="1" max="9999">
         </div>
         <button class="sm-btn" data-who="k1">k1.einzahlen(betrag) ▸</button>
         <button class="sm-btn" data-who="k2">k2.einzahlen(betrag) ▸</button>
@@ -326,7 +326,7 @@ konto = <span class="b">Konto</span>(<span class="n">100</span>)
   </div>
 
   <h2>5. Sonderformen: classmethod und staticmethod (Zusatz)</h2>
-  <p>Neben Instanzmethoden, die über <code class="inline">self</code> mit einem konkreten Objekt arbeiten, gibt es zwei Sonderformen. Du erkennst sie an der Zeile mit dem <code class="inline">@</code>-Zeichen direkt über der Definition (ein sogenannter Decorator, das Konzept kennst du aus Lektion 4.14):</p>
+  <p>Neben Instanzmethoden, die über <code class="inline">self</code> mit einem konkreten Objekt arbeiten, gibt es zwei Sonderformen. Du erkennst sie an der Zeile mit dem <code class="inline">@</code>-Zeichen direkt über der Definition (ein sogenannter Decorator, das Konzept erklärt die Zusatz-Lektion 4.14, hier genügt es, die Schreibweise zu erkennen):</p>
 
   <div class="code"><span class="k">class</span> <span class="b">Konto</span>:
     <span class="k">def</span> __init__(<span class="self">self</span>, stand):
@@ -482,6 +482,9 @@ konto = <span class="b">Konto</span>.aus_text(<span class="s">"250 Euro"</span>)
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -512,8 +515,16 @@ konto = <span class="b">Konto</span>.aus_text(<span class="s">"250 Euro"</span>)
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

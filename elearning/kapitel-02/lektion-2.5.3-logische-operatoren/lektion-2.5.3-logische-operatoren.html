@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -74,7 +74,7 @@
     color:var(--white); font-family:"Courier New",monospace; font-weight:700; font-size:0.95rem; cursor:pointer; }
   .logic-eq { color:var(--grey-muted); font-weight:700; font-size:1.2rem; }
   .logic-res { font-family:"Courier New",monospace; font-size:1.5rem; font-weight:700; min-width:80px; text-align:center; }
-  .logic-res.t { color:var(--green); } .logic-res.f { color:var(--slate); }
+  .logic-res.t { color:#2F6E27; } .logic-res.f { color:var(--slate); }
   .logic-expr { text-align:center; font-family:"Courier New",monospace; font-size:0.92rem;
     color:var(--grey-muted); background:var(--grey-bg); border-radius:8px; padding:8px; }
   .not-hint { text-align:center; font-size:0.84rem; color:var(--grey-muted); margin-top:10px; }
@@ -236,7 +236,7 @@ regnet = <span class="k">False</span>
     <div class="logic-body">
       <div class="logic-row">
         <button class="toggle on" id="tA" data-state="true">A = True</button>
-        <select class="op-select" id="opSel">
+        <select class="op-select" id="opSel" aria-label="Logischer Operator">
           <option value="and">and</option>
           <option value="or">or</option>
         </select>
@@ -277,6 +277,7 @@ darf_rein = (alter &gt;= <span class="n">18</span> <span class="k">or</span> hat
   <div class="callout">
     <strong>Vorrangregeln:</strong> Ohne Klammern bindet <code class="inline">not</code> am stärksten, dann <code class="inline">and</code>, dann <code class="inline">or</code>: <code class="inline">a or b and c</code> bedeutet <code class="inline">a or (b and c)</code>. Ausgewertet wird trotzdem von links nach rechts. Das kann zu Überraschungen führen, setze lieber eine Klammer zu viel als eine zu wenig.
   </div>
+  <p><strong>Kleiner Selbstversuch:</strong> Setze im Beispiel oben <code class="inline">alter = 20</code> und <code class="inline">ticket_gueltig = False</code>. Sag vorher, was herauskommt, einmal mit und einmal ohne die runden Klammern. Mit Klammern kommt <code class="inline">False</code>: kein Ticket, kein Einlass. Ohne Klammern kommt <code class="inline">True</code>, denn Python liest dann <code class="inline">alter &gt;= 18 or (hat_erlaubnis and ticket_gueltig)</code>. Jeder Erwachsene käme ohne Ticket hinein.</p>
 
   <div class="funfact">
     <strong>Profi-Wissen, Kurzschlussauswertung:</strong> Python liest logische Ausdrücke nur so weit, bis das Ergebnis feststeht (<span class="glossar" data-term="Kurzschlussauswertung">Kurzschlussauswertung</span>, englisch: short-circuit evaluation). Bei <code class="inline">a or b</code> schaut Python sich <code class="inline">b</code> gar nicht mehr an, wenn <code class="inline">a</code> schon <code class="inline">True</code> ist. Umgekehrt gilt: Bei <code class="inline">a and b</code> schaut Python <code class="inline">b</code> gar nicht mehr an, wenn <code class="inline">a</code> schon <code class="inline">False</code> ist. Das spart Zeit und wird in der Praxis bewusst genutzt. Eine Folge davon: <code class="inline">and</code> und <code class="inline">or</code> liefern streng genommen nicht immer <code class="inline">True</code> oder <code class="inline">False</code>, sondern den zuletzt betrachteten Wert selbst. <code class="inline">0 or "Standard"</code> ergibt zum Beispiel <code class="inline">"Standard"</code>. Bei reinen Wahrheitswerten, wie in dieser Lektion, merkst du davon nichts; garantiert ein <code class="inline">bool</code> liefert nur <code class="inline">not</code>.
@@ -292,6 +293,7 @@ darf_rein = (alter &gt;= <span class="n">18</span> <span class="k">or</span> hat
       <li><strong><code class="inline">and</code> und <code class="inline">or</code> verwechselt:</strong> <code class="inline">and</code> ist streng (beides muss stimmen), <code class="inline">or</code> ist locker (eins reicht).</li>
       <li><strong>Zu schnell aufs Gesamtergebnis geschaut:</strong> Übersetze jeden Baustein erst einzeln in True/False und verknüpfe dann.</li>
       <li><strong>Klammern vergessen:</strong> Ohne Klammern greifen die Vorrangregeln, das kann unerwartete Ergebnisse liefern.</li>
+      <li><strong>Vergleich nur halb hingeschrieben:</strong> <code class="inline">antwort == "ja" or "Ja"</code> klingt auf Deutsch richtig, ist aber immer wahr. Python prüft links <code class="inline">antwort == "ja"</code>, rechts steht nur der gefüllte Text <code class="inline">"Ja"</code>, und der gilt als <code class="inline">True</code> (2.4.3). Schreib beide Vergleiche aus: <code class="inline">antwort == "ja" or antwort == "Ja"</code>.</li>
     </ul>
   </div>
 
@@ -389,6 +391,9 @@ darf_rein = (alter &gt;= <span class="n">18</span> <span class="k">or</span> hat
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -418,8 +423,16 @@ darf_rein = (alter &gt;= <span class="n">18</span> <span class="k">or</span> hat
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

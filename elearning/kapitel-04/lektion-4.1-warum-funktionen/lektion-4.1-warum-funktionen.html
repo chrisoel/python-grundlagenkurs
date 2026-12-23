@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -72,7 +72,7 @@
   .dry-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .dry-col { border:1px solid var(--grey-line); border-radius:10px; overflow:hidden; }
   .dry-col .head { font-size:0.78rem; font-weight:700; padding:7px 10px; color:var(--white); text-align:center; }
-  .dry-col.bad .head { background:var(--red); } .dry-col.good .head { background:var(--green); }
+  .dry-col.bad .head { background:var(--red); } .dry-col.good .head { background:#2F6E27; }
   .dry-col .body { background:var(--code-bg); color:var(--code-text); font-family:"Courier New",monospace;
     font-size:0.78rem; padding:12px; line-height:1.6; white-space:pre-wrap; min-height:150px; }
   .dry-col .body .hl { background:rgba(229,192,123,0.25); border-radius:3px; }
@@ -253,7 +253,7 @@ begruessung(<span class="s">"Chris"</span>)</div>
     <div class="dry-body">
       <div class="dry-ctrl">
         <label>Begrüßungswort:</label>
-        <input type="text" id="dryWord" value="Willkommen">
+        <input type="text" id="dryWord" aria-label="Text für die Überschrift" value="Willkommen">
       </div>
       <div class="dry-grid">
         <div class="dry-col bad">
@@ -279,6 +279,10 @@ begruessung(<span class="s">"Chris"</span>)</div>
     <li><strong>Weniger Fehler:</strong> Weniger kopierter Code heißt weniger Stellen für Tippfehler.</li>
     <li><strong>Lesbarkeit:</strong> Ein sprechender Name wie <code class="inline">berechne_steuern()</code> erklärt sich selbst, fast ohne Kommentare.</li>
   </ul>
+
+  <div class="funfact">
+    <strong>Fachbegriff, DRY-Prinzip:</strong> DRY steht für „Don't Repeat Yourself“, auf Deutsch: Wiederhole dich nicht. Jede Logik soll nur an einer Stelle im Programm stehen. Genau das erreichst du mit einer Funktion. Der Begriff begegnet dir bei der Vererbung (10.5) und beim lesbaren Code (11.1) wieder.
+  </div>
 
   <div class="funfact">
     <strong>Fachbegriff, Modularisierung:</strong> Zerlegt man ein Programm in kleine Funktionen wie „Eingaben prüfen“, „Ergebnis berechnen“ und „Ausgabe formatieren“, baut man es aus überschaubaren Bausteinen zusammen. Sie funktioniert genau nach dem Prinzip Divide et Impera (siehe unten). Diese Kapselung ist ein Grundprinzip professioneller Software.
@@ -396,6 +400,9 @@ begruessung(<span class="s">"Chris"</span>)</div>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -426,8 +433,16 @@ begruessung(<span class="s">"Chris"</span>)</div>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

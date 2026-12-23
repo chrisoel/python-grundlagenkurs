@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -262,6 +262,10 @@
   </div>
   <p class="figcaption">Abbildung 1: Interaktiver Modul-Explorer. Sieh, wie zwei Dateien im selben Ordner per Import zusammenarbeiten.</p>
 
+  <div class="note">
+    <strong>So machst du es in VS Code nach:</strong> Lege über „File", „New File…" die Dateien <code class="inline">rechnen.py</code> und <code class="inline">main.py</code> im selben Ordner an, tippe den Code ab und speichere beide. Öffne <code class="inline">main.py</code> und klicke oben rechts auf den Start-Pfeil. Die Ausgabe erscheint unten im Terminal. Du kannst <code class="inline">rechnen</code> auch in einem Notebook im selben Ordner importieren.
+  </div>
+
   <div class="funfact">
     <strong>Zwei Wege, ein Ziel:</strong> <code class="inline">import rechnen</code> holt die ganze Box, du greifst mit <code class="inline">rechnen.addiere()</code> zu. <code class="inline">from rechnen import addiere</code> nimmt nur ein Werkzeug heraus, dann reicht <code class="inline">addiere()</code>. Beides ist korrekt; der erste Weg macht klarer, woher die Funktion stammt.
   </div>
@@ -272,6 +276,7 @@
       <li><strong>Modulname = Dateiname ohne .py:</strong> Heißt die Datei <code class="inline">Hilfs_Funktionen.py</code>, schreibst du <code class="inline">import Hilfs_Funktionen</code>, exakt, auch in der Groß-/Kleinschreibung. (Üblich sind übrigens komplett kleingeschriebene Modulnamen wie <code class="inline">hilfsfunktionen.py</code>.)</li>
       <li><strong>Niemals wie eingebaute Module benennen:</strong> Nennst du deine Datei <code class="inline">math.py</code>, findet Python das echte <code class="inline">math</code>-Modul nicht mehr.</li>
       <li><strong>Speicherort:</strong> Das Modul muss im selben Ordner wie das Hauptprogramm liegen (oder in einem Pfad, den Python kennt).</li>
+      <li><strong>Modul geändert, Notebook merkt nichts:</strong> Python lädt ein Modul pro Kernel nur einmal. Änderst du die <code class="inline">.py</code>-Datei, bleibt im Notebook die alte Fassung aktiv, auch wenn du die import-Zelle noch einmal ausführst. Speichere die Datei, starte den Kernel neu und führe die Zellen wieder von oben aus.</li>
       <li><strong>Übertreibung:</strong> Nicht jede zwei Zeilen brauchen ein Modul. Ein Modul bündelt inhaltlich Zusammengehöriges, wie ein gut sortiertes Werkzeugfach.</li>
     </ul>
   </div>
@@ -365,6 +370,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -395,8 +403,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

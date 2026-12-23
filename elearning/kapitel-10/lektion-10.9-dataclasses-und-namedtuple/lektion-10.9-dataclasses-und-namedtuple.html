@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -123,7 +123,7 @@
 
   .chapter-done { margin:48px 0 0; padding:34px 28px; border-radius:14px; text-align:center;
     background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); color:var(--white); }
-  .chapter-done .check { width:56px; height:56px; border-radius:50%; background:var(--green);
+  .chapter-done .check { width:56px; height:56px; border-radius:50%; background:#2F6E27;
     display:flex; align-items:center; justify-content:center; font-size:1.9rem; margin:0 auto 16px; font-weight:700; }
   .chapter-done h2 { color:var(--white); margin:0 0 10px; font-size:1.45rem; }
   .chapter-done p { color:var(--grey-bg); margin:0 auto; max-width:54ch; font-size:0.96rem; }
@@ -214,7 +214,7 @@
 
 
   <div class="callout">
-    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant, genau wie die mit „(Zusatz)" markierten Abschnitte in den Lektionen davor. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code ständig sehen.
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant, genau wie die mit „(Zusatz)" markierten Abschnitte in den Lektionen davor. Du kannst sie ohne schlechtes Gewissen überspringen und später zurückkommen. Wenn du neugierig bist, lohnt sie sich: Diese Konzepte begegnen dir in fremdem Code.
   </div>
 
   <section class="goals">
@@ -280,6 +280,18 @@ m = <span class="b">Messpunkt</span>(<span class="s">"Halle A"</span>, <span cla
   <div class="funfact">
     <strong>Eingefroren:</strong> Mit <code class="inline">@dataclass(frozen=True)</code> wird die Klasse unveränderlich: Jeder Zuweisungsversuch nach dem Erzeugen löst einen Fehler aus, wie bei einem Tupel (3.2.3). Das ist praktisch für Werte, die sich nie ändern sollen, etwa Konfigurationen oder Koordinaten. Und es löst noch ein zweites Problem: Eine eingefrorene dataclass ist <em>hashbar</em>, solange auch alle Feldwerte hashbar sind (also keine Liste als Feld), und darf damit in Sets (3.2.5) und als Dictionary-Schlüssel, das ist der <code class="inline">__eq__</code>/<code class="inline">__hash__</code>-Vertrag aus 10.8. Eingefroren ist dabei nur die Zuweisung: Eine Liste in einem Feld ließe sich weiter verändern. Dataclasses gibt es übrigens erst seit Python 3.7 (2018), vorher haben Entwickler das Muster jahrzehntelang von Hand getippt.
   </div>
+
+  <h3>Objekte speichern: der Weg zu JSON</h3>
+  <p>Ein eigenes Objekt kann das Modul <code class="inline">json</code> (8.8) nicht direkt speichern, es meldet einen <code class="inline">TypeError</code>. Bei einer dataclass macht <code class="inline">asdict()</code> daraus ein Dictionary, und das kennt JSON:</p>
+  <div class="code"><span class="k">import</span> json
+<span class="k">from</span> dataclasses <span class="k">import</span> asdict
+
+text = json.dumps(asdict(m), ensure_ascii=<span class="k">False</span>)
+<span class="b">print</span>(text)    <span class="c"># {"sensor": "Halle A", "wert": 21.5, "einheit": "°C"}</span>
+
+zurueck = <span class="b">Messpunkt</span>(**json.loads(text))
+<span class="b">print</span>(zurueck == m)    <span class="c"># True</span></div>
+  <p>Die zwei Sterne verteilen das Dictionary auf die Parameter des Konstruktors. Schreibst du den Text in eine Datei, überstehen deine Objekte das Programmende.</p>
 
   <h2>4. namedtuple: der kleine Vorläufer</h2>
   <p>Schon lange vor den dataclasses gab es in der Standardbibliothek das <code class="inline">namedtuple</code>: ein Tupel (3.2.3), dessen Positionen zusätzlich Namen tragen. Es ist unveränderlich und sehr speicherschonend:</p>
@@ -379,6 +391,9 @@ p = <span class="b">Punkt</span>(<span class="n">3</span>, y=<span class="n">4</
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -409,8 +424,16 @@ p = <span class="b">Punkt</span>(<span class="n">3</span>, y=<span class="n">4</
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

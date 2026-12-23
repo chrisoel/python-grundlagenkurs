@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -211,7 +211,7 @@
 
 
   <div class="callout">
-    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code und im Berufsalltag ständig sehen.
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Du kannst sie ohne schlechtes Gewissen überspringen und später zurückkommen. Wenn du neugierig bist, lohnt sie sich: Diese Konzepte begegnen dir in fremdem Code und im Berufsalltag.
   </div>
 
   <section class="goals">
@@ -241,7 +241,8 @@
 <span class="out">3
 2
 1</span></div>
-  <p>Das wirkt erst unspektakulär. Der Clou: Ein Generator kann Millionen Werte liefern, ohne je eine Millionen-Liste im Speicher zu halten. Genau so liest Python übrigens Dateien zeilenweise, das kennst du aus Kapitel 8, ohne es gewusst zu haben.</p>
+  <p>Das wirkt erst unspektakulär, denn 3, 2, 1 käme auch aus einer fertigen Liste. <strong>Kleiner Selbstversuch:</strong> Setze direkt über <code class="inline">yield start</code> die Zeile <code class="inline">print("berechne", start)</code>. Sag vorher, in welcher Reihenfolge die Zeilen erscheinen. Es kommt nicht erst dreimal „berechne“, sondern abwechselnd <code class="inline">berechne 3</code>, <code class="inline">3</code>, <code class="inline">berechne 2</code>, <code class="inline">2</code>, <code class="inline">berechne 1</code>, <code class="inline">1</code>. Nach jedem <code class="inline">yield</code> ruht die Funktion, bis die Schleife den nächsten Wert holt.</p>
+  <p>Der Clou: Ein Generator kann Millionen Werte liefern, ohne je eine Millionen-Liste im Speicher zu halten. Genau so liest Python übrigens Dateien zeilenweise, das kennst du aus Kapitel 8, ohne es gewusst zu haben.</p>
 
   <h2>2. Generator Expressions: die sparsame Comprehension</h2>
   <p>Die Kurzschreibweise kennst du fast schon: Tausche die eckigen Klammern der List Comprehension (9.4) gegen runde, und aus der fertigen Liste wird ein Generator:</p>
@@ -336,6 +337,9 @@ c</span></div>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -366,8 +370,16 @@ c</span></div>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 
 </script>

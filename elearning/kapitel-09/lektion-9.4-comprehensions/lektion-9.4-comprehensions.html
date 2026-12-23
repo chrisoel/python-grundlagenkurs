@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -238,11 +238,11 @@
       </div>
       <div class="ct-cols">
         <div class="ct-col ct-old">
-          <div class="ctitle">✗ Klassische Schleife</div>
+          <div class="ctitle">Klassische Schleife</div>
           <div class="ct-code" id="ctOld"></div>
         </div>
         <div class="ct-col ct-new">
-          <div class="ctitle">✓ Comprehension</div>
+          <div class="ctitle">Dasselbe als Comprehension</div>
           <div class="ct-code" id="ctNew"></div>
         </div>
       </div>
@@ -281,6 +281,16 @@ alle = [name <span class="k">for</span> gruppe <span class="k">in</span> gruppen
 <span class="b">print</span>(alle)
 <span class="c"># ['Mia', 'Ben', 'Anna', 'Tom', 'Lea']</span></div>
 
+  <h3>Im Einsatz: eine Spalte aus der Tabelle holen</h3>
+  <p>Mit der Teilnehmerliste aus 9.3 siehst du, wofür Comprehensions im Alltag da sind. Du ziehst dir genau das Feld heraus, das du brauchst:</p>
+  <div class="code">teilnehmer = [{<span class="s">"name"</span>: <span class="s">"Anna"</span>, <span class="s">"punkte"</span>: <span class="n">3</span>}, {<span class="s">"name"</span>: <span class="s">"Ben"</span>, <span class="s">"punkte"</span>: <span class="n">1</span>}]
+
+namen = [e[<span class="s">"name"</span>] <span class="k">for</span> e <span class="k">in</span> teilnehmer]
+punkte = [e[<span class="s">"punkte"</span>] <span class="k">for</span> e <span class="k">in</span> teilnehmer]
+<span class="b">print</span>(<span class="s">", "</span>.join(namen))   <span class="c"># Anna, Ben</span>
+<span class="b">print</span>(<span class="b">sum</span>(punkte))        <span class="c"># 4, alle Punkte zusammen</span></div>
+  <p>Danach arbeiten alle Werkzeuge für einfache Listen weiter, etwa <code class="inline">join()</code> aus 5.3.</p>
+
   <h2>3. Wann ist weniger mehr?</h2>
   <p>Comprehensions sind kein Allheilmittel. Greif zur normalen Schleife, wenn:</p>
   <ul>
@@ -294,7 +304,7 @@ alle = [name <span class="k">for</span> gruppe <span class="k">in</span> gruppen
     <ul>
       <li><strong>Klammer-Verwechslung:</strong> In der Comprehension-Form macht <code class="inline">[]</code> eine Liste, <code class="inline">{}</code> ein Set oder (mit <code class="inline">:</code>) ein Dictionary, <code class="inline">()</code> einen Generator, keine „Tuple Comprehension“. (Ein <em>leeres</em> <code class="inline">{}</code> ist dagegen immer ein Dictionary, ein leeres Set gibt es nur mit <code class="inline">set()</code>.)</li>
       <li><strong>Das Original bleibt:</strong> Eine Comprehension erzeugt eine <em>neue</em> Sammlung, die Quellliste verändert sie nie.</li>
-      <li><strong>Zu viel in einer Zeile:</strong> Drei <code class="inline">for</code> und zwei <code class="inline">if</code> in einer Comprehension versteht in zwei Wochen niemand mehr. Kürzer ist nicht immer besser (Lesbarkeit aus 4.8).</li>
+      <li><strong>Zu viel in einer Zeile:</strong> Drei <code class="inline">for</code> und zwei <code class="inline">if</code> in einer Comprehension versteht in zwei Wochen niemand mehr. Kürzer ist nicht immer besser (mehr zur Lesbarkeit in 11.1).</li>
       <li><strong>Speicherplatz:</strong> Bei sehr großen Datenmengen lieber einen Generator <code class="inline">()</code> nutzen.</li>
       <li><strong>Zweckentfremdung:</strong> Comprehensions sind zum <em>Erstellen</em> von Sammlungen da. Wenn du nur Funktionen aufrufen willst, ist eine normale Schleife sauberer.</li>
     </ul>
@@ -350,7 +360,7 @@ alle = [name <span class="k">for</span> gruppe <span class="k">in</span> gruppen
   <div class="chapter-done">
     <div class="check">✓</div>
     <h2>Kapitel 9 abgeschlossen</h2>
-    <p>Du beherrschst jetzt Datenstrukturen in der Praxis: Listen sammeln, sortieren und filtern, Dictionaries als benannte Datenmodelle nutzen, Listen und Dictionaries zu realistischen Strukturen kombinieren und mit Comprehensions elegant neue Sammlungen erzeugen. Im nächsten Kapitel bündelst du Daten und Verhalten zu echten Objekten, die Objektorientierung.</p>
+    <p>Du beherrschst jetzt Datenstrukturen in der Praxis: Listen sammeln, sortieren und filtern, Dictionaries als benannte Datenmodelle nutzen, Listen und Dictionaries zu realistischen Strukturen kombinieren und mit Comprehensions elegant neue Sammlungen erzeugen. Für Neugierige folgt noch die freiwillige Zusatz-Lektion 9.5 über Generatoren. Im nächsten Kapitel bündelst du Daten und Verhalten zu echten Objekten, die Objektorientierung.</p>
   </div>
 
   <nav class="lesson-nav">
@@ -414,11 +424,21 @@ alle = [name <span class="k">for</span> gruppe <span class="k">in</span> gruppen
   render();
 
   // ---------- Quiz ----------
+  // Schalter: Bedienung per Tastatur
+  (function (el) {
+    function stand() { el.setAttribute('aria-checked', el.classList.contains('on') ? 'true' : 'false'); }
+    el.tabIndex = 0; el.setAttribute('role', 'switch'); el.setAttribute('aria-label', 'Filter (if-Bedingung)');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+    el.addEventListener('click', stand); stand();
+  })(document.getElementById('ctSwitch'));
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -449,8 +469,16 @@ alle = [name <span class="k">for</span> gruppe <span class="k">in</span> gruppen
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

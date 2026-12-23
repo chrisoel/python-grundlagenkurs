@@ -76,7 +76,7 @@
   .ld-arrow { color:var(--slate); font-family:"Courier New",monospace; font-weight:700; }
   .ld-box { border:2px dashed var(--grey-border); border-radius:10px; padding:14px 22px; text-align:center; min-width:120px; }
   .ld-box .val { font-family:"Courier New",monospace; font-size:1.3rem; font-weight:700; color:var(--navy-dark); display:block; }
-  .ld-box .typ { font-size:0.82rem; color:var(--white); background:var(--green); border-radius:5px; padding:2px 10px; display:inline-block; margin-top:8px; font-family:"Courier New",monospace; }
+  .ld-box .typ { font-size:0.82rem; color:var(--white); background:#2F6E27; border-radius:5px; padding:2px 10px; display:inline-block; margin-top:8px; font-family:"Courier New",monospace; }
   .ld-output { margin-top:18px; background:var(--code-bg); color:var(--code-text); border-radius:8px;
     padding:12px 16px; font-family:"Courier New",monospace; font-size:0.88rem; }
   .ld-output .line { color:var(--code-comment); } .ld-output .res { color:var(--code-builtin); font-weight:700; }
@@ -380,6 +380,9 @@ c = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -410,8 +413,16 @@ c = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

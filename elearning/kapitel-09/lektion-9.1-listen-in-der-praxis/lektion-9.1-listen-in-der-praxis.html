@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -249,6 +249,13 @@ teure = []
     <span class="k">if</span> p > <span class="n">10.0</span>:
         teure.append(p)       <span class="c"># [12.5, 20.0]</span></div>
 
+  <h3>Auswerten mit sum(), min() und max()</h3>
+  <p>Für die häufigsten Fragen an eine Zahlenliste brauchst du keine eigene Schleife. Summe, kleinsten und größten Wert liefert Python fertig, der Durchschnitt ist Summe durch Anzahl:</p>
+  <div class="code"><span class="b">print</span>(<span class="b">sum</span>(preise))                  <span class="c"># 45.5</span>
+<span class="b">print</span>(<span class="b">min</span>(preise), <span class="b">max</span>(preise))     <span class="c"># 5.0 20.0</span>
+<span class="b">print</span>(<span class="b">sum</span>(preise) / <span class="b">len</span>(preise))    <span class="c"># 11.375, der Durchschnitt</span></div>
+  <p>Das passt für Noten, Messwerte oder Umsätze. Prüfe vorher mit <code class="inline">if preise:</code>, ob die Liste Werte enthält: Bei einer leeren Liste brechen <code class="inline">min()</code>, <code class="inline">max()</code> und die Division ab.</p>
+
   <div class="funfact">
     <strong>Vorausblick, Filtern wie ein Profi:</strong> Statt einer leeren Liste plus for-Schleife geht das auch in einer Zeile: <code class="inline">teure = [p for p in preise if p > 10.0]</code>. Diese „List Comprehension“ lernst du in 9.4 kennen.
   </div>
@@ -287,7 +294,13 @@ punkte = [<span class="n">3</span>, <span class="n">2</span>, <span class="n">1<
     <ul>
       <li><strong><code class="inline">sort()</code> gibt nichts zurück:</strong> <code class="inline">neu = liste.sort()</code> führt dazu, dass <code class="inline">neu</code> den Wert <code class="inline">None</code> hat (vgl. 4.4). Für ein zugewiesenes Ergebnis <code class="inline">sorted()</code> nutzen.</li>
       <li><strong>ValueError beim Suchen:</strong> <code class="inline">.index()</code> löst einen <code class="inline">ValueError</code> aus, wenn das Element fehlt (vgl. 6.2). Prüfe vorher mit <code class="inline">if "x" in liste:</code>.</li>
-      <li><strong>Löschen während Iteration:</strong> Elemente mit <code class="inline">remove()</code> oder <code class="inline">del</code> zu entfernen, während du über die Liste läufst, führt oft zu Fehlern. Sicherer: passende Elemente in eine neue Liste kopieren.</li>
+      <li><strong>Löschen während Iteration:</strong> Elemente mit <code class="inline">remove()</code> oder <code class="inline">del</code> zu entfernen, während du über die Liste läufst, führt zu falschen Ergebnissen, ohne Fehlermeldung. Sag vorher, was hier übrig bleibt:
+        <div class="code" style="margin-top:10px;">zahlen = [<span class="n">2</span>, <span class="n">4</span>, <span class="n">6</span>, <span class="n">7</span>]
+<span class="k">for</span> zahl <span class="k">in</span> zahlen:
+    <span class="k">if</span> zahl % <span class="n">2</span> == <span class="n">0</span>:
+        zahlen.remove(zahl)
+<span class="b">print</span>(zahlen)   <span class="c"># [4, 7]</span></div>
+        Die 4 überlebt: Nach dem Löschen der 2 rutscht sie auf Position 0, die Schleife macht aber bei Position 1 weiter. Sicherer: passende Elemente in eine neue Liste kopieren.</li>
       <li><strong>Gemischte Datentypen:</strong> <code class="inline">[10, "Apfel"]</code> lässt sich nicht sortieren, Python kann Zahl und Text nicht vergleichen.</li>
     </ul>
   </div>
@@ -382,6 +395,9 @@ punkte = [<span class="n">3</span>, <span class="n">2</span>, <span class="n">1<
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -413,8 +429,16 @@ punkte = [<span class="n">3</span>, <span class="n">2</span>, <span class="n">1<
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

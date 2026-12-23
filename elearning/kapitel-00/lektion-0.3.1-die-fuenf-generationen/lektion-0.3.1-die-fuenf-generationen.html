@@ -44,7 +44,7 @@
   .ladder { background:var(--grey-bg); border:1px solid var(--grey-line); border-radius:12px;
     padding:24px; margin:0 0 14px; }
   .ladder-title { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--green); font-weight:700; margin:0 0 6px; text-align:center; }
+    color:#2F6E27; font-weight:700; margin:0 0 6px; text-align:center; }
   .ladder-axis { display:flex; justify-content:space-between; font-size:0.78rem;
     color:var(--grey-muted); margin-bottom:14px; font-weight:600; }
   .rungs { display:flex; flex-direction:column-reverse; gap:8px; }
@@ -53,7 +53,7 @@
     padding:12px 16px; cursor:pointer; transition:all 0.15s ease; }
   .rung:hover { border-color:var(--slate); }
   .rung.active { border-color:var(--navy); background:var(--navy); }
-  .rung .gl { font-family:"Courier New",monospace; font-weight:700; color:var(--green); font-size:1rem; }
+  .rung .gl { font-family:"Courier New",monospace; font-weight:700; color:#2F6E27; font-size:1rem; }
   .rung .nm { font-weight:700; color:var(--navy-dark); }
   .rung .ex { font-size:0.82rem; color:var(--grey-muted); font-family:"Courier New",monospace; }
   .rung.active .nm, .rung.active .ex { color:var(--white); }
@@ -148,6 +148,7 @@
   .lesson-nav .nav-index a { justify-content:center; border-color:transparent;
     background:var(--grey-bg); }
   @media (max-width:560px) { .lesson-nav .nav-titel { display:none; } }
+  .rung.active .gl { color:#8FD486; }
 </style>
 </head>
 <body>
@@ -317,11 +318,19 @@
   select(2); // Python-Generation als Start
 
   // ---------- Quiz ----------
+  // Bedienung per Tastatur
+  document.querySelectorAll('.rung').forEach(function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  });
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -352,8 +361,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -67,7 +67,7 @@
     font-family:"Courier New",monospace; font-weight:700; color:var(--navy-dark); }
   .rtl-calc { background:var(--white); border:2px dashed var(--grey-border); border-radius:8px; padding:10px 18px;
     font-family:"Courier New",monospace; color:var(--grey-muted); }
-  .rtl-arrow { color:var(--green); font-size:1.6rem; font-weight:700; }
+  .rtl-arrow { color:#2F6E27; font-size:1.6rem; font-weight:700; }
   .rtl-arrow span { display:block; font-size:0.7rem; color:var(--grey-muted); font-weight:400; text-align:center; }
 
   /* += Demonstrator */
@@ -78,7 +78,7 @@
   .demo-compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
   .demo-side { border:1px solid var(--grey-line); border-radius:10px; overflow:hidden; }
   .demo-side .head { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; padding:6px; color:var(--white); }
-  .demo-side.lang .head { background:var(--slate); } .demo-side.kurz .head { background:var(--green); }
+  .demo-side.lang .head { background:var(--slate); } .demo-side.kurz .head { background:#2F6E27; }
   .demo-side .ln { background:var(--code-bg); color:var(--code-text); font-family:"Courier New",monospace;
     font-size:0.9rem; padding:12px; }
   .demo-side .ln .b { color:var(--code-builtin); } .demo-side .ln .n { color:var(--code-number); }
@@ -87,7 +87,7 @@
   .demo-counter .lbl { font-size:0.85rem; color:var(--grey-muted); }
   .demo-buttons { display:flex; gap:10px; justify-content:center; }
   .demo-buttons button { border:none; border-radius:8px; padding:9px 18px; font-size:0.88rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
-  .demo-buttons .add { background:var(--green); color:var(--white); } .demo-buttons .add:hover { background:#429537; }
+  .demo-buttons .add { background:#2F6E27; color:var(--white); } .demo-buttons .add:hover { background:#255A1F; }
   .demo-buttons .reset { background:var(--grey-bg); color:var(--navy); } .demo-buttons .reset:hover { background:var(--grey-border); }
 
   table.ops { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.92rem; }
@@ -377,6 +377,9 @@ leben -= schaden     <span class="c"># wie: leben = leben - schaden</span>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';

@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -57,7 +57,7 @@
     padding:18px 22px; margin:0 0 30px; }
   .bonus .badge { display:inline-block; background:var(--amber); color:#5A4012; font-size:0.72rem;
     font-weight:700; text-transform:uppercase; letter-spacing:0.08em; padding:3px 11px; border-radius:20px; margin-bottom:10px; }
-  .bonus strong { color:#8A6D2F; }
+  .bonus strong { color:#7A5F24; }
 
   .code { background:var(--code-bg); color:var(--code-text); border-radius:10px; padding:16px 20px;
     margin:0 0 22px; font-family:"Courier New",monospace; font-size:0.9rem; line-height:1.6;
@@ -90,7 +90,7 @@
   .sortviz-meta { text-align:center; font-family:"Courier New",monospace; font-size:0.78rem; color:var(--grey-muted); margin-bottom:12px; }
   .sortviz-ctrl { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .sortviz-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
-  .sortviz-ctrl .play { background:var(--green); color:var(--white); } .sortviz-ctrl .play:hover { background:#429537; }
+  .sortviz-ctrl .play { background:#2F6E27; color:var(--white); } .sortviz-ctrl .play:hover { background:#255A1F; }
   .sortviz-ctrl .play:disabled, .sortviz-ctrl .next:disabled, .sortviz-ctrl .reset:disabled { opacity:0.4; cursor:default; }
   .sortviz-ctrl .next, .sortviz-ctrl .reset { background:var(--grey-bg); color:var(--navy); }
   @media (prefers-reduced-motion:reduce){ .col .bar { transition:none; } }
@@ -290,7 +290,7 @@
         zahlen[j + <span class="n">1</span>] = wert            <span class="c"># Lücke füllen</span>
     <span class="k">return</span> zahlen</div>
   <div class="callout">
-    <strong>Was diese drei verbindet:</strong> Sie sind leicht zu verstehen, aber langsam. Bei doppelt so vielen Zahlen brauchen sie ungefähr <em>viermal</em> so lange. Woran das liegt, klärt Abschnitt 5.
+    <strong>Was diese drei verbindet:</strong> Sie sind leicht zu verstehen, aber langsam. Bei doppelt so vielen Zahlen brauchen sie ungefähr <em>viermal</em> so lange. Woran das liegt, klärt Abschnitt 5. Und Vorsicht: Alle drei sortieren die <em>übergebene Liste selbst</em> um. Nach <code class="inline">b = bubble_sort(a)</code> ist auch <code class="inline">a</code> sortiert. Brauchst du das Original noch, übergib eine Kopie: <code class="inline">bubble_sort(a.copy())</code>.
   </div>
 
   <h2>3. Zwei schnelle Verfahren: teile und herrsche</h2>
@@ -320,6 +320,7 @@
 
   <h3>Quicksort: um einen Vergleichswert herum aufteilen</h3>
   <p>Quicksort sucht sich eine Zahl aus der Liste als Vergleichswert aus, den <span class="glossar" data-term="Pivot">Pivot</span>. Dann sortiert es grob vor: alle <strong>kleineren</strong> Zahlen nach links, alle <strong>größeren</strong> nach rechts. Der Pivot sitzt damit schon an seiner endgültigen Stelle. Mit der linken und der rechten Gruppe macht Quicksort danach genau dasselbe noch einmal, bis alles geordnet ist.</p>
+  <p>Neu im Code ist die Kurzform <code class="inline">[x for x in zahlen if x &lt; pivot]</code>. Sie heißt List Comprehension und bedeutet: Nimm jedes <code class="inline">x</code> aus <code class="inline">zahlen</code>, das kleiner als der Pivot ist, und baue daraus eine neue Liste. Ausführlich lernst du sie in 9.4.</p>
   <div class="code"><span class="k">def</span> <span class="b">quicksort</span>(zahlen):
     <span class="k">if</span> <span class="b">len</span>(zahlen) <= <span class="n">1</span>:
         <span class="k">return</span> zahlen
@@ -372,7 +373,7 @@
   <div class="bigo">
     <div class="bigo-head">
       <span>n =</span>
-      <input type="range" id="bigoN" min="2" max="64" value="16">
+      <input type="range" id="bigoN" aria-label="Anzahl der Elemente n" min="2" max="64" value="16">
       <span class="nval" id="bigoNV">16</span>
       <span>Elemente</span>
     </div>
@@ -751,6 +752,9 @@ woerter = [<span class="s">"Banane"</span>, <span class="s">"Apfel"</span>, <spa
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -786,8 +790,16 @@ woerter = [<span class="s">"Banane"</span>, <span class="s">"Apfel"</span>, <spa
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

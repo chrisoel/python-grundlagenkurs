@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .optional { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .optional strong { color:#8A6D2F; }
+  .optional strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -76,7 +76,7 @@
   .pack-args { background:rgba(229,192,123,0.12); border:1px solid var(--amber); }
   .pack-kwargs { background:var(--green-soft); border:1px solid var(--green); }
   .pack-box h4 { margin:0 0 8px; font-family:"Courier New",monospace; font-size:0.85rem; }
-  .pack-args h4 { color:#8A6D2F; } .pack-kwargs h4 { color:#2F6E27; }
+  .pack-args h4 { color:#7A5F24; } .pack-kwargs h4 { color:#2F6E27; }
   .pack-box .content { font-family:"Courier New",monospace; font-size:0.85rem; color:var(--navy-dark); min-height:24px; word-break:break-word; }
   .pack-box .type { font-size:0.72rem; color:var(--grey-muted); margin-top:6px; }
 
@@ -255,7 +255,7 @@ zeige_profil(name=<span class="s">"Mia"</span>, alter=<span class="n">19</span>,
     ...</div>
     <div class="pack-body">
       <div class="pack-input">
-        <input type="text" id="packInput" value="10, 20, stadt=Berlin, aktiv=True">
+        <input type="text" id="packInput" aria-label="Argumente, durch Komma getrennt" value="10, 20, stadt=Berlin, aktiv=True">
       </div>
       <div class="pack-hint">Komma-getrennt. Mit <code>=</code> → kwargs (benannt), ohne <code>=</code> → args (Position).</div>
       <div class="pack-call" id="packCall"></div>
@@ -430,6 +430,9 @@ zeige_profil(name=<span class="s">"Mia"</span>, alter=<span class="n">19</span>,
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -462,8 +465,16 @@ zeige_profil(name=<span class="s">"Mia"</span>, alter=<span class="n">19</span>,
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

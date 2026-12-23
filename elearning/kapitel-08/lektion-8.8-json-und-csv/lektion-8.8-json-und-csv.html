@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -253,11 +253,19 @@ teilnehmerin = {
     <li>Python <code class="inline">list</code> wird zu JSON-Array <code class="inline">[...]</code> und zurück.</li>
     <li>Python <code class="inline">True</code> und <code class="inline">False</code> werden zu <code class="inline">true</code> und <code class="inline">false</code> (kleingeschrieben!).</li>
     <li>Python <code class="inline">None</code> wird zu <code class="inline">null</code>.</li>
-    <li>Strings, int und float bleiben, was sie sind. JSON-Schlüssel müssen aber immer Strings sein.</li>
+    <li>Strings, int und float bleiben, was sie sind. JSON-Schlüssel müssen aber immer Strings sein: Aus <code class="inline">{1: "Anna"}</code> wird nach dem Laden <code class="inline">{"1": "Anna"}</code>, und <code class="inline">daten[1]</code> wirft einen KeyError.</li>
+    <li>Aus einem Tupel wird nach dem Laden eine Liste.</li>
   </ul>
 
   <div class="callout">
     <strong>dump oder dumps?</strong> Es gibt jede Funktion doppelt: <code class="inline">json.dump()</code> und <code class="inline">json.load()</code> arbeiten mit geöffneten Dateien, <code class="inline">json.dumps()</code> und <code class="inline">json.loads()</code> mit Strings. Das s am Ende steht für String. Wer eine Datei an <code class="inline">dumps()</code> übergibt, bekommt einen TypeError.
+  </div>
+
+  <div class="pitfall">
+    <strong>Datenverlust beim Speichern:</strong> <code class="inline">"w"</code> leert die Datei sofort. Enthalten deine Daten etwas, das JSON nicht kennt (zum Beispiel ein Set), bricht <code class="inline">json.dump()</code> mittendrin mit einem TypeError ab. Der alte Stand ist dann weg. Sicherer ist es, zuerst umzuwandeln und danach zu öffnen:
+    <div class="code">text = json.dumps(teilnehmerin, indent=<span class="n">2</span>, ensure_ascii=<span class="k">False</span>)
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"teilnehmerin.json"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> datei:
+    datei.write(text)</div>
   </div>
 
   <h2>CSV: Tabellen als Text</h2>
@@ -299,7 +307,7 @@ Cem;88;ja
   <p class="docref">Nachschlagen: <a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener">Python-Doku: csv-Modul (engl.)</a> &nbsp;·&nbsp; <a href="https://openbook.rheinwerk-verlag.de/python/33_006.html" target="_blank" rel="noopener">OpenBook Kap. 33.6 „Das Tabellenformat CSV – csv“ (dt.)</a></p>
 
   <div class="note">
-    <strong>Deutsches Excel und das Semikolon:</strong> Der Name sagt Komma, aber im deutschsprachigen Raum trennt Excel mit Semikolon, weil das Komma schon für Dezimalzahlen belegt ist. Deshalb steht in den Beispielen <code class="inline">delimiter=";"</code>. Öffne im Zweifel die Datei im Editor und schau nach, welches Zeichen wirklich zwischen den Spalten steht.
+    <strong>Deutsches Excel und das Semikolon:</strong> Der Name sagt Komma, aber im deutschsprachigen Raum trennt Excel mit Semikolon, weil das Komma schon für Dezimalzahlen belegt ist. Deshalb steht in den Beispielen <code class="inline">delimiter=";"</code>. Öffne im Zweifel die Datei im Editor und schau nach, welches Zeichen wirklich zwischen den Spalten steht. Zeigt Excel statt Müller <code class="inline">MÃ¼ller</code> an, schreib die Datei mit <code class="inline">encoding="utf-8-sig"</code>. Damit erkennt Excel die Umlaute. Lies sie dann auch mit <code class="inline">"utf-8-sig"</code> wieder ein, sonst klebt ein unsichtbares Zeichen am ersten Spaltennamen.
   </div>
 
   <div class="pitfall">
@@ -423,6 +431,9 @@ Cem;88;ja
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -454,8 +465,16 @@ Cem;88;ja
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

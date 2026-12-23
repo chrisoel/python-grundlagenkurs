@@ -257,7 +257,7 @@
     <div class="branch-bar">vorzeichen.ipynb</div>
     <div class="branch-ctrl">
       <label>zahl =</label>
-      <input type="range" id="branchRange" min="-5" max="5" value="0">
+      <input type="range" id="branchRange" aria-label="Wert von zahl, -5 bis 5" min="-5" max="5" value="0">
       <span class="valbox" id="branchVal">0</span>
     </div>
     <div class="branch-code">
@@ -346,7 +346,10 @@ hat_ausweis = <span class="k">True</span>
 
   <h3>3. Bei and/or die Regeln von De Morgan</h3>
   <p>Verneinst du eine Bedingung mit <code class="inline">and</code> oder <code class="inline">or</code>, kippt jeder Teil <em>und</em> das Verbindungswort: aus <code class="inline">and</code> wird <code class="inline">or</code> und umgekehrt.</p>
-  <div class="code"><span class="c"># Diese beiden Bedingungen sind gleichwertig:</span>
+  <div class="code">angemeldet = <span class="k">True</span>
+guthaben = <span class="n">0</span>
+
+<span class="c"># Diese beiden Bedingungen sind gleichwertig:</span>
 <span class="k">if</span> <span class="k">not</span> (angemeldet <span class="k">and</span> guthaben &gt; <span class="n">0</span>):
     <span class="b">print</span>(<span class="s">"Kein Kauf möglich"</span>)
 
@@ -487,6 +490,9 @@ hat_ausweis = <span class="k">True</span>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -516,8 +522,16 @@ hat_ausweis = <span class="k">True</span>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

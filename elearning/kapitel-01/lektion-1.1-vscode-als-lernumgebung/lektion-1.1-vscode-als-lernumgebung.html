@@ -325,7 +325,7 @@
     <li><strong>VS Code installieren:</strong> Lade VS Code von der offiziellen Seite <a class="doclink" href="https://code.visualstudio.com/" target="_blank" rel="noopener"><code class="inline">code.visualstudio.com</code></a> herunter, passend zu deinem Betriebssystem (Windows, macOS oder Linux), und installiere es. Danach einmal starten.</li>
     <li><strong>Python installieren:</strong> Wähle eine Variante aus der Tabelle oben und folge der Installationsanleitung auf der jeweiligen Website. Die Anleitungen dort sind stets aktuell und erklären die Besonderheiten deines Betriebssystems. Verlass dich auf sie und nicht auf Screenshots aus zweiter Hand.</li>
     <li><strong>Erweiterungen installieren:</strong> Öffne in VS Code links in der Leiste das Symbol <strong>Extensions</strong> (die vier Quadrate). Suche nach <strong>„Python"</strong> (von Microsoft) und installiere sie, danach genauso die Erweiterung <strong>„Jupyter"</strong>. Damit versteht VS Code Python und kann Notebooks öffnen.</li>
-    <li><strong>Erstes Notebook anlegen:</strong> Lege über „File", „New File…" eine Datei mit der Endung <code class="inline">.ipynb</code> an, z.&nbsp;B. <code class="inline">erste_schritte.ipynb</code>. Klicke oben rechts auf <strong>„Select Kernel"</strong> und wähle deine Python-Version aus. Das ist zugleich der Praxistest für Schritt 2: Taucht hier deine frisch installierte Python-Version auf, hat die Installation geklappt. Jetzt kannst du in einer Zelle Python-Code tippen und ausführen.</li>
+    <li><strong>Erstes Notebook anlegen:</strong> Lege auf deinem Rechner einen Ordner für den Kurs an und öffne ihn über „File", „Open Folder…". Fragt VS Code, ob du den Autoren dieses Ordners vertraust, bestätige das bei deinem eigenen Ordner, sonst lassen sich keine Zellen ausführen. Lege dann über „File", „New File…" eine Datei mit der Endung <code class="inline">.ipynb</code> an, z.&nbsp;B. <code class="inline">erste_schritte.ipynb</code>. Klicke oben rechts auf <strong>„Select Kernel"</strong> und wähle deine Python-Version aus. Das ist zugleich der Praxistest für Schritt 2: Taucht hier deine frisch installierte Python-Version auf, hat die Installation geklappt. Fehlt sie, ist das kein Grund zur Sorge, das passiert vielen: Beende VS Code ganz, starte es neu und prüfe, ob beide Erweiterungen aus Schritt 3 installiert sind. Hilft das nicht, öffne über „Terminal", „New Terminal" die Kommandozeile und tippe <code class="inline">python --version</code> (macOS und Linux: <code class="inline">python3 --version</code>). Erscheint keine Versionsnummer, ist Python noch nicht fertig installiert, wiederhole dann Schritt 2. Läuft alles, kannst du in einer Zelle Python-Code tippen und ausführen.</li>
   </ol>
 
   <div class="note">
@@ -377,6 +377,9 @@ ergebnis</div><div class="out">7</div></div></div>
     <div class="anatomy-item"><div class="ic">¶</div><div><strong>Markdown-Zelle</strong><span>Enthält formatierten Text (Überschriften, Erklärungen), wird nicht als Code ausgeführt. „Markdown" ist dabei nur eine einfache Schreibweise, um Text zu formatieren: eine Raute (#) am Zeilenanfang macht z.&nbsp;B. eine Überschrift.</span></div></div>
   </div>
 
+  <h2>Eine neue Zelle anlegen</h2>
+  <p>Eine weitere Zelle fügst du über das Plus-Symbol in der Leiste über dem Notebook ein: <strong>„+ Code"</strong> für eine Code-Zelle, <strong>„+ Markdown"</strong> für eine Text-Zelle. Dieselben Knöpfe erscheinen, wenn du mit der Maus unter eine vorhandene Zelle fährst.</p>
+
   <h2>Eine Zelle ausführen</h2>
   <p>Um eine Code-Zelle auszuführen, klickst du hinein und drückst <kbd>Shift</kbd> + <kbd>Enter</kbd> (oder den kleinen Abspiel-Pfeil links neben der Zelle). Die Zelle wird berechnet, das Ergebnis erscheint darunter, und der Cursor springt zur nächsten Zelle. Was dabei im Hintergrund rechnet, ist der <span class="glossar" data-term="Kernel">Kernel</span>.</p>
 
@@ -388,7 +391,7 @@ ergebnis</div><div class="out">7</div></div></div>
   <p>Ein wichtiger Punkt: Alles, was du in einer Zelle definierst, bleibt im Kernel erhalten und steht den folgenden Zellen zur Verfügung. Das gilt zum Beispiel für Variablen. Du erinnerst dich an Kapitel 0: Eine Variable ist ein Namensschild, das auf einen Wert zeigt. In Abbildung 2 merkt sich die Variable <code class="inline">ergebnis</code> den Wert <code class="inline">7</code>; eine dritte Zelle könnte einfach <code class="inline">print(ergebnis)</code> aufrufen und würde weiterhin <code class="inline">7</code> ausgeben. (Ausführlich üben wir Variablen in Kapitel 2.)</p>
 
   <div class="note">
-    <strong>Gut zu wissen:</strong> Dieser Zustand bleibt erhalten, bis der Kernel neu gestartet wird. Ein <em>Kernel-Neustart</em> setzt alles zurück, alle Variablen sind dann verschwunden, als hättest du gerade erst begonnen. Greifst du auf eine zu, meldet Python einen <code class="inline">NameError</code>, bis du ihre Zelle erneut ausführst. Das ist nützlich, wenn du „bei null" anfangen möchtest.
+    <strong>Gut zu wissen:</strong> Dieser Zustand bleibt erhalten, bis der Kernel neu gestartet wird. Ein <em>Kernel-Neustart</em> setzt alles zurück, alle Variablen sind dann verschwunden, als hättest du gerade erst begonnen. Greifst du auf eine zu, meldet Python einen <code class="inline">NameError</code>, bis du ihre Zelle erneut ausführst. Das ist nützlich, wenn du „bei null" anfangen möchtest. Du startest ihn mit dem Knopf <strong>„Restart"</strong> in der Leiste über dem Notebook neu. Führe danach deine Zellen von oben nach unten wieder aus.
   </div>
 
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
@@ -449,6 +452,9 @@ ergebnis</div><div class="out">7</div></div></div>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -480,8 +486,16 @@ ergebnis</div><div class="out">7</div></div></div>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

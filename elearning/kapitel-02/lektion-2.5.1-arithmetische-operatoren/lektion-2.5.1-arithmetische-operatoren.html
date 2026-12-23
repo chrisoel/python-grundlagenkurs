@@ -92,9 +92,9 @@
   .sim-code .b { color:var(--code-builtin); } .sim-code .n { color:var(--code-number); }
   .sim-run { display:flex; align-items:center; gap:12px; padding:10px 18px; background:var(--white);
     border-top:1px solid var(--grey-line); }
-  .sim-run button { background:var(--green); color:var(--white); border:none; border-radius:8px;
+  .sim-run button { background:#2F6E27; color:var(--white); border:none; border-radius:8px;
     padding:8px 18px; font-size:0.88rem; font-weight:700; cursor:pointer; }
-  .sim-run button:hover { background:#429537; }
+  .sim-run button:hover { background:#255A1F; }
   .sim-run .hint { font-size:0.82rem; color:var(--grey-muted); }
   .sim-out { background:#0F1A24; color:#D4DEE6; padding:0 18px; font-family:"Courier New",monospace;
     font-size:0.88rem; max-height:0; overflow:hidden; transition:max-height 0.25s ease, padding 0.25s ease; }
@@ -281,7 +281,7 @@
 <span class="b">print</span>((<span class="n">10</span> + <span class="n">5</span>) * <span class="n">2</span>)  <span class="c"># 30  (erst Klammer 15, dann *2)</span></div>
 
   <h2>Die vollständige Rangfolge in Python</h2>
-  <p>„Punkt vor Strich“ ist nur ein Ausschnitt. Python kennt noch viele weitere Operatoren, und für alle gilt eine feste Rangfolge. Die folgende Tabelle gibt sie vollständig wieder, geordnet nach der offiziellen <a href="https://docs.python.org/3/reference/expressions.html#operator-precedence" target="_blank" rel="noopener">Python-Dokumentation</a> (englisch): <strong>von oben (wird zuerst ausgewertet) nach unten (wird zuletzt ausgewertet)</strong>. Vieles davon, etwa Vergleiche oder logische Operatoren, lernst du in den nächsten Lektionen und späteren Kapiteln. Die für diese Lektion wichtigen, arithmetischen Zeilen sind grün hervorgehoben.</p>
+  <p>„Punkt vor Strich“ ist nur ein Ausschnitt. Python kennt noch viele weitere Operatoren, und für alle gilt eine feste Rangfolge. Die folgende Tabelle gibt sie vollständig wieder, geordnet nach der offiziellen <a href="https://docs.python.org/3/reference/expressions.html#operator-precedence" target="_blank" rel="noopener">Python-Dokumentation</a> (englisch): <strong>von oben (wird zuerst ausgewertet) nach unten (wird zuletzt ausgewertet)</strong>. Vieles davon, etwa Vergleiche oder logische Operatoren, lernst du in den nächsten Lektionen und späteren Kapiteln. Die für diese Lektion wichtigen, arithmetischen Zeilen sind grün hervorgehoben. <strong>Keine Sorge, die Tabelle ist zum Nachschlagen da, nicht zum Auswendiglernen.</strong> Wenn dir das meiste darin noch fremd ist, ist das an dieser Stelle völlig normal. Für jetzt reicht: Klammern zuerst, dann Potenz, dann Punkt vor Strich.</p>
 
   <table class="prec">
       <caption>Tabelle 2: Vollständige Operator-Rangfolge in Python, von höchster Bindung (oben, wird zuerst ausgewertet) zu niedrigster (unten). Quelle: offizielle Python-Dokumentation.</caption>
@@ -442,6 +442,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -471,8 +474,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

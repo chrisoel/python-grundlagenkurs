@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -68,7 +68,7 @@
   .pr-col { padding:0; }
   .pr-col.l { border-right:1px solid var(--grey-line); }
   .pr-col .head { font-size:0.82rem; font-weight:700; padding:8px 12px; color:var(--white); text-align:center; font-family:"Courier New",monospace; }
-  .pr-col.l .head { background:var(--slate); } .pr-col.r .head { background:var(--green); }
+  .pr-col.l .head { background:var(--slate); } .pr-col.r .head { background:#2F6E27; }
   .pr-col .body { background:var(--code-bg); color:var(--code-text); font-family:"Courier New",monospace;
     font-size:0.8rem; padding:12px; line-height:1.6; white-space:pre; min-height:110px; }
   .pr-col .body .k { color:var(--code-keyword); } .pr-col .body .b { color:var(--code-builtin); } .pr-col .body .c { color:var(--code-comment); font-style:italic; }
@@ -270,7 +270,7 @@ w2 = mit_return(<span class="n">2</span>, <span class="n">3</span>)</div>
 
   <h2>3. Mehrere Rückgabewerte</h2>
   <p>Eine Funktion kann mehr als einen Wert zurückgeben, einfach durch Kommata getrennt. Python fasst sie automatisch zu einem <span class="glossar" data-term="Tupel">Tupel</span> zusammen (aus 3.2.3), das du per <span class="glossar" data-term="Unpacking">Unpacking</span> wieder aufteilst:</p>
-  <div class="code"><span class="k">import</span> math
+  <div class="code"><span class="k">import</span> math   <span class="c"># Modul mit der Kreiszahl math.pi (mehr zu import in Kapitel 7)</span>
 
 <span class="k">def</span> <span class="b">berechne_kreis</span>(radius):
     umfang = <span class="n">2</span> * math.pi * radius
@@ -286,6 +286,15 @@ u, f = berechne_kreis(<span class="n">5</span>)   <span class="c"># Unpacking in
     <ul>
       <li><strong>Ergebnis nicht zugewiesen:</strong> Schreibst du nur <code class="inline">addiere(5, 5)</code> ohne Zuweisung, wird der Wert berechnet, aber sofort verworfen.</li>
       <li><strong>Code nach return:</strong> <code class="inline">return</code> ist wie ein Exit-Schild, <code class="inline">print()</code>-Zeilen danach werden nie erreicht.</li>
+      <li><strong>return zu früh in der Schleife:</strong> Diese Funktion soll prüfen, ob eine gerade Zahl in der Liste steht:
+        <div class="code" style="margin-top:10px;"><span class="k">def</span> enthaelt_gerade(zahlen):
+    <span class="k">for</span> zahl <span class="k">in</span> zahlen:
+        <span class="k">if</span> zahl % <span class="n">2</span> == <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">True</span>
+    <span class="k">return</span> <span class="k">False</span>    <span class="c"># erst NACH der Schleife</span>
+
+<span class="b">print</span>(enthaelt_gerade([<span class="n">3</span>, <span class="n">4</span>]))   <span class="c"># True</span></div>
+        Schreibst du stattdessen <code class="inline">else: return False</code> in die Schleife, endet die Funktion schon bei der 3 und meldet <code class="inline">False</code>. Die 4 sieht sie nie.</li>
       <li><strong>None statt Ergebnis:</strong> Behauptet dein Programm, ein Ergebnis sei <code class="inline">None</code>, fehlt der Funktion meist das <code class="inline">return</code>.</li>
       <li><strong>Unpacking-Fehler:</strong> Gibt eine Funktion zwei Werte zurück, muss beim Aufteilen die Anzahl exakt stimmen: Drei Variablen ergeben einen <code class="inline">ValueError</code>. Eine einzelne Variable ist dagegen erlaubt, sie erhält dann das komplette Tupel.</li>
     </ul>
@@ -371,6 +380,9 @@ u, f = berechne_kreis(<span class="n">5</span>)   <span class="c"># Unpacking in
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -401,8 +413,16 @@ u, f = berechne_kreis(<span class="n">5</span>)   <span class="c"># Unpacking in
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

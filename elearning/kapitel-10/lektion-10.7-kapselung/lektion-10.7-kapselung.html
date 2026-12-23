@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -282,7 +282,7 @@
           <h4>✓ Über Methode (geprüft)</h4>
           <p class="sub">konto.auszahlen(betrag)</p>
           <div class="kp-row">
-            <input id="kpBetrag" type="number" value="40" min="1">
+            <input id="kpBetrag" aria-label="Betrag" type="number" value="40" min="1">
             <button class="kp-act" id="kpAuszahlen">auszahlen()</button>
           </div>
           <div class="kp-fb idle" id="kpFbSafe">Die Methode lehnt zu hohe Beträge ab.</div>
@@ -291,7 +291,7 @@
           <h4>⚠ Direktzugriff (ungeprüft)</h4>
           <p class="sub">konto._kontostand = wert</p>
           <div class="kp-row">
-            <input id="kpWert" type="number" value="-9999">
+            <input id="kpWert" aria-label="Neuer Wert für den Kontostand" type="number" value="-9999">
             <button class="kp-act" id="kpDirekt">direkt setzen</button>
           </div>
           <div class="kp-fb idle" id="kpFbUnsafe">Hier wird ohne jede Prüfung überschrieben.</div>
@@ -307,7 +307,7 @@
   </div>
 
   <div class="note">
-    <strong>Verbindung zu 6.5:</strong> Eine geprüfte Methode wie <code class="inline">auszahlen()</code> ist defensive Programmierung in Reinform (aus 6.5): Sie fängt ungültige Eingaben ab, bevor Schaden entsteht, statt sich darauf zu verlassen, dass von außen schon niemand etwas Falsches schreibt.
+    <strong>Verbindung zu 6.5:</strong> Eine geprüfte Methode wie <code class="inline">auszahlen()</code> fängt ungültige Eingaben ab, bevor Schaden entsteht. Das nennt man defensive Programmierung. Das <code class="inline">print()</code> hält das Beispiel hier kurz. In einem echten Programm löst du an dieser Stelle besser einen Fehler aus, etwa <code class="inline">raise ValueError("Betrag muss positiv sein.")</code>, damit der Aufrufer die Ablehnung nicht übersieht (6.5).
   </div>
 
   <h2>4. property: geprüfter Zugriff ohne Klammern (Zusatz)</h2>
@@ -338,7 +338,7 @@ konto.stand = <span class="n">250</span>       <span class="c"># ruft heimlich d
   <ul>
     <li><strong>Niemals im Klartext speichern.</strong> Ein Passwort gehört nie unverschlüsselt in eine Variable auf Dauer, eine Datei oder eine Datenbank. Wird die Datei gestohlen, lägen sonst alle Passwörter offen.</li>
     <li><strong>Stattdessen den Hash speichern.</strong> Ein <span class="glossar" data-term="Hash">Hash</span> ist eine Einbahnstraße: Aus dem Passwort wird ein unkenntlicher Code berechnet, aber aus dem Code lässt sich das Passwort nicht zurückrechnen. Beim Login hasht man die Eingabe erneut und vergleicht nur die beiden Hashes.</li>
-    <li><strong>Den richtigen Algorithmus nehmen.</strong> Nutze bewährte, absichtlich „langsame“ Verfahren wie <code class="inline">bcrypt</code>, <code class="inline">scrypt</code> oder <code class="inline">argon2</code>, nicht das schnelle <code class="inline">md5</code> oder <code class="inline">sha1</code> (die gelten als geknackt).</li>
+    <li><strong>Den richtigen Algorithmus nehmen.</strong> Nutze bewährte, absichtlich „langsame“ Verfahren wie <code class="inline">bcrypt</code>, <code class="inline">scrypt</code> oder <code class="inline">argon2</code>, nicht <code class="inline">md5</code>, <code class="inline">sha1</code> oder <code class="inline">sha256</code>. Die sind auf Tempo gebaut: Wer die Hashes stiehlt, kann damit in kurzer Zeit riesige Mengen an Passwörtern durchprobieren. Ein langsames Verfahren bremst genau das aus.</li>
     <li><strong>Passwörter nie ausgeben oder loggen.</strong> Kein <code class="inline">print(passwort)</code>, nichts in Log-Dateien, das landet sonst schnell ungeschützt irgendwo.</li>
     <li><strong>Keine Geheimnisse in den Quellcode.</strong> Zugangsdaten und Schlüssel gehören nicht hart in die <code class="inline">.py</code>-Datei, sondern z. B. in Umgebungsvariablen.</li>
   </ul>
@@ -501,6 +501,9 @@ eingabe = getpass(<span class="s">"Passwort: "</span>)
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -533,8 +536,16 @@ eingabe = getpass(<span class="s">"Passwort: "</span>)
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

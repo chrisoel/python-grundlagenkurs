@@ -47,14 +47,14 @@
   .tour { background:var(--grey-bg); border:1px solid var(--grey-line); border-radius:12px;
     padding:22px; margin:0 0 14px; }
   .tour-title { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--green); font-weight:700; margin:0 0 14px; text-align:center; }
+    color:#2F6E27; font-weight:700; margin:0 0 14px; text-align:center; }
   .chapters { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px; }
   .chip { border:2px solid var(--grey-border); border-radius:8px; background:var(--white);
     padding:8px 13px; font-weight:700; font-size:0.88rem; color:var(--navy); cursor:pointer;
     transition:all 0.15s ease; }
   .chip:hover { border-color:var(--slate); background:var(--grey-bg); }
   .chip.active { background:var(--navy); color:var(--white); border-color:var(--navy); }
-  .chip .kn { font-family:"Courier New",monospace; color:var(--green); margin-right:4px; }
+  .chip .kn { font-family:"Courier New",monospace; color:#2F6E27; margin-right:4px; }
   .chip.active .kn { color:var(--amber); }
 
   .ch-detail { background:var(--white); border:1px solid var(--grey-border); border-radius:10px;
@@ -277,6 +277,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';

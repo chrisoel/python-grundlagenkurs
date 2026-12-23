@@ -69,7 +69,7 @@
     border:2px solid var(--grey-border); border-radius:8px; background:var(--white); cursor:pointer; }
   .vsim-row .eq { color:var(--grey-muted); font-weight:700; }
   .vsim-result { font-family:"Courier New",monospace; font-size:1.5rem; font-weight:700; min-width:80px; text-align:center; }
-  .vsim-result.t { color:var(--green); } .vsim-result.f { color:var(--slate); }
+  .vsim-result.t { color:#2F6E27; } .vsim-result.f { color:var(--slate); }
   .vsim-expr { text-align:center; font-family:"Courier New",monospace; font-size:0.92rem;
     color:var(--grey-muted); background:var(--grey-bg); border-radius:8px; padding:8px; }
 
@@ -245,8 +245,8 @@ hat_bezahlt = <span class="k">False</span>
     <div class="vsim-bar">vergleich.ipynb</div>
     <div class="vsim-body">
       <div class="vsim-row">
-        <input type="number" id="lhs" value="5">
-        <select id="op">
+        <input type="number" id="lhs" aria-label="Linker Wert" value="5">
+        <select id="op" aria-label="Vergleichsoperator">
           <option value="==">==</option>
           <option value="!=">!=</option>
           <option value="&gt;" selected>&gt;</option>
@@ -254,7 +254,7 @@ hat_bezahlt = <span class="k">False</span>
           <option value="&gt;=">&gt;=</option>
           <option value="&lt;=">&lt;=</option>
         </select>
-        <input type="number" id="rhs" value="3">
+        <input type="number" id="rhs" aria-label="Rechter Wert" value="3">
         <span class="eq">→</span>
         <span class="vsim-result t" id="vres">True</span>
       </div>
@@ -405,6 +405,9 @@ bestanden = punktzahl &gt;= <span class="n">10</span>  <span class="c"># Ist 12 
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -436,8 +439,16 @@ bestanden = punktzahl &gt;= <span class="n">10</span>  <span class="c"># Ist 12 
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

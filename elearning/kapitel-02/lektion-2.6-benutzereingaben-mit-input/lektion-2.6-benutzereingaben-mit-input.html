@@ -78,9 +78,9 @@
   .iosim-inrow { display:flex; gap:8px; }
   .iosim-inrow input { flex:1; padding:9px 12px; border:2px solid var(--grey-border); border-radius:8px;
     font-family:"Courier New",monospace; font-size:0.92rem; }
-  .iosim-inrow button { background:var(--green); color:var(--white); border:none; border-radius:8px;
+  .iosim-inrow button { background:#2F6E27; color:var(--white); border:none; border-radius:8px;
     padding:9px 18px; font-weight:700; font-size:0.86rem; cursor:pointer; }
-  .iosim-inrow button:hover { background:#429537; }
+  .iosim-inrow button:hover { background:#255A1F; }
   .iosim-out { background:#0F1A24; color:#D4DEE6; padding:0 18px; font-family:"Courier New",monospace;
     font-size:0.86rem; max-height:0; overflow:hidden; transition:max-height 0.25s ease, padding 0.25s ease; }
   .iosim-out.show { max-height:260px; padding:14px 18px; }
@@ -236,7 +236,7 @@
     <div class="iosim-io">
       <div class="iosim-prompt" id="ioPrompt">Gib eine Zahl ein:</div>
       <div class="iosim-inrow">
-        <input type="text" id="ioInput" placeholder="hier tippen …" value="12">
+        <input type="text" id="ioInput" aria-label="Eingabe für input()" placeholder="hier tippen …" value="12">
         <button id="ioRun">▶ Enter</button>
       </div>
     </div>
@@ -401,6 +401,9 @@ temperatur = <span class="b">float</span>(<span class="b">input</span>(<span cla
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -430,8 +433,16 @@ temperatur = <span class="b">float</span>(<span class="b">input</span>(<span cla
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

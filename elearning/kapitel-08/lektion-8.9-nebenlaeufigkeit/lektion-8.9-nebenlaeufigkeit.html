@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -190,7 +190,7 @@
 
 
   <div class="callout">
-    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code und im Berufsalltag ständig sehen.
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Du kannst sie ohne schlechtes Gewissen überspringen und später zurückkommen. Wenn du neugierig bist, lohnt sie sich: Diese Konzepte begegnen dir in fremdem Code und im Berufsalltag.
   </div>
 
   <section class="goals">
@@ -220,10 +220,10 @@
     <span class="b">print</span>(name, <span class="s">"fertig"</span>)
 
 threading.Thread(target=aufgabe, args=(<span class="s">"Download"</span>, <span class="n">2</span>)).start()
-threading.Thread(target=aufgabe, args=(<span class="s">"Berechnung"</span>, <span class="n">1</span>)).start()
+threading.Thread(target=aufgabe, args=(<span class="s">"Upload"</span>, <span class="n">1</span>)).start()
 <span class="b">print</span>(<span class="s">"Beide laufen gleichzeitig!"</span>)
 <span class="out">Beide laufen gleichzeitig!
-Berechnung fertig
+Upload fertig
 Download fertig</span>
   </div>
   <p>Schau auf die Reihenfolge der Ausgabe: Das Hauptprogramm ist sofort fertig, die beiden Aufgaben melden sich, wenn sie so weit sind. Zusammen dauert alles zwei Sekunden statt drei.</p>
@@ -300,7 +300,7 @@ threads = []
         ergebnisse = <span class="b">list</span>(pool.map(schwere_rechnung, [<span class="n">10_000_000</span>] * <span class="n">4</span>))
     <span class="b">print</span>(<span class="b">len</span>(ergebnisse), <span class="s">"Rechnungen, alle Kerne ausgelastet"</span>)
   </div>
-  <p>Der <code class="inline">__main__</code>-Wächter ist bei Prozessen keine Stilfrage, sondern Pflicht: Jeder neue Prozess importiert dein Skript noch einmal. Ohne den Wächter würde jeder Kindprozess selbst wieder Prozesse starten, eine Prozess-Bombe, unter Windows und macOS schlägt das sofort fehl. Außerdem wandern Argumente und Ergebnisse per Pickle zwischen den Prozessen (Pythons eingebautem Format, um Objekte in Bytes einzufrieren): Das kostet Zeit und funktioniert nur mit Objekten, die sich so einfrieren lassen. Für viele kleine Häppchen lohnen sich Prozesse deshalb nicht, der Kopieraufwand frisst den Gewinn.</p>
+  <p>Der <code class="inline">__main__</code>-Wächter ist bei Prozessen keine Stilfrage, sondern Pflicht: Jeder neue Prozess importiert dein Skript noch einmal. Ohne den Wächter würde jeder Kindprozess selbst wieder Prozesse starten, eine Prozess-Bombe, unter Windows und macOS schlägt das sofort fehl. Aus demselben Grund klappt dieses Beispiel unter Windows und macOS nicht in einer Notebook-Zelle, dort endet es mit <code class="inline">BrokenProcessPool</code>: Speichere es als <code class="inline">.py</code>-Datei und starte sie im Terminal. Außerdem wandern Argumente und Ergebnisse per Pickle zwischen den Prozessen (Pythons eingebautem Format, um Objekte in Bytes einzufrieren): Das kostet Zeit und funktioniert nur mit Objekten, die sich so einfrieren lassen. Für viele kleine Häppchen lohnen sich Prozesse deshalb nicht, der Kopieraufwand frisst den Gewinn.</p>
 
   <h2>7. Die Fallstricke: warum Nebenläufigkeit gemein ist</h2>
   <p>Der Klassiker unter den Fehlern ist die <span class="glossar" data-term="Race Condition"><strong>Race Condition</strong></span>: Zwei Threads schrauben gleichzeitig an derselben Variablen, und je nach zufälligem Timing geht ein Update verloren:</p>
@@ -334,8 +334,14 @@ threads = [threading.Thread(target=erhoehe) <span class="k">for</span> _ <span c
   </div>
 
   <div class="note">
-    <strong>Probier es aus:</strong> Standardbibliothek, nichts zu installieren. Tippe das Thread-Beispiel ab und spiele mit den Zeiten. Danach lass den Race-Condition-Zähler laufen und repariere ihn mit einem Lock. Nachlesen: <a href="https://docs.python.org/3/library/concurrent.futures.html">docs.python.org/3/library/concurrent.futures.html</a>.
+    <strong>Probier es aus:</strong> Standardbibliothek, nichts zu installieren. Tippe das Thread-Beispiel ab und spiele mit den Zeiten. Danach mach die Race Condition sichtbar, wie gleich gezeigt, und repariere sie mit einem Lock. Nachlesen: <a href="https://docs.python.org/3/library/concurrent.futures.html">docs.python.org/3/library/concurrent.futures.html</a>.
   </div>
+  <p>Zeigt dein Zähler immer brav 200000? Dann zieh Lesen und Schreiben auseinander. Ergänze oben <code class="inline">import time</code> und ersetze die Schleife in <code class="inline">erhoehe()</code>:</p>
+  <div class="code">    <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">100</span>):
+        alt = zaehler            <span class="c"># lesen</span>
+        time.sleep(<span class="n">0.001</span>)        <span class="c"># hier kommt der andere Thread dran</span>
+        zaehler = alt + <span class="n">1</span>        <span class="c"># schreiben</span></div>
+  <p>Erwartet wären jetzt 200, heraus kommt etwa 100: Beide Threads lesen denselben alten Wert, und ein Update geht verloren. Leg nun vor der Funktion <code class="inline">lock = threading.Lock()</code> an und rücke die drei Zeilen in der Schleife unter <code class="inline">with lock:</code> ein. Dann stimmt die 200.</p>
 
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
   <section class="quellen">
@@ -396,6 +402,9 @@ threads = [threading.Thread(target=erhoehe) <span class="k">for</span> _ <span c
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -428,8 +437,16 @@ threads = [threading.Thread(target=erhoehe) <span class="k">for</span> _ <span c
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 
 </script>

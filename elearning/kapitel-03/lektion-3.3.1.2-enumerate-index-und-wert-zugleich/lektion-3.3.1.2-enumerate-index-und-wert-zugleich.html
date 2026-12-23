@@ -77,12 +77,12 @@
   .enu-cell.current { border-color:var(--green); background:var(--green-soft); transform:translateY(-3px); }
   .enu-cell.current .w { color:#2F6E27; }
   .enu-tuple { text-align:center; font-family:"Courier New",monospace; font-size:0.95rem; margin-bottom:10px; min-height:24px; }
-  .enu-tuple .pkg { background:#FBF3E0; color:#8A6D2F; padding:3px 10px; border-radius:6px; font-weight:700; }
+  .enu-tuple .pkg { background:#FBF3E0; color:#7A5F24; padding:3px 10px; border-radius:6px; font-weight:700; }
   .enu-tuple .arrow { color:var(--slate); margin:0 8px; }
   .enu-tuple .unpack b { background:var(--grey-bg); padding:2px 8px; border-radius:5px; color:var(--navy-dark); }
   .enu-ctrl { display:flex; gap:10px; justify-content:center; margin-bottom:14px; }
   .enu-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
-  .enu-ctrl .next { background:var(--green); color:var(--white); } .enu-ctrl .next:hover { background:#429537; }
+  .enu-ctrl .next { background:#2F6E27; color:var(--white); } .enu-ctrl .next:hover { background:#255A1F; }
   .enu-ctrl .next:disabled { opacity:0.4; cursor:default; }
   .enu-ctrl .reset { background:var(--grey-bg); color:var(--navy); }
   .enu-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.88rem; min-height:48px; }
@@ -432,6 +432,9 @@ Cem hat 88 Punkte</span></div>
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -463,8 +466,16 @@ Cem hat 88 Punkte</span></div>
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

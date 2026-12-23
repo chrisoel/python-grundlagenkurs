@@ -76,7 +76,7 @@
   .wtr-msg { text-align:center; font-size:0.9rem; color:var(--grey-muted); margin-bottom:12px; min-height:22px; }
   .wtr-ctrl { display:flex; gap:10px; justify-content:center; margin-bottom:14px; }
   .wtr-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
-  .wtr-ctrl .next { background:var(--green); color:var(--white); } .wtr-ctrl .next:hover { background:#429537; }
+  .wtr-ctrl .next { background:#2F6E27; color:var(--white); } .wtr-ctrl .next:hover { background:#255A1F; }
   .wtr-ctrl .next:disabled { opacity:0.4; cursor:default; }
   .wtr-ctrl .reset { background:var(--grey-bg); color:var(--navy); }
   .wtr-out { background:#0F1A24; color:#6FCF6A; border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.88rem; min-height:48px; }
@@ -299,7 +299,7 @@
     Faustregel: Bei jeder <code class="inline">while True</code> sofort mitdenken, <em>wann und wodurch</em> sie garantiert endet.
   </div>
   <div class="note">
-    <strong>Notbremse:</strong> Hängt ein Programm doch einmal in einer Endlosschleife, brichst du es im Terminal mit <code class="inline">Strg + C</code> ab (im Notebook: über „Interrupt“ den Kernel unterbrechen).
+    <strong>Notbremse:</strong> Hängt ein Programm doch einmal in einer Endlosschleife, brichst du es im Terminal mit <code class="inline">Strg + C</code> ab. Im Notebook klickst du in der Leiste über dem Notebook auf „Interrupt“ (unterbrechen). Reagiert die Zelle nicht, hilft „Restart“ (Kernel neu starten). Danach sind deine Variablen weg, führe die Zellen also noch einmal von oben aus.
   </div>
 
   <div class="pitfall">
@@ -433,6 +433,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -465,8 +468,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

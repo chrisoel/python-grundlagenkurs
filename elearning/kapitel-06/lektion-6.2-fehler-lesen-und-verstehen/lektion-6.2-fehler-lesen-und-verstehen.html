@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -79,7 +79,7 @@
   .tb-info p { margin:0; font-size:0.92rem; color:var(--grey-muted); }
   .tb-hint { font-size:0.82rem; color:var(--slate); text-align:center; padding:8px; }
   .tb-badge { display:inline-block; font-size:0.68rem; font-weight:700; padding:2px 7px; border-radius:5px; margin-right:6px; }
-  .tb-badge.w1 { background:#FBF3E0; color:#8A6D2F; } .tb-badge.w2 { background:var(--green-soft); color:#2F6E27; } .tb-badge.w3 { background:var(--red-soft); color:#A8333C; }
+  .tb-badge.w1 { background:#FBF3E0; color:#7A5F24; } .tb-badge.w2 { background:var(--green-soft); color:#2F6E27; } .tb-badge.w3 { background:var(--red-soft); color:#A8333C; }
 
   table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
   table.cmp th, table.cmp td { border:1px solid var(--grey-border); padding:8px 12px; text-align:left; vertical-align:top; }
@@ -179,7 +179,7 @@
   <div class="lesson-header-inner">
     <p class="lesson-eyebrow">Kapitel 6 · Lektion 6.2</p>
     <h1>Fehler lesen und verstehen</h1>
-    <p>Die Fehlermeldung ist keine Anklage, sondern ein Kompass. Wer den Traceback lesen kann, findet die Ursache in Sekunden.</p>
+    <p>Die Fehlermeldung ist keine Anklage, sondern ein Kompass. Wer den Traceback lesen kann, weiß, wo die Suche beginnt, und das wird mit jeder Meldung leichter.</p>
   </div>
 </header>
 
@@ -248,6 +248,8 @@
       <tr><td>IndexError</td><td>Du greifst auf eine Position zu, die es nicht gibt (vgl. 5.1).</td></tr>
       <tr><td>KeyError</td><td>Diesen Schlüssel gibt es im Dictionary nicht (vgl. 3.2.4).</td></tr>
       <tr><td>ZeroDivisionError</td><td>Mathematisch unmöglich: Division durch 0.</td></tr>
+      <tr><td>ModuleNotFoundError</td><td>Python findet ein Modul nicht, das du importieren willst (mehr in Kapitel 7).</td></tr>
+      <tr><td>FileNotFoundError</td><td>Die Datei gibt es unter diesem Pfad nicht (mehr in Kapitel 8).</td></tr>
     </tbody>
   </table>
   <p>Das sind nur die häufigsten Fälle. Eine vollständige Liste aller eingebauten Fehlerarten mit kurzer Erklärung findest du in der offiziellen Python-Dokumentation unter <a href="https://docs.python.org/3/library/exceptions.html" target="_blank" rel="noopener">Built-in Exceptions</a> (englisch), praktisch, wenn dir eine unbekannte Fehlerart begegnet.</p>
@@ -262,7 +264,7 @@
   </ol>
 
   <div class="funfact">
-    <strong>Letzte Zeile zuerst:</strong> Anfänger lesen von oben, Profis von unten. Die unterste Zeile sagt dir <em>was</em> los ist, damit weißt du, wonach du in den Zeilen darüber suchen musst.
+    <strong>Letzte Zeile zuerst:</strong> Normalerweise liest man einen Text von oben. Beim Traceback lohnt es sich, unten anzufangen. Die unterste Zeile sagt dir <em>was</em> los ist, damit weißt du, wonach du in den Zeilen darüber suchen musst.
   </div>
 
   <div class="callout">
@@ -357,11 +359,19 @@
   });
 
   // ---------- Quiz ----------
+  // Bedienung per Tastatur
+  document.querySelectorAll('.tb-part').forEach(function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  });
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -391,8 +401,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

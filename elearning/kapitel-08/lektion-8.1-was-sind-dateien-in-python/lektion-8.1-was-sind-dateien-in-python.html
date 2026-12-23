@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -282,8 +282,11 @@
     <strong>Typische Fehler:</strong>
     <ul>
       <li><strong>Datei vs. Variable:</strong> Eine Variable lebt nur im Arbeitsspeicher, solange das Programm läuft (vgl. 2.3). Eine Datei bleibt dauerhaft auf der Festplatte.</li>
-      <li><strong>Verlorene Dateien:</strong> Der häufigste Fehler ist ein falscher Pfad, dann meldet Python einen <code class="inline">FileNotFoundError</code> (vgl. 6.2). Meist startet das Programm in einem anderen Ordner als gedacht.</li>
-      <li><strong>Backslash-Falle (Windows):</strong> In <code class="inline">"C:\neu\test.txt"</code> wird das <code class="inline">\n</code> vor <code class="inline">eu</code> als Zeilenumbruch missverstanden. Nutze Schrägstriche <code class="inline">/</code> oder ein <code class="inline">r</code> davor: <code class="inline">r"C:\neu\test.txt"</code>.</li>
+      <li><strong>Verlorene Dateien:</strong> Der häufigste Fehler ist ein falscher Pfad, dann meldet Python einen <code class="inline">FileNotFoundError</code> (vgl. 6.2). Meist startet das Programm in einem anderen Ordner als gedacht. So siehst du nach, statt zu raten:
+        <div class="code" style="margin-top:10px;"><span class="k">import</span> os
+<span class="b">print</span>(os.getcwd())   <span class="c"># der Ordner, in dem Python gerade sucht</span></div>
+        Liegt deine Datei nicht dort, stimmt der relative Pfad nicht.</li>
+      <li><strong>Backslash-Falle (Windows):</strong> In <code class="inline">"C:\neu\test.txt"</code> wird das <code class="inline">\n</code> vor <code class="inline">eu</code> als Zeilenumbruch missverstanden. Nutze Schrägstriche <code class="inline">/</code> oder ein <code class="inline">r</code> davor: <code class="inline">r"C:\neu\test.txt"</code>. Bei <code class="inline">"C:\Users\..."</code> startet das Programm gar nicht erst: Python meldet einen SyntaxError mit dem Wort <code class="inline">unicodeescape</code>, weil <code class="inline">\U</code> ein Sonderzeichen einleitet. Die Lösung ist dieselbe.</li>
       <li><strong>Dateiendung vergessen:</strong> Die Endung wie <code class="inline">.txt</code> ist Teil des Dateinamens. Fehlt sie im Pfad, findet Python die Datei nicht (<code class="inline">FileNotFoundError</code>).</li>
     </ul>
   </div>
@@ -368,11 +371,19 @@
   showFile('notizen');
 
   // ---------- Quiz ----------
+  // Bedienung per Tastatur
+  document.querySelectorAll('.pe-tree .file').forEach(function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  });
   document.querySelectorAll('.tf-quiz').forEach(function (quiz) {
     var correct = quiz.dataset.correct === 'true';
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -404,8 +415,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

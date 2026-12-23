@@ -78,7 +78,7 @@
   .iter-state b { color:var(--navy-dark); background:#FBF3E0; padding:2px 8px; border-radius:5px; }
   .iter-ctrl { display:flex; gap:10px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
   .iter-ctrl button { border:none; border-radius:8px; padding:9px 18px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:"Courier New",monospace; }
-  .iter-ctrl .play { background:var(--green); color:var(--white); } .iter-ctrl .play:hover { background:#429537; }
+  .iter-ctrl .play { background:#2F6E27; color:var(--white); } .iter-ctrl .play:hover { background:#255A1F; }
   .iter-ctrl .play:disabled { opacity:0.4; cursor:default; }
   .iter-ctrl .next { background:var(--grey-bg); color:var(--navy); } .iter-ctrl .next:hover { background:var(--grey-border); }
   .iter-ctrl .next:disabled { opacity:0.4; cursor:default; }
@@ -282,6 +282,15 @@
 <span class="k">for</span> land, stadt <span class="k">in</span> hauptstaedte.<span class="b">items</span>():
     <span class="b">print</span>(land, <span class="s">"->"</span>, stadt)</div>
 
+  <h2>Mit der Schleife rechnen: Werte aufsammeln</h2>
+  <p>Schleifen können mehr als ausgeben. Lege vor der Schleife einen Startwert an, ändere ihn in jedem Durchlauf mit <code class="inline">+=</code> (aus 2.5.4) und nutze danach das Ergebnis:</p>
+  <div class="code">preise = [<span class="n">4.5</span>, <span class="n">12.0</span>, <span class="n">3.5</span>]
+gesamt = <span class="n">0</span>
+<span class="k">for</span> preis <span class="k">in</span> preise:
+    gesamt += preis
+<span class="b">print</span>(<span class="s">"Summe:"</span>, gesamt)   <span class="c"># Summe: 20.0</span></div>
+  <p>Dieses Muster steckt in Kassenbons, Punkteständen und Statistiken. Mit <code class="inline">gesamt += 1</code> zählst du, statt zu summieren. Wichtig: Der Startwert steht vor der Schleife, sonst beginnt jeder Durchlauf wieder bei 0.</p>
+
   <div class="pitfall">
     <strong>Typische Fehler:</strong>
     <ul>
@@ -422,6 +431,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -454,8 +466,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

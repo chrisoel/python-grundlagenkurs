@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -69,8 +69,8 @@
   .dup-row label { font-size:0.85rem; color:var(--grey-muted); font-family:"Courier New",monospace; }
   .dup-row input { flex:1; min-width:160px; padding:9px 12px; border:2px solid var(--grey-border); border-radius:8px;
     font-family:"Courier New",monospace; font-size:0.92rem; }
-  .dup-row button { background:var(--green); color:var(--white); border:none; border-radius:8px; padding:9px 16px; font-weight:700; font-size:0.84rem; cursor:pointer; }
-  .dup-row button:hover { background:#429537; }
+  .dup-row button { background:#2F6E27; color:var(--white); border:none; border-radius:8px; padding:9px 16px; font-weight:700; font-size:0.84rem; cursor:pointer; }
+  .dup-row button:hover { background:#255A1F; }
   .dup-vis { display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:center; }
   .dup-side { flex:1; min-width:200px; }
   .dup-side .lbl { font-size:0.76rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--grey-muted); margin-bottom:6px; text-align:center; }
@@ -93,7 +93,7 @@
     background:var(--grey-bg); border:2px solid var(--grey-border); color:var(--navy-dark); }
   .sm-chip.enter { animation:smEnter 0.45s ease; border-color:var(--green); background:var(--green-soft); color:#2F6E27; }
   .sm-chip.leave { animation:smLeave 0.4s ease forwards; border-color:var(--red); background:var(--red-soft); color:#A8333C; }
-  .sm-chip.bump { animation:smBump 0.55s ease; border-color:var(--amber); background:#FBF3E0; color:#8A6D2F; }
+  .sm-chip.bump { animation:smBump 0.55s ease; border-color:var(--amber); background:#FBF3E0; color:#7A5F24; }
   @keyframes smEnter { 0%{transform:translateY(-16px) scale(0);opacity:0;} 60%{transform:translateY(0) scale(1.15);opacity:1;} 100%{transform:scale(1);opacity:1;} }
   @keyframes smLeave { 0%{transform:scale(1);opacity:1;} 100%{transform:translateY(16px) scale(0);opacity:0;} }
   @keyframes smBump { 0%{transform:scale(1);} 50%{transform:scale(1.22);} 100%{transform:scale(1);} }
@@ -129,12 +129,12 @@
   .venn-num { position:absolute; width:30px; height:30px; line-height:26px; text-align:center;
     font-family:"Courier New",monospace; font-weight:700; font-size:0.9rem; border-radius:7px;
     background:var(--white); border:2px solid var(--grey-border); color:var(--navy-dark); transition:all 0.25s ease; z-index:3; }
-  .venn-num.on { background:var(--green); color:var(--white); border-color:var(--green); box-shadow:0 0 0 3px rgba(78,174,66,0.25); }
+  .venn-num.on { background:#2F6E27; color:var(--white); border-color:var(--green); box-shadow:0 0 0 3px rgba(78,174,66,0.25); }
   .venn-num.off { opacity:0.3; }
   .venn-num.pulse { animation:vnPulse 0.5s ease; }
   @keyframes vnPulse { 0%{transform:scale(0.75);} 60%{transform:scale(1.2);} 100%{transform:scale(1);} }
   @media (prefers-reduced-motion:reduce){ .venn-num.pulse { animation:none; } }
-  .setop-out { background:var(--code-bg); border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.95rem; }
+  .setop-out { color:#D4DEE6; background:var(--code-bg); border-radius:8px; padding:12px 16px; font-family:"Courier New",monospace; font-size:0.95rem; }
   .setop-out .expr { color:#D4DEE6; } .setop-out .res { color:#6FCF6A; font-weight:700; }
 
   table.cmp { border-collapse:collapse; width:100%; margin:0 0 22px; font-size:0.9rem; }
@@ -298,7 +298,7 @@ namen = {<span class="s">"Mia"</span>, <span class="s">"Noah"</span>, <span clas
     <div class="dup-body">
       <div class="dup-row">
         <label>set(</label>
-        <input type="text" id="dupInput" value="1, 2, 2, 3, 3, 3, 4">
+        <input type="text" id="dupInput" aria-label="Werte mit Duplikaten, durch Komma getrennt" value="1, 2, 2, 3, 3, 3, 4">
         <label>)</label>
         <button id="dupBtn">▶ Filtern</button>
       </div>
@@ -397,6 +397,16 @@ farben.<span class="b">remove</span>(<span class="s">"blau"</span>)  <span class
     </tbody>
   </table>
   <p>Jede dieser Operationen gibt es auch als benannte Methode: <code class="inline">a.union(b)</code>, <code class="inline">a.intersection(b)</code>, <code class="inline">a.difference(b)</code> und <code class="inline">a.symmetric_difference(b)</code>. Sie tun dasselbe wie die Operatoren; die Methoden akzeptieren als Argument sogar Listen.</p>
+
+  <h3>Wozu das gut ist: zwei Listen abgleichen</h3>
+  <p>Wer ist angemeldet, aber nicht gekommen? Mit Listen bräuchtest du dafür Schleifen und Bedingungen, mit Sets ein Zeichen:</p>
+  <div class="code">angemeldet = {<span class="s">"Anna"</span>, <span class="s">"Ben"</span>, <span class="s">"Lea"</span>}
+anwesend = {<span class="s">"Ben"</span>, <span class="s">"Lea"</span>, <span class="s">"Tom"</span>}
+
+<span class="b">print</span>(angemeldet - anwesend)   <span class="c"># {'Anna'}, fehlt heute</span>
+<span class="b">print</span>(anwesend - angemeldet)   <span class="c"># {'Tom'}, nicht angemeldet</span>
+<span class="b">print</span>(angemeldet &amp; anwesend)   <span class="c"># Ben und Lea, alles in Ordnung</span></div>
+  <p>Genauso vergleichst du alte und neue Kundenlisten oder Lagerbestand und Bestellung. Aus einer Liste machst du vorher mit <code class="inline">set(liste)</code> ein Set.</p>
 
   <h2>5. Der große Vergleich</h2>
   <table class="cmp">
@@ -610,6 +620,9 @@ farben.<span class="b">remove</span>(<span class="s">"blau"</span>)  <span class
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -639,8 +652,16 @@ farben.<span class="b">remove</span>(<span class="s">"blau"</span>)  <span class
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

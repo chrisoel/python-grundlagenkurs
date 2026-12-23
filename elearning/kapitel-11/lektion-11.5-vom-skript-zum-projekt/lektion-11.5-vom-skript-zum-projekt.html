@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -84,7 +84,7 @@
   .al-ide.ok { border-color:var(--green); } .al-ide.warn { border-color:var(--amber); }
   .al-ide .verdict { font-weight:700; padding:6px 9px; border-radius:6px; display:inline-block; margin-bottom:6px; font-size:0.78rem; }
   .al-ide.ok .verdict { background:var(--green-soft); color:#2F6E27; }
-  .al-ide.warn .verdict { background:#FBF3E0; color:#8A6D2F; }
+  .al-ide.warn .verdict { background:#FBF3E0; color:#7A5F24; }
   .al-run { border-color:var(--slate); }
   .al-run .out { background:#0F1A24; color:#6FCF6A; font-family:"Courier New",monospace; font-size:0.82rem; padding:8px 11px; border-radius:6px; margin-bottom:6px; white-space:pre-wrap; line-height:1.6; }
   .al-note { margin-top:12px; padding:10px 14px; border-radius:8px; background:var(--grey-bg); border-left:4px solid var(--slate); font-size:0.84rem; color:var(--navy-dark); }
@@ -124,7 +124,7 @@
 
   .chapter-done { margin:48px 0 0; padding:38px 30px; border-radius:14px; text-align:center;
     background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); color:var(--white); }
-  .chapter-done .check { width:60px; height:60px; border-radius:50%; background:var(--green);
+  .chapter-done .check { width:60px; height:60px; border-radius:50%; background:#2F6E27;
     display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 16px; font-weight:700; }
   .chapter-done .eyebrow { font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--amber); font-weight:700; margin:0 0 8px; }
   .chapter-done h2 { color:var(--white); margin:0 0 10px; font-size:1.6rem; }
@@ -227,7 +227,7 @@
 
 
   <div class="callout">
-    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Sie lohnt sich trotzdem: Du wirst diese Konzepte in fremdem Code und im Berufsalltag ständig sehen.
+    <strong>Einordnung: Zusatz.</strong> Diese Lektion ist Bonus-Stoff und nicht klausurrelevant. Du kannst sie ohne schlechtes Gewissen überspringen und später zurückkommen. Wenn du neugierig bist, lohnt sie sich: Diese Konzepte begegnen dir in fremdem Code und im Berufsalltag.
   </div>
 
   <section class="goals">
@@ -290,7 +290,7 @@
   <ul>
     <li><strong>GitHub-Repository:</strong> Für Mitprogrammierer reicht ein sauberes Repo mit gutem README und requirements.txt. Ein <code class="inline">pip install -r requirements.txt</code>, und es läuft.</li>
     <li><strong>Installierbares Paket:</strong> Mit einer Datei <code class="inline">pyproject.toml</code>, die Name, Version und Abhängigkeiten beschreibt, wird dein Projekt zu einem echten Paket, das man mit <code class="inline">pip install .</code> installiert und importiert.</li>
-    <li><strong>Fertige Anwendung:</strong> <code class="inline">pyinstaller --onefile quiz_app.py</code> packt deine Quiz-App aus Kapitel 10 in eine einzige ausführbare Datei, die auch ohne Python-Installation startet, das perfekte Geschenk an Freunde ohne Programmierkenntnisse. Sie läuft nur auf dem Betriebssystem, auf dem du sie gebaut hast: Für Windows-Freunde baust du unter Windows. <code class="inline">pyinstaller</code> installierst du vorher mit pip.</li>
+    <li><strong>Fertige Anwendung:</strong> <code class="inline">pyinstaller --onefile quiz_app.py</code> packt deine Quiz-App aus Kapitel 10 in eine einzige ausführbare Datei, die auch ohne Python-Installation startet, das perfekte Geschenk an Freunde ohne Programmierkenntnisse. Sie läuft nur auf dem Betriebssystem, auf dem du sie gebaut hast: Für Windows-Freunde baust du unter Windows. <code class="inline">pyinstaller</code> installierst du vorher mit pip. Dateien, die dein Programm mit <code class="inline">open()</code> liest (etwa eine Fragen-Datei), packt es nicht von selbst ein: Sie müssen extra mit. Teste die fertige Datei deshalb in einem leeren Ordner, bevor du sie verschenkst.</li>
   </ul>
 
   <div class="funfact">
@@ -298,7 +298,7 @@
   </div>
 
   <div class="note">
-    <strong>Probier es aus:</strong> Nimm dein Projekt aus Kapitel 10 (etwa die Quiz-App) und mach ein echtes Projekt daraus: Ordnerstruktur wie oben, README schreiben, requirements.txt erzeugen, Tests ergänzen. Danach ein kostenloses Konto auf <a href="https://github.com" target="_blank" rel="noopener">github.com</a> und das Projekt hochladen, der Anfang eines Portfolios, das du bei Bewerbungen zeigen kannst. Buchempfehlungen: Robert C. Martin, „Clean Code" und Martin Fowler, „Refactoring", die Klassiker hinter Kapitel 11; online übt es sich gut auf <a href="https://refactoring.guru" target="_blank" rel="noopener">refactoring.guru</a>.
+    <strong>Probier es aus:</strong> Nimm dein Projekt aus Kapitel 10 (etwa die Quiz-App) und mach ein echtes Projekt daraus: Ordnerstruktur wie oben, README schreiben, requirements.txt erzeugen, Tests ergänzen. Danach ein kostenloses Konto auf <a href="https://github.com" target="_blank" rel="noopener">github.com</a> und das Projekt hochladen. Schreib vorher <code class="inline">.venv/</code> und <code class="inline">__pycache__/</code> in die <code class="inline">.gitignore</code> und prüfe, dass keine Passwörter, API-Schlüssel oder Dateien mit echten Namen dabei sind. Was einmal hochgeladen ist, bleibt auch nach dem Löschen im Verlauf sichtbar. So entsteht der Anfang eines Portfolios, das du bei Bewerbungen zeigen kannst. Buchempfehlungen: Robert C. Martin, „Clean Code" und Martin Fowler, „Refactoring", die Klassiker hinter Kapitel 11; online übt es sich gut auf <a href="https://refactoring.guru" target="_blank" rel="noopener">refactoring.guru</a>.
   </div>
 
   <!-- ===================== ZUM NACHSCHLAGEN ===================== -->
@@ -355,6 +355,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -385,8 +388,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 
 </script>

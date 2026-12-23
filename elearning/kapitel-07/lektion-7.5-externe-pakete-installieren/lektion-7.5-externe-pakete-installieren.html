@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -219,8 +219,9 @@
   </ul>
 
   <h2>2. pip: das Werkzeug für die Installation</h2>
-  <p>Ein externes Paket installierst du mit <code class="inline">pip</code>. Wichtig: <strong>Das ist kein Python-Code!</strong> Diese Befehle tippst du ins <span class="glossar" data-term="Terminal">Terminal</span> (Kommandozeile):</p>
+  <p>Ein externes Paket installierst du mit <code class="inline">pip</code>. Wichtig: <strong>Das ist kein Python-Code!</strong> Diese Befehle tippst du ins <span class="glossar" data-term="Terminal">Terminal</span> (Kommandozeile). In VS Code öffnest du es über „Terminal", „New Terminal", es startet gleich in deinem geöffneten Ordner. Kennt dein Rechner <code class="inline">pip</code> nicht, schreibe stattdessen <code class="inline">python -m pip</code> (Windows) oder <code class="inline">python3 -m pip</code> (macOS und Linux):</p>
   <div class="code"><span class="c"># Im TERMINAL (nicht in der .py-Datei!):</span>
+<span class="c"># Tippe nur den Befehl ab, ohne den Text ab dem #</span>
 <span class="term">pip install requests</span>            <span class="c"># installieren</span>
 <span class="term">pip install --upgrade requests</span>   <span class="c"># aktuell halten</span>
 <span class="term">pip list</span>                        <span class="c"># was ist alles installiert?</span>
@@ -397,6 +398,9 @@ antwort = requests.get(<span class="s">"https://www.example.com"</span>)
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -428,8 +432,16 @@ antwort = requests.get(<span class="s">"https://www.example.com"</span>)
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

@@ -70,7 +70,7 @@
   .rng-slider input[type=range] { width:100%; }
   .rng-expr { text-align:center; font-family:"Courier New",monospace; font-size:1.05rem; color:var(--navy-dark);
     background:var(--grey-bg); border-radius:8px; padding:10px; margin-bottom:14px; }
-  .rng-expr b { color:var(--green); }
+  .rng-expr b { color:#2F6E27; }
   .rng-number-line { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
   .rng-num { min-width:38px; padding:7px 4px; border-radius:6px; text-align:center; font-family:"Courier New",monospace; font-size:0.85rem; font-weight:700; }
   .rng-num.inc { background:var(--green-soft); color:#2F6E27; border:2px solid var(--green); }
@@ -238,17 +238,17 @@
         <div class="rng-slider">
           <label>start</label>
           <div class="num" id="rngStartV">0</div>
-          <input type="range" id="rngStart" min="0" max="10" value="0">
+          <input type="range" id="rngStart" aria-label="start" min="0" max="10" value="0">
         </div>
         <div class="rng-slider">
           <label>stop</label>
           <div class="num" id="rngStopV">5</div>
-          <input type="range" id="rngStop" min="0" max="12" value="5">
+          <input type="range" id="rngStop" aria-label="stop" min="0" max="12" value="5">
         </div>
         <div class="rng-slider">
           <label>step</label>
           <div class="num" id="rngStepV">1</div>
-          <input type="range" id="rngStep" min="-4" max="4" value="1">
+          <input type="range" id="rngStep" aria-label="step" min="-4" max="4" value="1">
         </div>
       </div>
       <div class="rng-expr" id="rngExpr"></div>
@@ -390,6 +390,9 @@
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -419,8 +422,16 @@
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 

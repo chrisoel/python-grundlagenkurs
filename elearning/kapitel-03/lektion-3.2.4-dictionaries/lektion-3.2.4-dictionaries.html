@@ -47,7 +47,7 @@
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .funfact { border-left:4px solid var(--amber); background:#FBF3E0;
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
-  .funfact strong { color:#8A6D2F; }
+  .funfact strong { color:#7A5F24; }
   .pitfall { border-left:4px solid var(--red); background:var(--red-soft);
     border-radius:0 8px 8px 0; padding:16px 20px; margin:0 0 22px; }
   .pitfall strong { color:#A8333C; }
@@ -70,7 +70,7 @@
     padding:8px 12px; border:1px solid var(--grey-line); border-radius:8px; transition:all 0.2s ease; }
   .dex-row .key { font-family:"Courier New",monospace; font-weight:700; color:var(--navy-dark); background:var(--grey-bg); padding:2px 8px; border-radius:5px; }
   .dex-row .arrow { color:var(--slate); }
-  .dex-row .val { font-family:"Courier New",monospace; color:var(--green); }
+  .dex-row .val { font-family:"Courier New",monospace; color:#2F6E27; }
   .dex-row.hi { border-color:var(--green); background:var(--green-soft); }
   .dex-ctrl { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
   .dex-ctrl label { font-size:0.88rem; color:var(--grey-muted); font-family:"Courier New",monospace; }
@@ -94,8 +94,8 @@
   .dm-row .key { font-family:"Courier New",monospace; font-weight:700; color:var(--navy-dark); background:var(--grey-bg);
     padding:2px 9px; border-radius:5px; transition:all 0.2s ease; }
   .dm-row .arrow { color:var(--slate); }
-  .dm-row .val { font-family:"Courier New",monospace; color:var(--green); padding:2px 9px; border-radius:5px; transition:all 0.2s ease; }
-  .dm-book.mk .dm-row .key { background:var(--green); color:var(--white); }
+  .dm-row .val { font-family:"Courier New",monospace; color:#2F6E27; padding:2px 9px; border-radius:5px; transition:all 0.2s ease; }
+  .dm-book.mk .dm-row .key { background:#2F6E27; color:var(--white); }
   .dm-book.mk .dm-row .val { opacity:0.3; }
   .dm-book.mv .dm-row .val { background:var(--green-soft); color:#2F6E27; outline:2px solid var(--green); }
   .dm-book.mv .dm-row .key { opacity:0.35; }
@@ -296,7 +296,7 @@ person[<span class="s">"stadt"</span>] = <span class="s">"Berlin"</span>  <span 
           <button class="mbtn active" data-m="bracket">[ key ]</button>
           <button class="mbtn" data-m="get">.get(key)</button>
         </div>
-        <select id="dexKey">
+        <select id="dexKey" aria-label="Schlüssel auswählen">
           <option value="name">"name"</option>
           <option value="telefon">"telefon"</option>
           <option value="stadt">"stadt"</option>
@@ -534,6 +534,9 @@ einstellungen[<span class="s">"version"</span>] = <span class="n">3</span>      
     var buttons = quiz.querySelectorAll('.quiz-btn');
     var wrong = quiz.querySelector('.quiz-feedback-wrong');
     var right = quiz.querySelector('.quiz-feedback-right');
+    quiz.setAttribute('aria-live', 'polite');
+    quiz.setAttribute('role', 'group');
+    quiz.setAttribute('aria-label', quiz.querySelector('.quiz-question').textContent);
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var chosen = btn.dataset.answer === 'true';
@@ -563,8 +566,16 @@ einstellungen[<span class="s">"version"</span>] = <span class="n">3</span>      
     overlay.querySelector('.glossar-popup-text').textContent=x; overlay.classList.add('visible'); }
   function close(){ if(overlay) overlay.classList.remove('visible'); }
   document.querySelectorAll('.glossar').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-haspopup','dialog');
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
     el.addEventListener('click',function(){ var t=el.dataset.term;
-      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.'); });
+      open(t, glossarData[t] || 'Für diesen Begriff liegt noch keine Erklärung vor.');
+      var box=overlay.querySelector('.glossar-popup'), zu=overlay.querySelector('.glossar-popup-close');
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Glossar: '+t);
+      box.querySelector('.glossar-popup-text').id='glossar-text'; box.setAttribute('aria-describedby','glossar-text');
+      box.onkeydown=function(e){ if(e.key==='Escape'){ close(); el.focus(); } };
+      zu.onblur=function(){ if(overlay.classList.contains('visible')) zu.focus(); };
+      zu.onclick=function(){ el.focus(); }; zu.focus(); });
   });
 </script>
 
