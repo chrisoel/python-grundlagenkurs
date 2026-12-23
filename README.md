@@ -1,5 +1,10 @@
 # Python-Grundlagenkurs
 
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fchrisoel.github.io%2Fpython-grundlagenkurs%2F&label=Kurs%20online&up_message=ja&down_message=nein)](https://chrisoel.github.io/python-grundlagenkurs/)
+[![Lektionen](https://img.shields.io/badge/Lektionen-119-blue)](#loslegen)
+[![Inhalte](https://img.shields.io/badge/Inhalte-CC%20BY--SA%204.0-blue)](LICENSE-CONTENT)
+[![Code](https://img.shields.io/badge/Code-MIT-blue)](LICENSE)
+
 Ein vollständiger deutschsprachiger Python-Kurs für Einsteiger — von „Wie rechnet
 ein Computer überhaupt?" bis zu objektorientierter Programmierung. 119 Lektionen in
 zwölf Kapiteln, mit vertonten Hörbeiträgen und Selbsttests.
