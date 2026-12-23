@@ -60,13 +60,7 @@ wertschätzen möchtest: **[buymeacoffee.com/choebs](https://buymeacoffee.com/ch
 alt="QR-Code zu buymeacoffee.com/choebs" width="160"></a>
 
 Was zusammenkommt, deckt die Kosten für Erstellung und Pflege des Kurses,
-finanziert Kursmaterial für die Schule oder fließt in soziale Projekte. Damit das
-keine leere Zusage bleibt, trage ich nach Ablauf jedes Jahres hier ein, was
-eingegangen ist und wofür ich es verwendet habe.
-
-| Jahr | Eingegangen | Verwendung |
-| --- | --- | --- |
-| 2026 | _wird Anfang 2027 ergänzt_ | — |
+finanziert Kursmaterial für die Schule oder fließt in soziale Projekte.
 
 ## Lizenz
 
