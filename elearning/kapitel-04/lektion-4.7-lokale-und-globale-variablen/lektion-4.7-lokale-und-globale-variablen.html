@@ -66,7 +66,7 @@
   .scope-bar { background:var(--navy-dark); color:var(--grey-bg); padding:8px 14px; font-size:0.82rem; font-family:"Courier New",monospace; }
   .scope-body { padding:18px; }
   .scope-house { border:2px solid var(--slate); border-radius:12px; padding:14px; background:rgba(111,147,168,0.06); position:relative; margin-bottom:14px; }
-  .scope-house .tag { position:absolute; top:-10px; left:14px; background:var(--white); padding:0 8px; font-size:0.76rem; font-weight:700; color:var(--slate); font-family:"Courier New",monospace; }
+  .scope-house .tag { position:absolute; top:-10px; left:14px; background:var(--white); padding:0 8px; font-size:0.76rem; font-weight:700; color:#4A6A7E; font-family:"Courier New",monospace; }
   .scope-var { display:inline-flex; align-items:center; gap:6px; font-family:"Courier New",monospace; font-size:0.85rem; background:var(--white); border:1px solid var(--grey-border); border-radius:7px; padding:5px 12px; margin:4px; transition:all 0.2s ease; }
   .scope-var.global { border-color:var(--slate); }
   .scope-room { border:2px solid var(--green); border-radius:12px; padding:14px; background:var(--green-soft); position:relative; margin:14px 4px 4px; }
@@ -369,7 +369,7 @@ punkte = punkte_dazu(punkte, <span class="n">5</span>)   <span class="c"># Ergeb
   function renderScope() {
     if (scopeMode === 'read') {
       scopeGlobal.innerHTML = '<span class="scope-var global">stadt = "Berlin"</span>';
-      scopeLocal.innerHTML = '<span class="scope-var">print(stadt) <span style="color:#6F93A8">→ liest global</span></span>';
+      scopeLocal.innerHTML = '<span class="scope-var">print(stadt) <span style="color:#4A6A7E">→ liest global</span></span>';
       scopeOut.innerHTML = '<span class="ok">Die Stadt ist: Berlin</span>';
       scopeMsg.textContent = 'Die Funktion darf die globale Variable lesen, sie sieht in den globalen Bereich hinaus.';
     } else if (scopeMode === 'conflict') {
@@ -378,7 +378,7 @@ punkte = punkte_dazu(punkte, <span class="n">5</span>)   <span class="c"># Ergeb
       scopeOut.innerHTML = 'in der Funktion: <span class="ok">Lokaler Name</span><br>im Hauptprogramm: <span class="ok">Globaler Name</span>';
       scopeMsg.textContent = 'Lokal schlägt global: In der Funktion gilt der lokale Name, draußen bleibt der globale unverändert.';
     } else { // outside
-      scopeGlobal.innerHTML = '<span class="scope-var global">print(name) <span style="color:#E06C75">→ ?</span></span>';
+      scopeGlobal.innerHTML = '<span class="scope-var global">print(name) <span style="color:#B8404B">→ ?</span></span>';
       scopeLocal.innerHTML = '<span class="scope-var local hidden">name = "Mia"</span>';
       scopeOut.innerHTML = '<span class="err">NameError: name \'name\' is not defined</span>';
       scopeMsg.textContent = 'Von außen ist die lokale Variable unsichtbar, der Zugriff scheitert mit einem NameError.';
